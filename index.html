@@ -1,37 +1,358 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#3b1025">
-  <title>YOYI | My Little Corner</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#321526" />
+  <title>YOYI — Your Digital Identity</title>
   <style>
+    :root {
+      --bg: #160d16; --panel: rgba(255,255,255,.075); --line: rgba(255,255,255,.14);
+      --pink: #ff8fbd; --pink2: #ffd0e2; --text: #fff7fb; --muted: #cbb9c5;
+      --danger: #ff9b9b; --ok: #9ee6c1;
+    }
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      padding: 24px; color: #fff4f7;
-      font-family: Georgia, "Times New Roman", serif;
-      background: radial-gradient(circle at 20% 15%, #7d3152 0, transparent 35%),
-                  linear-gradient(145deg, #190b18, #48152d 55%, #170b1a);
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(206,75,139,.28), transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(119,64,143,.24), transparent 34%),
+        linear-gradient(145deg, #160d16, #281323 55%, #140e1c);
     }
-    main {
-      width: min(100%, 520px); text-align: center; padding: 52px 28px;
-      border: 1px solid rgba(255,255,255,.22); border-radius: 28px;
-      background: rgba(255,255,255,.09); backdrop-filter: blur(14px);
-      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    button, input, textarea { font: inherit; }
+    button {
+      border: 0; border-radius: 13px; padding: 12px 17px; cursor: pointer;
+      color: #311326; background: linear-gradient(120deg, var(--pink2), var(--pink));
+      font-weight: 750;
     }
-    .heart { font-size: 34px; margin-bottom: 18px; }
-    h1 { margin: 0 0 16px; font-size: clamp(42px, 12vw, 64px); letter-spacing: .12em; }
-    p { margin: 0; font-size: 19px; line-height: 1.7; color: #ffe0e9; }
-    .small { margin-top: 30px; font: 11px Arial, sans-serif; letter-spacing: .25em; color: #e9a9bf; }
+    button.secondary { color: var(--text); background: rgba(255,255,255,.09); border: 1px solid var(--line); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .wrap { width: min(980px, calc(100% - 30px)); margin: 0 auto; padding: 30px 0 55px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 25px; }
+    .brand { font-size: 1.45rem; font-weight: 900; letter-spacing: .16em; color: var(--pink2); }
+    .tagline { color: var(--muted); font-size: .9rem; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 23px;
+      padding: clamp(19px, 4vw, 30px); backdrop-filter: blur(18px);
+      box-shadow: 0 18px 55px rgba(0,0,0,.24);
+    }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); margin-bottom: 8px; }
+    h2 { font-size: 1.35rem; }
+    p { line-height: 1.55; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; color: var(--pink2); font-size: .88rem; font-weight: 700; margin: 0 0 7px; }
+    input, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px;
+      color: var(--text); background: rgba(10,5,12,.38); outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,143,189,.12); }
+    textarea { min-height: 88px; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+    .message { min-height: 24px; margin-top: 12px; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+    .message.error { color: var(--danger); } .message.success { color: var(--ok); }
+    .hidden { display: none !important; }
+    .profile-top { text-align: center; }
+    .avatar {
+      width: 112px; height: 112px; border-radius: 50%; margin: 0 auto 15px; display: grid;
+      place-items: center; overflow: hidden; border: 2px solid rgba(255,208,226,.7);
+      background: linear-gradient(135deg, #7c365c, #3d244c); color: var(--pink2); font-size: 2.5rem;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 17px 0; }
+    .chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--pink2); font-size: .82rem; }
+    .links { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 20px; }
+    .link {
+      display: block; padding: 12px; text-align: center; color: var(--text); text-decoration: none;
+      border: 1px solid var(--line); background: rgba(255,255,255,.055); border-radius: 13px;
+      overflow-wrap: anywhere;
+    }
+    .link:hover { border-color: var(--pink); background: rgba(255,143,189,.1); }
+    .section { margin-top: 20px; }
+    .small { font-size: .82rem; }
+    footer { text-align: center; color: #a991a1; margin-top: 24px; font-size: .82rem; }
+    @media (max-width: 620px) { .grid, .links { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } }
   </style>
 </head>
 <body>
-  <main>
-    <div class="heart">♡</div>
-    <h1>YOYI</h1>
-    <p>Hi! Welcome to my little corner of the internet ❤️</p>
-    <div class="small">A LITTLE SPACE MADE WITH LOVE</div>
-  </main>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">YOYI <span aria-hidden="true">♡</span></div>
+        <div class="tagline">Your little corner of the internet.</div>
+      </div>
+      <div id="headerActions" class="actions" style="margin:0"></div>
+    </header>
+
+    <main>
+      <section id="authPanel" class="panel">
+        <h1>Welcome to YOYI</h1>
+        <p class="muted">Create your account or log in to build your own digital identity.</p>
+        <div class="grid section">
+          <div class="full">
+            <label for="authEmail">Email address</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="full">
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="loginBtn">Log in</button>
+          <button id="registerBtn" class="secondary">Create account</button>
+        </div>
+        <div id="authMessage" class="message" role="status"></div>
+      </section>
+
+      <section id="editorPanel" class="panel hidden">
+        <h1>Build your profile</h1>
+        <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
+        <div class="grid section">
+          <div>
+            <label for="displayName">Name / nickname</label>
+            <input id="displayName" maxlength="60" placeholder="Your name" />
+          </div>
+          <div>
+            <label for="photoURL">Profile photo URL (optional)</label>
+            <input id="photoURL" type="url" placeholder="https://..." />
+          </div>
+          <div class="full">
+            <label for="bioText">Bio</label>
+            <textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea>
+          </div>
+          <div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..." /></div>
+          <div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div>
+          <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
+          <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
+          <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
+          <div><label for="messenger">Messenger URL</label><input id="messenger" type="url" placeholder="https://m.me/..." /></div>
+          <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
+          <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
+          <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
+          <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
+          <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
+        </div>
+        <div class="actions">
+          <button id="saveBtn">Save profile</button>
+          <button id="previewBtn" class="secondary">View my public profile</button>
+        </div>
+        <div id="saveMessage" class="message" role="status"></div>
+        <p class="muted small">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
+      </section>
+
+      <section id="publicPanel" class="panel hidden">
+        <div class="profile-top">
+          <div id="avatar" class="avatar">♡</div>
+          <h1 id="publicName">YOYI Member</h1>
+          <p id="publicBio" class="muted">Hi! Welcome to my little corner of the internet ❤️</p>
+          <div id="publicChips" class="chips"></div>
+        </div>
+        <div id="publicLinks" class="links"></div>
+        <div class="actions" id="publicActions"></div>
+        <div id="publicMessage" class="message" role="status"></div>
+      </section>
+    </main>
+    <footer>Made with ♡ using YOYI Digital Identity</footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKwtwLtYsPYzCZwaT51CwO7uRUMENNVMY",
+      authDomain: "yoyi-digital-identity.firebaseapp.com",
+      projectId: "yoyi-digital-identity",
+      storageBucket: "yoyi-digital-identity.firebasestorage.app",
+      messagingSenderId: "172818981457",
+      appId: "1:172818981457:web:6e936f90e37b62095c8e70",
+      measurementId: "G-52H4GQ22TP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+    const fields = ["displayName","photoURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
+    const socialLabels = {
+      facebook:"Facebook", instagram:"Instagram", tiktok:"TikTok",
+      youtube:"YouTube", messenger:"Messenger"
+    };
+    let currentUser = null;
+    let currentProfile = null;
+
+    function message(id, text, type="") {
+      const el = $(id); el.textContent = text; el.className = "message" + (type ? " " + type : "");
+    }
+    function show(id) { $(id).classList.remove("hidden"); }
+    function hide(id) { $(id).classList.add("hidden"); }
+    function safeUrl(value) {
+      try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : ""; }
+      catch { return ""; }
+    }
+    function profileUrl(uid) {
+      const url = new URL(window.location.href);
+      url.search = ""; url.hash = ""; url.searchParams.set("u", uid);
+      return url.href;
+    }
+    function clean(value) { return String(value || "").trim(); }
+
+    $("registerBtn").addEventListener("click", async () => {
+      const email = clean($("authEmail").value), password = $("authPassword").value;
+      if (!email || password.length < 6) return message("authMessage", "Enter a valid email and a password with at least 6 characters.", "error");
+      $("registerBtn").disabled = true;
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        message("authMessage", "Account created! You can now build your profile.", "success");
+      } catch (e) { message("authMessage", e.message, "error"); }
+      finally { $("registerBtn").disabled = false; }
+    });
+
+    $("loginBtn").addEventListener("click", async () => {
+      const email = clean($("authEmail").value), password = $("authPassword").value;
+      if (!email || !password) return message("authMessage", "Enter your email and password.", "error");
+      $("loginBtn").disabled = true;
+      try { await signInWithEmailAndPassword(auth, email, password); }
+      catch (e) { message("authMessage", e.message, "error"); }
+      finally { $("loginBtn").disabled = false; }
+    });
+
+    $("saveBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const data = {};
+      for (const id of fields) data[id] = clean($(id).value);
+      if (data.photoURL && !safeUrl(data.photoURL)) return message("saveMessage", "Please enter a valid photo URL starting with https://", "error");
+      for (const id of ["facebook","instagram","tiktok","youtube","messenger"]) {
+        if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
+      }
+      $("saveBtn").disabled = true;
+      try {
+        await setDoc(doc(db, "profiles", currentUser.uid), {
+          ...data, updatedAt: serverTimestamp()
+        }, { merge: true });
+        currentProfile = data;
+        message("saveMessage", "Profile saved successfully! ❤️", "success");
+        renderProfile(data, currentUser.uid);
+      } catch (e) { message("saveMessage", e.message, "error"); }
+      finally { $("saveBtn").disabled = false; }
+    });
+
+    $("previewBtn").addEventListener("click", () => {
+      if (!currentUser) return;
+      history.pushState({}, "", profileUrl(currentUser.uid));
+      renderProfile(currentProfile || {}, currentUser.uid);
+      hide("editorPanel"); hide("authPanel"); show("publicPanel");
+      addBackButton();
+    });
+
+    function addBackButton() {
+      $("publicActions").replaceChildren();
+      if (currentUser && new URLSearchParams(location.search).get("u") === currentUser.uid) {
+        const b = document.createElement("button"); b.className = "secondary"; b.textContent = "Back to edit profile";
+        b.addEventListener("click", () => {
+          history.pushState({}, "", location.pathname);
+          hide("publicPanel"); show("editorPanel");
+        });
+        $("publicActions").append(b);
+      }
+      const copy = document.createElement("button"); copy.className = "secondary"; copy.textContent = "Copy profile link";
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(profileUrl(new URLSearchParams(location.search).get("u"))); message("publicMessage", "Profile link copied!", "success"); }
+        catch { message("publicMessage", profileUrl(new URLSearchParams(location.search).get("u"))); }
+      });
+      $("publicActions").append(copy);
+    }
+
+    function renderProfile(data, uid) {
+      const name = clean(data.displayName) || "YOYI Member";
+      $("publicName").textContent = name;
+      $("publicBio").textContent = clean(data.bioText) || "Hi! Welcome to my little corner of the internet ❤️";
+      $("avatar").replaceChildren();
+      if (safeUrl(data.photoURL)) {
+        const img = document.createElement("img"); img.src = safeUrl(data.photoURL); img.alt = `${name}'s profile photo`;
+        img.onerror = () => { $("avatar").textContent = "♡"; }; $("avatar").append(img);
+      } else $("avatar").textContent = name.slice(0,1).toUpperCase() || "♡";
+
+      const chips = $("publicChips"); chips.replaceChildren();
+      for (const id of ["phone","discord","mlbb","codm","roblox","minecraft"]) {
+        if (clean(data[id])) {
+          const span = document.createElement("span"); span.className = "chip";
+          const labels = {phone:"Contact",discord:"Discord",mlbb:"MLBB",codm:"CODM",roblox:"Roblox",minecraft:"Minecraft"};
+          span.textContent = `${labels[id]}: ${clean(data[id])}`; chips.append(span);
+        }
+      }
+      const links = $("publicLinks"); links.replaceChildren();
+      for (const id of Object.keys(socialLabels)) {
+        const url = safeUrl(data[id]);
+        if (url) {
+          const a = document.createElement("a"); a.className = "link"; a.href = url;
+          a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id]; links.append(a);
+        }
+      }
+      if (clean(data.phone)) {
+        const a = document.createElement("a"); a.className = "link"; a.href = "tel:" + clean(data.phone).replace(/[^\d+]/g,"");
+        a.textContent = "Call / Contact"; links.append(a);
+      }
+      addBackButton();
+      show("publicPanel");
+    }
+
+    async function loadPublicProfile(uid) {
+      hide("authPanel"); hide("editorPanel"); show("publicPanel");
+      message("publicMessage", "Loading profile...");
+      try {
+        const snap = await getDoc(doc(db, "profiles", uid));
+        if (!snap.exists()) {
+          $("publicName").textContent = "Profile not found";
+          $("publicBio").textContent = "This YOYI profile may not exist yet.";
+          $("avatar").textContent = "♡"; $("publicLinks").replaceChildren(); $("publicChips").replaceChildren();
+          $("publicActions").replaceChildren(); message("publicMessage", "");
+          return;
+        }
+        renderProfile(snap.data(), uid);
+        message("publicMessage", "");
+      } catch (e) { message("publicMessage", e.message, "error"); }
+    }
+
+    async function loadEditor(user) {
+      currentUser = user;
+      hide("authPanel"); hide("publicPanel"); show("editorPanel");
+      $("headerActions").replaceChildren();
+      const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
+      const logout = document.createElement("button"); logout.className = "secondary"; logout.textContent = "Log out";
+      logout.addEventListener("click", () => signOut(auth));
+      $("headerActions").append(who, logout);
+      try {
+        const snap = await getDoc(doc(db, "profiles", user.uid));
+        currentProfile = snap.exists() ? snap.data() : {};
+        for (const id of fields) $(id).value = currentProfile[id] || "";
+        message("saveMessage", "Your profile is ready to edit.");
+      } catch (e) { message("saveMessage", e.message, "error"); }
+    }
+
+    const requestedUid = new URLSearchParams(window.location.search).get("u");
+    if (requestedUid) {
+      await loadPublicProfile(requestedUid);
+    } else {
+      onAuthStateChanged(auth, async (user) => {
+        if (user) await loadEditor(user);
+        else {
+          currentUser = null; hide("editorPanel"); hide("publicPanel"); show("authPanel");
+          $("headerActions").replaceChildren();
+        }
+      });
+    }
+  </script>
 </body>
 </html>
