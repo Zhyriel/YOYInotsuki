@@ -141,6 +141,12 @@
           <button id="previewBtn" class="secondary">View my public profile</button>
         </div>
         <div id="saveMessage" class="message" role="status"></div>
+        <div class="section" style="border-top:1px solid var(--line);padding-top:20px">
+          <h2>Connect your YOYI NFC card ♡</h2>
+          <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
+          <button id="writeNfcBtn" type="button">Write NFC Card</button>
+          <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
+        </div>
         <p class="muted small">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
       </section>
 
@@ -254,6 +260,30 @@
       renderProfile(currentProfile || {}, currentUser.uid);
       hide("editorPanel"); hide("authPanel"); show("publicPanel");
       addBackButton();
+    });
+
+    $("writeNfcBtn").addEventListener("click", async () => {
+      if (!currentUser) return message("nfcMessage", "Please log in first.", "error");
+      if (!window.isSecureContext) return message("nfcMessage", "NFC writing needs a secure HTTPS website. Open your YOYI GitHub Pages link.", "error");
+      if (!("NDEFReader" in window)) return message("nfcMessage", "Web NFC is not available in this browser. Try Google Chrome on your Android phone. If it is still unavailable, use an NFC writing app.", "error");
+
+      const button = $("writeNfcBtn");
+      button.disabled = true;
+      message("nfcMessage", "Ready. Allow NFC access if asked, then hold your NTAG215 card near the back of your phone...");
+      try {
+        const ndef = new NDEFReader();
+        await ndef.write({ records: [{ recordType: "url", data: profileUrl(currentUser.uid) }] });
+        message("nfcMessage", "Success! Your YOYI profile link was written to the NFC card. ❤️", "success");
+      } catch (e) {
+        let explanation = e.message || "The NFC write did not complete.";
+        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
+        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
+        else if (e.name === "NotReadableError") explanation = "Could not read the NFC tag. Keep the card close to the back of the phone and try again.";
+        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. Tap the button and try again.";
+        message("nfcMessage", explanation, "error");
+      } finally {
+        button.disabled = false;
+      }
     });
 
     function addBackButton() {
