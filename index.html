@@ -229,6 +229,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const ADMIN_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
+
     const $ = (id) => document.getElementById(id);
     const fields = ["displayName","photoURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
@@ -246,7 +248,6 @@
         $("loginBtn").classList.add("hidden");
         $("registerBtn").textContent = "Create my account";
         $("authPassword").setAttribute("autocomplete", "new-password");
-        show("registerNfcTools");
       }
     }
 
@@ -452,9 +453,31 @@
       await loadPublicProfile(requestedUid);
     } else {
       onAuthStateChanged(auth, async (user) => {
-        if (user) await loadEditor(user);
-        else {
-          currentUser = null; hide("editorPanel"); hide("publicPanel"); show("authPanel");
+        if (isRegisterMode && user?.uid === ADMIN_UID) {
+          currentUser = user;
+          hide("editorPanel");
+          hide("publicPanel");
+          show("authPanel");
+          show("registerNfcTools");
+          hide("loginBtn");
+          hide("registerBtn");
+          $("authPanel").querySelector("h1").textContent = "YOYI Admin NFC Setup ♡";
+          $("authPanel").querySelector("p").textContent = "Only the admin account can write the YOYI registration link to a blank NFC card.";
+          $("headerActions").replaceChildren();
+          const logout = document.createElement("button");
+          logout.className = "secondary";
+          logout.textContent = "Log out";
+          logout.addEventListener("click", () => signOut(auth));
+          $("headerActions").append(logout);
+        } else if (user) {
+          hide("registerNfcTools");
+          await loadEditor(user);
+        } else {
+          currentUser = null;
+          hide("registerNfcTools");
+          hide("editorPanel");
+          hide("publicPanel");
+          show("authPanel");
           $("headerActions").replaceChildren();
         }
       });
