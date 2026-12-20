@@ -7,14 +7,14 @@
   <title>YOYI — Your Digital Identity</title>
   <style>
     :root {
-      --bg: #17191e;
-      --panel: rgba(255,255,255,.075);
-      --line: rgba(220,225,234,.17);
-      --accent: #d8dde6;
-      --accent2: #aeb7c5;
+      --bg: #17171c;
+      --panel: rgba(255,255,255,.07);
+      --line: rgba(255,190,218,.19);
+      --accent: #ffb7d5;
+      --accent2: #e58ab5;
       --text: #f4f6f9;
       --muted: #aeb5c0;
-      --danger: #ff9d9d;
+      --danger: #ff9dba;
       --ok: #9fe0bd;
       --shadow: 0 22px 65px rgba(0,0,0,.34);
     }
@@ -23,16 +23,16 @@
       margin: 0; min-height: 100vh; color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(ellipse at 14% 8%, rgba(180,190,207,.14), transparent 34%),
-        radial-gradient(ellipse at 88% 88%, rgba(105,116,133,.17), transparent 36%),
-        linear-gradient(145deg, #17191e 0%, #242830 52%, #15171c 100%);
+        radial-gradient(ellipse at 14% 8%, rgba(255,145,195,.13), transparent 34%),
+        radial-gradient(ellipse at 88% 88%, rgba(192,105,151,.13), transparent 36%),
+        linear-gradient(145deg, #17171c 0%, #25212a 52%, #15151a 100%);
       background-attachment: fixed;
     }
     button, input, textarea { font: inherit; }
     button {
       border: 1px solid rgba(255,255,255,.2); border-radius: 13px; padding: 12px 18px;
-      cursor: pointer; color: #20242b;
-      background: linear-gradient(135deg, #f0f2f5, #b9c1cd);
+      cursor: pointer; color: #2b1c26;
+      background: linear-gradient(135deg, #ffd9e9, #e99bc0);
       font-weight: 750; box-shadow: 0 7px 18px rgba(0,0,0,.16);
       transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
     }
@@ -62,12 +62,12 @@
     .full { grid-column: 1 / -1; }
     label { display: block; color: #dce1e9; font-size: .88rem; font-weight: 700; margin: 0 0 8px; }
     input, textarea {
-      width: 100%; border: 1px solid rgba(220,225,234,.18); border-radius: 13px; padding: 13px 14px;
+      width: 100%; border: 1px solid rgba(255,190,218,.2); border-radius: 13px; padding: 13px 14px;
       color: var(--text); background: rgba(9,11,15,.38); outline: none;
       transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
     }
     input::placeholder, textarea::placeholder { color: #7f8793; }
-    input:focus, textarea:focus { border-color: #c6ceda; background: rgba(9,11,15,.52); box-shadow: 0 0 0 3px rgba(198,206,218,.13); }
+    input:focus, textarea:focus { border-color: #f2a9cb; background: rgba(9,11,15,.52); box-shadow: 0 0 0 3px rgba(242,169,203,.15); }
     textarea { min-height: 92px; resize: vertical; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .message { min-height: 24px; margin-top: 13px; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
@@ -76,8 +76,8 @@
     .profile-top { text-align: center; }
     .avatar {
       width: 116px; height: 116px; border-radius: 50%; margin: 0 auto 17px; display: grid;
-      place-items: center; overflow: hidden; border: 2px solid rgba(224,230,239,.72);
-      background: linear-gradient(135deg, #737e8e, #343b47); color: #f0f3f7; font-size: 2.5rem;
+      place-items: center; overflow: hidden; border: 2px solid rgba(255,190,218,.65);
+      background: linear-gradient(135deg, #b66b91, #39303d); color: #f0f3f7; font-size: 2.5rem;
       box-shadow: 0 10px 30px rgba(0,0,0,.28);
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -89,7 +89,7 @@
       border: 1px solid var(--line); background: rgba(255,255,255,.055); border-radius: 13px;
       overflow-wrap: anywhere; transition: background .18s ease, border-color .18s ease, transform .18s ease;
     }
-    .link:hover { border-color: rgba(220,225,234,.48); background: rgba(220,225,234,.12); transform: translateY(-1px); }
+    .link:hover { border-color: rgba(255,190,218,.5); background: rgba(255,190,218,.12); transform: translateY(-1px); }
     .section { margin-top: 22px; }
     .small { font-size: .84rem; }
     footer { text-align: center; color: #858d99; margin-top: 26px; font-size: .82rem; letter-spacing: .03em; }
@@ -139,31 +139,21 @@
           <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
         </div>
       </section>
-      <section id="developerPanel" class="panel hidden">
-  <h1>♡ YOYI Developer Panel</h1>
-  <p class="muted">Welcome, Developer!</p>
-
-  <div class="section">
-    <h2>Registration Link</h2>
-    <p class="muted small">
-      This link opens the YOYI account registration page.
-    </p>
-    <input
-      id="developerRegisterLink"
-      type="text"
-      readonly
-      value="https://zhyrene.github.io/YOYInotsuki/?register"
-    />
-    <div class="actions">
-      <button id="copyRegisterLinkBtn" type="button">
-        Copy Registration Link
-      </button>
-    </div>
-  </div>
-</section>
       <section id="editorPanel" class="panel hidden">
         <h1>Build your profile</h1>
         <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
+        <div class="grid section">
+          <div class="panel" style="padding:18px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.18)">
+            <p class="muted small" style="margin:0 0 6px">♡ PROFILE STATUS</p>
+            <h2 style="margin:0;color:#ffd0e3">Your YOYI space</h2>
+            <p class="muted small" style="margin-bottom:0">Personalize the details people see when they tap your card.</p>
+          </div>
+          <div class="panel" style="padding:18px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.18)">
+            <p class="muted small" style="margin:0 0 6px">♡ DEVICE STATUS</p>
+            <h2 style="margin:0;color:#ffd0e3">NFC card setup</h2>
+            <p class="muted small" style="margin-bottom:0">Connect your NTAG215 card using the NFC button below.</p>
+          </div>
+        </div>
         <div class="grid section">
           <div>
             <label for="displayName">Name / nickname</label>
@@ -199,6 +189,15 @@
           <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
           <button id="writeNfcBtn" type="button">Write NFC Card</button>
           <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
+        </div>
+        <div class="section panel" style="padding:20px;border-radius:18px">
+          <p class="muted small" style="margin:0 0 6px">♡ PAYMENT CORNER</p>
+          <h2 style="margin-bottom:6px">Bank & e-wallet QR codes</h2>
+          <p class="muted small">Your QR code collection will appear here. Each code can have its own Public or Private setting.</p>
+          <div class="grid">
+            <div class="chip" style="text-align:center;padding:18px">＋ Add bank QR</div>
+            <div class="chip" style="text-align:center;padding:18px">＋ Add e-wallet QR</div>
+          </div>
         </div>
         <p class="muted small">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
       </section>
@@ -242,8 +241,6 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const DEVELOPER_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
-
     const $ = (id) => document.getElementById(id);
     const fields = ["displayName","photoURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
@@ -253,10 +250,6 @@
     let currentUser = null;
     let currentProfile = null;
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
-
-    function isDeveloper(user) {
-  return user?.uid === DEVELOPER_UID;
-    }
 
     function applyAuthMode() {
       if (isRegisterMode) {
@@ -451,13 +444,6 @@
 
     async function loadEditor(user) {
       currentUser = user;
-      if (isDeveloper(user)) {
-  show("developerPanel");
-  $("developerRegisterLink").value =
-    "https://zhyrene.github.io/YOYInotsuki/?register";
-} else {
-  hide("developerPanel");
-}
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       $("headerActions").replaceChildren();
       const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
@@ -471,17 +457,6 @@
         message("saveMessage", "Your profile is ready to edit.");
       } catch (e) { message("saveMessage", e.message, "error"); }
     }
-
-    $("copyRegisterLinkBtn").addEventListener("click", async () => {
-  const link = $("developerRegisterLink").value;
-
-  try {
-    await navigator.clipboard.writeText(link);
-    alert("YOYI Registration Link copied! ❤️");
-  } catch (error) {
-    alert("Unable to copy link. Please copy it manually.");
-  }
-});
 
     applyAuthMode();
     const requestedUid = new URLSearchParams(window.location.search).get("u");
