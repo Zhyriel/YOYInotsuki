@@ -139,7 +139,28 @@
           <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
         </div>
       </section>
+      <section id="developerPanel" class="panel hidden">
+  <h1>♡ YOYI Developer Panel</h1>
+  <p class="muted">Welcome, Developer!</p>
 
+  <div class="section">
+    <h2>Registration Link</h2>
+    <p class="muted small">
+      This link opens the YOYI account registration page.
+    </p>
+    <input
+      id="developerRegisterLink"
+      type="text"
+      readonly
+      value="https://zhyrene.github.io/YOYInotsuki/?register"
+    />
+    <div class="actions">
+      <button id="copyRegisterLinkBtn" type="button">
+        Copy Registration Link
+      </button>
+    </div>
+  </div>
+</section>
       <section id="editorPanel" class="panel hidden">
         <h1>Build your profile</h1>
         <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
@@ -221,6 +242,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const DEVELOPER_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
+
     const $ = (id) => document.getElementById(id);
     const fields = ["displayName","photoURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
@@ -230,6 +253,10 @@
     let currentUser = null;
     let currentProfile = null;
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
+
+    function isDeveloper(user) {
+  return user?.uid === DEVELOPER_UID;
+    }
 
     function applyAuthMode() {
       if (isRegisterMode) {
@@ -424,6 +451,13 @@
 
     async function loadEditor(user) {
       currentUser = user;
+      if (isDeveloper(user)) {
+  show("developerPanel");
+  $("developerRegisterLink").value =
+    "https://zhyrene.github.io/YOYInotsuki/?register";
+} else {
+  hide("developerPanel");
+}
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       $("headerActions").replaceChildren();
       const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
@@ -437,6 +471,17 @@
         message("saveMessage", "Your profile is ready to edit.");
       } catch (e) { message("saveMessage", e.message, "error"); }
     }
+
+    $("copyRegisterLinkBtn").addEventListener("click", async () => {
+  const link = $("developerRegisterLink").value;
+
+  try {
+    await navigator.clipboard.writeText(link);
+    alert("YOYI Registration Link copied! ❤️");
+  } catch (error) {
+    alert("Unable to copy link. Please copy it manually.");
+  }
+});
 
     applyAuthMode();
     const requestedUid = new URLSearchParams(window.location.search).get("u");
