@@ -181,11 +181,17 @@
         <div class="section panel" style="padding:20px;border-radius:18px">
           <p class="muted small" style="margin:0 0 6px">♡ PAYMENT CORNER</p>
           <h2 style="margin-bottom:6px">Bank & e-wallet QR codes</h2>
-          <p class="muted small">Your QR code collection will appear here. Each code can have its own Public or Private setting.</p>
-          <div class="grid">
-            <div class="chip" style="text-align:center;padding:18px">＋ Add bank QR</div>
-            <div class="chip" style="text-align:center;padding:18px">＋ Add e-wallet QR</div>
+          <p class="muted small">Add a QR image and choose whether each code is Public or Private. Public codes appear on your profile; Private codes are visible only to you.</p>
+          <div class="grid section">
+            <div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div>
+            <div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div>
+            <div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>
+            <div><label for="qrImage">QR code image</label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /></div>
           </div>
+          <div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div>
+          <div id="qrMessage" class="message" role="status" aria-live="polite"></div>
+          <h3 class="section">Your saved QR codes</h3>
+          <div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div>
         </div>
         <p class="muted small">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
       </section>
@@ -198,6 +204,10 @@
           <div id="publicChips" class="chips"></div>
         </div>
         <div id="publicLinks" class="links"></div>
+        <section id="publicQrSection" class="section hidden">
+          <h2>Payment QR codes ♡</h2>
+          <div id="publicQrList" class="grid"></div>
+        </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
       </section>
@@ -212,7 +222,8 @@
       onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, serverTimestamp
+      getFirestore, doc, getDoc, setDoc, serverTimestamp,
+      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -239,6 +250,7 @@
     };
     let currentUser = null;
     let currentProfile = null;
+    let editingQrId = null;
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
 
     function applyAuthMode() {
@@ -266,6 +278,12 @@
       return url.href;
     }
     function clean(value) { return String(value || "").trim(); }
+
+    $("saveQrBtn").addEventListener("click", saveQr);
+    $("cancelQrEditBtn").addEventListener("click", () => {
+      resetQrForm();
+      message("qrMessage", "Edit cancelled.");
+    });
 
     $("registerBtn").addEventListener("click", async () => {
       const email = clean($("authEmail").value), password = $("authPassword").value;
@@ -380,6 +398,175 @@
       $("publicActions").append(copy);
     }
 
+    async function imageFileToDataUrl(file) {
+      if (!file || !file.type.startsWith("image/")) throw new Error("Please choose a QR image.");
+      const sourceUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read that image."));
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("That image could not be opened."));
+        image.src = sourceUrl;
+      });
+      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const result = canvas.toDataURL("image/png");
+      if (result.length > 850000) throw new Error("QR image is too large for Firestore. Crop it or choose a smaller image.");
+      return result;
+    }
+
+    function makeQrCard(qr, id, ownerView) {
+      const card = document.createElement("article");
+      card.className = "panel";
+      card.style.cssText = "padding:14px;border-radius:16px;min-width:0";
+      const title = document.createElement("h3");
+      title.textContent = clean(qr.name) || "Payment QR";
+      card.append(title);
+      if (clean(qr.holder)) {
+        const holder = document.createElement("p");
+        holder.className = "muted small";
+        holder.textContent = "Account holder: " + clean(qr.holder);
+        card.append(holder);
+      }
+      const img = document.createElement("img");
+      img.src = qr.imageData;
+      img.alt = (clean(qr.name) || "Payment") + " QR code";
+      img.loading = "lazy";
+      img.style.cssText = "display:block;width:100%;max-width:260px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:12px;padding:8px;margin:10px auto";
+      card.append(img);
+      if (ownerView) {
+        const status = document.createElement("p");
+        status.className = "muted small";
+        status.textContent = "Visibility: " + (qr.visibility === "public" ? "Public" : "Private");
+        card.append(status);
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => {
+          editingQrId = id;
+          $("qrName").value = clean(qr.name);
+          $("qrHolder").value = clean(qr.holder);
+          $("qrVisibility").value = qr.visibility === "public" ? "public" : "private";
+          $("qrImage").value = "";
+          $("saveQrBtn").textContent = "Save QR changes";
+          show("cancelQrEditBtn");
+          message("qrMessage", "Editing " + clean(qr.name) + ". Choose a new image only if you want to replace it.");
+          $("qrName").scrollIntoView({behavior:"smooth", block:"center"});
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "secondary";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", async () => {
+          if (!currentUser || !confirm("Delete this QR code?")) return;
+          remove.disabled = true;
+          try {
+            await deleteDoc(doc(db, "profiles", currentUser.uid, "qrs", id));
+            if (editingQrId === id) resetQrForm();
+            await loadOwnerQrs();
+            message("qrMessage", "QR code deleted.", "success");
+          } catch (e) {
+            message("qrMessage", e.message, "error");
+            remove.disabled = false;
+          }
+        });
+        actions.append(edit, remove);
+        card.append(actions);
+      }
+      return card;
+    }
+
+    function resetQrForm() {
+      editingQrId = null;
+      $("qrName").value = "";
+      $("qrHolder").value = "";
+      $("qrVisibility").value = "public";
+      $("qrImage").value = "";
+      $("saveQrBtn").textContent = "＋ Add QR code";
+      hide("cancelQrEditBtn");
+    }
+
+    async function loadOwnerQrs() {
+      if (!currentUser) return;
+      const list = $("ownerQrList");
+      list.replaceChildren();
+      try {
+        const snap = await getDocs(collection(db, "profiles", currentUser.uid, "qrs"));
+        if (snap.empty) {
+          const empty = document.createElement("p");
+          empty.className = "muted small";
+          empty.textContent = "You haven't added any QR codes yet.";
+          list.append(empty);
+          return;
+        }
+        snap.forEach(item => list.append(makeQrCard(item.data(), item.id, true)));
+      } catch (e) {
+        list.textContent = "Unable to load QR codes: " + e.message;
+      }
+    }
+
+    async function saveQr() {
+      if (!currentUser) return;
+      const name = clean($("qrName").value);
+      const holder = clean($("qrHolder").value);
+      const visibility = $("qrVisibility").value;
+      const file = $("qrImage").files[0];
+      const wasEditing = Boolean(editingQrId);
+      if (!name) return message("qrMessage", "Enter the bank or e-wallet name.", "error");
+      if (!["public","private"].includes(visibility)) return message("qrMessage", "Choose Public or Private.", "error");
+      if (!wasEditing && !file) return message("qrMessage", "Choose a QR code image.", "error");
+      $("saveQrBtn").disabled = true;
+      try {
+        const data = { name, holder, visibility, updatedAt: serverTimestamp() };
+        if (file) data.imageData = await imageFileToDataUrl(file);
+        if (wasEditing) {
+          await updateDoc(doc(db, "profiles", currentUser.uid, "qrs", editingQrId), data);
+        } else {
+          data.createdAt = serverTimestamp();
+          await addDoc(collection(db, "profiles", currentUser.uid, "qrs"), data);
+        }
+        resetQrForm();
+        await loadOwnerQrs();
+        message("qrMessage", wasEditing ? "QR code updated!" : "QR code added!", "success");
+      } catch (e) {
+        message("qrMessage", e.message, "error");
+      } finally {
+        $("saveQrBtn").disabled = false;
+      }
+    }
+
+    async function loadPublicQrs(uid) {
+      const section = $("publicQrSection");
+      const list = $("publicQrList");
+      section.classList.add("hidden");
+      list.replaceChildren();
+      try {
+        const publicQuery = query(
+          collection(db, "profiles", uid, "qrs"),
+          where("visibility", "==", "public")
+        );
+        const snap = await getDocs(publicQuery);
+        if (snap.empty) return;
+        snap.forEach(item => list.append(makeQrCard(item.data(), item.id, false)));
+        section.classList.remove("hidden");
+      } catch (e) {
+        section.classList.add("hidden");
+      }
+    }
+
     function renderProfile(data, uid) {
       const name = clean(data.displayName) || "YOYI Member";
       $("publicName").textContent = name;
@@ -412,6 +599,7 @@
       }
       addBackButton();
       show("publicPanel");
+      loadPublicQrs(uid);
     }
 
     async function loadPublicProfile(uid) {
