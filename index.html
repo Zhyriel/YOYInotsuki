@@ -73,7 +73,7 @@
       content:""; position:absolute; inset:0; background:rgba(25,22,29,.52);
       border-radius:inherit; pointer-events:none;
     }
-    .profile-banner > * { position:relative; z-index:1; }
+    .profile-banner > *:not(.profile-edit-btn) { position:relative; z-index:1; }
     input[type="file"] { max-width:100%; padding:10px; cursor:pointer; }
     .tabbar { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin: 0 0 20px; }
     .tab-button { min-width: 150px; padding: 9px 15px; border-radius: 10px; font-size: .92rem; }
@@ -855,7 +855,15 @@
           logout.addEventListener("click", () => signOut(auth));
           $("headerActions").replaceChildren(who, logout);
         } else {
-          $("headerActions").replaceChildren();
+          const login = document.createElement("button");
+          login.className = "secondary";
+          login.textContent = "Log in";
+          login.addEventListener("click", () => {
+            hide("publicPanel");
+            show("authPanel");
+            $("authEmail").focus();
+          });
+          $("headerActions").replaceChildren(login);
         }
         return;
       }
