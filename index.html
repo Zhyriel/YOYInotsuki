@@ -30,7 +30,7 @@
     }
     button, input, textarea { font: inherit; }
     button {
-      border: 1px solid rgba(255,255,255,.2); border-radius: 13px; padding: 12px 18px;
+      border: 1px solid rgba(255,255,255,.2); border-radius: 11px; padding: 9px 15px;
       cursor: pointer; color: #2b1c26;
       background: linear-gradient(135deg, #ffd9e9, #e99bc0);
       font-weight: 750; box-shadow: 0 7px 18px rgba(0,0,0,.16);
@@ -40,7 +40,7 @@
     button:active { transform: translateY(0); }
     button.secondary { color: var(--text); background: rgba(255,255,255,.075); border: 1px solid var(--line); box-shadow: none; }
     button:disabled { opacity: .55; cursor: wait; transform: none; }
-    .wrap { width: min(1000px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 58px; }
+    .wrap { width: min(1000px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
     header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 28px; }
     .brand { font-size: 1.55rem; font-weight: 950; letter-spacing: .2em; color: #eef1f6; }
     .brand span { color: #aeb8c7; }
@@ -48,10 +48,38 @@
     .panel {
       position: relative; overflow: hidden;
       background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.045));
-      border: 1px solid var(--line); border-radius: 25px;
-      padding: clamp(21px, 4vw, 34px); backdrop-filter: blur(20px);
+      border: 1px solid var(--line); border-radius: 23px;
+      padding: clamp(16px, 3vw, 25px); backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
     }
+    .profile-banner {
+      min-height: 205px; display: flex; align-items: center; justify-content: center;
+      position: relative; margin: -2px -2px 18px; padding: 24px;
+      border: 1px solid rgba(255,190,218,.22); border-radius: 19px;
+      background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055)),
+                  radial-gradient(ellipse at 50% 0%, rgba(255,183,213,.16), transparent 70%);
+    }
+    .banner-label { position: absolute; left: 18px; top: 16px; color: var(--muted); font-size: .85rem; }
+    .hex-avatar {
+      width: 116px; height: 108px; display: grid; place-items: center; overflow: hidden;
+      clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: linear-gradient(145deg, #ffd9e9, #b66b91 58%, #39303d);
+      color: #fff; font-size: 2.2rem; font-weight: 800;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.3));
+    }
+    .hex-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-banner.has-background { background-size: cover; background-position: center; }
+    .profile-banner.has-background::before {
+      content:""; position:absolute; inset:0; background:rgba(25,22,29,.52);
+      border-radius:inherit; pointer-events:none;
+    }
+    .profile-banner > * { position:relative; z-index:1; }
+    input[type="file"] { max-width:100%; padding:10px; cursor:pointer; }
+    .tabbar { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin: 0 0 20px; }
+    .tab-button { min-width: 150px; padding: 9px 15px; border-radius: 10px; font-size: .92rem; }
+    .tab-button.active { border-color: rgba(255,190,218,.7); box-shadow: 0 0 0 2px rgba(255,183,213,.12); }
+    .tab-content { min-height: 180px; }
+    .tab-content.hidden { display:none !important; }
     .panel::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); pointer-events: none; }
     h1, h2, h3 { margin-top: 0; letter-spacing: -.025em; }
     h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); margin-bottom: 9px; }
@@ -75,10 +103,11 @@
     .hidden { display: none !important; }
     .profile-top { text-align: center; }
     .avatar {
-      width: 116px; height: 116px; border-radius: 50%; margin: 0 auto 17px; display: grid;
-      place-items: center; overflow: hidden; border: 2px solid rgba(255,190,218,.65);
-      background: linear-gradient(135deg, #b66b91, #39303d); color: #f0f3f7; font-size: 2.5rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+      width: 116px; height: 108px; margin: 0 auto 14px; display: grid; place-items: center;
+      overflow: hidden; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+      background: linear-gradient(145deg, #ffd9e9, #b66b91 58%, #39303d);
+      color: #fff; font-size: 2.5rem; font-weight: 800;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,.3));
     }
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0; }
@@ -98,7 +127,9 @@
       .grid, .links { grid-template-columns: 1fr; }
       header { align-items: flex-start; flex-direction: column; }
       .panel { border-radius: 21px; }
-      .actions button { flex: 1 1 auto; }
+      .actions button { flex: 0 1 auto; }
+      .tab-button { min-width: 138px; }
+      .profile-banner { min-height: 190px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
@@ -140,73 +171,104 @@
         </div>
       </section>
       <section id="editorPanel" class="panel hidden">
-        <h1>Build your profile</h1>
-        <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
-        <div class="grid section">
-          <div>
-            <label for="displayName">Name / nickname</label>
-            <input id="displayName" maxlength="60" placeholder="Your name" />
-          </div>
-          <div>
-            <label for="photoURL">Profile photo URL (optional)</label>
-            <input id="photoURL" type="url" placeholder="https://..." />
-          </div>
-          <div class="full">
-            <label for="bioText">Bio</label>
-            <textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea>
-          </div>
-          <div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..." /></div>
-          <div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div>
-          <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
-          <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
-          <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
-          <div><label for="messenger">Messenger URL</label><input id="messenger" type="url" placeholder="https://m.me/..." /></div>
-          <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
-          <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
-          <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
-          <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
-          <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
+        <div id="editorProfileBanner" class="profile-banner">
+          <span class="banner-label">Background profile</span>
+          <div id="editorHexAvatar" class="hex-avatar">♡</div>
         </div>
-        <div class="actions">
-          <button id="saveBtn">Save profile</button>
-          <button id="previewBtn" class="secondary">View my public profile</button>
+        <div class="tabbar" role="tablist" aria-label="Profile sections">
+          <button id="personalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
+          <button id="qrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
         </div>
-        <div id="saveMessage" class="message" role="status"></div>
-        <div class="section" style="border-top:1px solid var(--line);padding-top:20px">
-          <h2>Connect your YOYI NFC card ♡</h2>
-          <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
-          <button id="writeNfcBtn" type="button">Write NFC Card</button>
-          <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
-        </div>
-        <div class="section panel" style="padding:20px;border-radius:18px">
-          <p class="muted small" style="margin:0 0 6px">♡ PAYMENT CORNER</p>
-          <h2 style="margin-bottom:6px">Bank & e-wallet QR codes</h2>
-          <p class="muted small">Add a QR image and choose whether each code is Public or Private. Public codes appear on your profile; Private codes are visible only to you.</p>
+
+        <div id="personalTab" class="tab-content">
+          <h1>Personal information ♡</h1>
+          <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
           <div class="grid section">
-            <div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div>
-            <div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div>
-            <div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>
-            <div><label for="qrImage">QR code image</label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+            <div>
+              <label for="displayName">Name / nickname</label>
+              <input id="displayName" maxlength="60" placeholder="Your name" />
+            </div>
+            <div>
+              <label for="profileImageFile">Profile picture</label>
+              <input id="profileImageFile" type="file" accept="image/*" />
+              <input id="photoURL" type="hidden" />
+              <p class="muted small">Choose a photo from your phone gallery. It will appear in the hexagon frame.</p>
+            </div>
+            <div>
+              <label for="backgroundImageFile">Background profile picture</label>
+              <input id="backgroundImageFile" type="file" accept="image/*" />
+              <input id="backgroundURL" type="hidden" />
+              <p class="muted small">Choose a background image from your gallery.</p>
+            </div>
+            <div class="full">
+              <label for="bioText">Bio</label>
+              <textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea>
+            </div>
+            <div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..." /></div>
+            <div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div>
+            <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
+            <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
+            <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
+            <div><label for="messenger">Messenger URL</label><input id="messenger" type="url" placeholder="https://m.me/..." /></div>
+            <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
+            <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
+            <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
+            <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
+            <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
           </div>
-          <div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div>
-          <div id="qrMessage" class="message" role="status" aria-live="polite"></div>
-          <h3 class="section">Your saved QR codes</h3>
-          <div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div>
+          <div class="actions">
+            <button id="saveBtn">Save profile</button>
+            <button id="previewBtn" class="secondary">View my public profile</button>
+          </div>
+          <div id="saveMessage" class="message" role="status"></div>
+          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h2>Connect your YOYI NFC card ♡</h2>
+            <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
+            <button id="writeNfcBtn" type="button">Write NFC Card</button>
+            <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
+          </div>
         </div>
-        <p class="muted small">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
+
+        <div id="qrTab" class="tab-content hidden">
+          <h1>Bank & e-wallet QR codes ♡</h1>
+          <p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p>
+          <div class="section">
+            <div class="grid">
+              <div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div>
+              <div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div>
+              <div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>
+              <div><label for="qrImage">QR code image</label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+            </div>
+            <div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div>
+            <div id="qrMessage" class="message" role="status" aria-live="polite"></div>
+            <h3 class="section">Your saved QR codes</h3>
+            <div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div>
+          </div>
+        </div>
+        <p class="muted small section">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
       </section>
 
       <section id="publicPanel" class="panel hidden">
-        <div class="profile-top">
-          <div id="avatar" class="avatar">♡</div>
-          <h1 id="publicName">YOYI Member</h1>
-          <p id="publicBio" class="muted">Hi! Welcome to my little corner of the internet ❤️</p>
-          <div id="publicChips" class="chips"></div>
+        <div id="publicProfileBanner" class="profile-banner">
+          <span class="banner-label">Background profile</span>
+          <div class="profile-top">
+            <div id="avatar" class="avatar">♡</div>
+            <h1 id="publicName">YOYI Member</h1>
+            <p id="publicBio" class="muted">Hi! Welcome to my little corner of the internet ❤️</p>
+          </div>
         </div>
-        <div id="publicLinks" class="links"></div>
-        <section id="publicQrSection" class="section hidden">
-          <h2>QR codes ♡</h2>
+        <div class="tabbar" role="tablist" aria-label="Public profile sections">
+          <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
+          <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
+        </div>
+        <div id="publicPersonalTab" class="tab-content">
+          <div id="publicChips" class="chips"></div>
+          <div id="publicLinks" class="links"></div>
+        </div>
+        <section id="publicQrSection" class="tab-content hidden">
+          <h2>Payment QR codes ♡</h2>
           <div id="publicQrList" class="grid"></div>
+          <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
         </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
@@ -243,7 +305,7 @@
     const ADMIN_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
 
     const $ = (id) => document.getElementById(id);
-    const fields = ["displayName","photoURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
+    const fields = ["displayName","photoURL","backgroundURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
       facebook:"Facebook", instagram:"Instagram", tiktok:"TikTok",
       youtube:"YouTube", messenger:"Messenger"
@@ -279,6 +341,98 @@
     }
     function clean(value) { return String(value || "").trim(); }
 
+    async function profileImageFileToDataUrl(file, maxSide = 1200, quality = 0.72) {
+      if (!file || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+      const source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Unable to open that image.")); };
+        img.src = url;
+      });
+      const scale = Math.min(1, maxSide / Math.max(source.width, source.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(source.width * scale));
+      canvas.height = Math.max(1, Math.round(source.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    function applyBannerImage(elementId, dataUrl) {
+      const el = $(elementId);
+      if (!el) return;
+      if (dataUrl && dataUrl.startsWith("data:image/")) {
+        el.style.backgroundImage = `linear-gradient(rgba(25,22,29,.34), rgba(25,22,29,.34)), url("${dataUrl}")`;
+        el.classList.add("has-background");
+      } else {
+        el.style.backgroundImage = "";
+        el.classList.remove("has-background");
+      }
+    }
+
+    function setEditorTab(tab) {
+      const personal = tab === "personal";
+      $("personalTab").classList.toggle("hidden", !personal);
+      $("qrTab").classList.toggle("hidden", personal);
+      $("personalTabBtn").classList.toggle("active", personal);
+      $("qrTabBtn").classList.toggle("active", !personal);
+      $("personalTabBtn").classList.toggle("secondary", !personal);
+      $("qrTabBtn").classList.toggle("secondary", personal);
+      $("personalTabBtn").setAttribute("aria-selected", String(personal));
+      $("qrTabBtn").setAttribute("aria-selected", String(!personal));
+    }
+    function setPublicTab(tab) {
+      const personal = tab === "personal";
+      $("publicPersonalTab").classList.toggle("hidden", !personal);
+      $("publicQrSection").classList.toggle("hidden", personal);
+      $("publicPersonalTabBtn").classList.toggle("active", personal);
+      $("publicQrTabBtn").classList.toggle("active", !personal);
+      $("publicPersonalTabBtn").classList.toggle("secondary", !personal);
+      $("publicQrTabBtn").classList.toggle("secondary", personal);
+      $("publicPersonalTabBtn").setAttribute("aria-selected", String(personal));
+      $("publicQrTabBtn").setAttribute("aria-selected", String(!personal));
+    }
+    $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
+    $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
+    $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
+    $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
+    async function previewProfilePhoto(dataUrl) {
+      $("editorHexAvatar").replaceChildren();
+      if (dataUrl) {
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = "Profile photo preview";
+        $("editorHexAvatar").append(img);
+      } else {
+        const name = clean($("displayName").value);
+        $("editorHexAvatar").textContent = name ? name.slice(0,1).toUpperCase() : "♡";
+      }
+    }
+    $("profileImageFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await profileImageFileToDataUrl(file, 700, 0.68);
+        $("photoURL").value = dataUrl;
+        await previewProfilePhoto(dataUrl);
+        message("saveMessage", "Profile picture selected. Press Save profile to keep it.", "success");
+      } catch (error) { message("saveMessage", error.message, "error"); }
+    });
+    $("backgroundImageFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await profileImageFileToDataUrl(file, 1200, 0.65);
+        $("backgroundURL").value = dataUrl;
+        applyBannerImage("editorProfileBanner", dataUrl);
+        message("saveMessage", "Background selected. Press Save profile to keep it.", "success");
+      } catch (error) { message("saveMessage", error.message, "error"); }
+    });
+    $("displayName").addEventListener("input", () => {
+      if (!$("photoURL").value.trim()) $("editorHexAvatar").textContent = clean($("displayName").value).slice(0,1).toUpperCase() || "♡";
+    });
+
     $("saveQrBtn").addEventListener("click", saveQr);
     $("cancelQrEditBtn").addEventListener("click", () => {
       resetQrForm();
@@ -309,10 +463,11 @@
       if (!currentUser) return;
       const data = {};
       for (const id of fields) data[id] = clean($(id).value);
-      if (data.photoURL && !safeUrl(data.photoURL)) return message("saveMessage", "Please enter a valid photo URL starting with https://", "error");
       for (const id of ["facebook","instagram","tiktok","youtube","messenger"]) {
         if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
       }
+      const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
+      if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
       $("saveBtn").disabled = true;
       try {
         await setDoc(doc(db, "profiles", currentUser.uid), {
@@ -464,6 +619,7 @@
           $("saveQrBtn").textContent = "Save QR changes";
           show("cancelQrEditBtn");
           message("qrMessage", "Editing " + clean(qr.name) + ". Choose a new image only if you want to replace it.");
+          setEditorTab("qr");
           $("qrName").scrollIntoView({behavior:"smooth", block:"center"});
         });
         const remove = document.createElement("button");
@@ -559,7 +715,12 @@
           where("visibility", "==", "public")
         );
         const snap = await getDocs(publicQuery);
-        if (snap.empty) return;
+        if (snap.empty) {
+          $("publicQrEmpty").classList.remove("hidden");
+          section.classList.remove("hidden");
+          return;
+        }
+        $("publicQrEmpty").classList.add("hidden");
         snap.forEach(item => list.append(makeQrCard(item.data(), item.id, false)));
         section.classList.remove("hidden");
       } catch (e) {
@@ -572,10 +733,12 @@
       $("publicName").textContent = name;
       $("publicBio").textContent = clean(data.bioText) || "Hi! Welcome to my little corner of the internet ❤️";
       $("avatar").replaceChildren();
-      if (safeUrl(data.photoURL)) {
-        const img = document.createElement("img"); img.src = safeUrl(data.photoURL); img.alt = `${name}'s profile photo`;
+      const profileImage = data.photoURL || "";
+      if (profileImage.startsWith("data:image/") || safeUrl(profileImage)) {
+        const img = document.createElement("img"); img.src = profileImage; img.alt = `${name}'s profile photo`;
         img.onerror = () => { $("avatar").textContent = "♡"; }; $("avatar").append(img);
       } else $("avatar").textContent = name.slice(0,1).toUpperCase() || "♡";
+      applyBannerImage("publicProfileBanner", data.backgroundURL || "");
 
       const chips = $("publicChips"); chips.replaceChildren();
       for (const id of ["phone","discord","mlbb","codm","roblox","minecraft"]) {
@@ -598,6 +761,7 @@
         a.textContent = "Call / Contact"; links.append(a);
       }
       addBackButton();
+      setPublicTab("personal");
       show("publicPanel");
       loadPublicQrs(uid);
     }
@@ -631,6 +795,17 @@
         const snap = await getDoc(doc(db, "profiles", user.uid));
         currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
+        setEditorTab("personal");
+        const photo = currentProfile.photoURL || "";
+        $("editorHexAvatar").replaceChildren();
+        if (photo.startsWith("data:image/") || safeUrl(photo)) {
+          const img = document.createElement("img"); img.src = photo; img.alt = "Profile photo";
+          img.onerror = () => { $("editorHexAvatar").textContent = "♡"; };
+          $("editorHexAvatar").append(img);
+        } else {
+          $("editorHexAvatar").textContent = clean(currentProfile.displayName).slice(0,1).toUpperCase() || "♡";
+        }
+        applyBannerImage("editorProfileBanner", currentProfile.backgroundURL || "");
         message("saveMessage", "Your profile is ready to edit.");
       } catch (e) { message("saveMessage", e.message, "error"); }
     }
