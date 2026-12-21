@@ -359,6 +359,14 @@
       return token;
     }
 
+    // A saved browser marker lets the public profile recognize this browser
+    // before the Firebase auth callback finishes. It is a UI convenience only;
+    // Firebase Authentication and Firestore rules must still protect writes.
+    function hasRegisteredBrowserMarker(uid) {
+      try { return !!localStorage.getItem(`yoyi_device_${uid}`); }
+      catch { return false; }
+    }
+
     async function authorizeCurrentDevice(user) {
       if (!user || user.uid === ADMIN_UID) return false;
       const ref = doc(db, "deviceLocks", user.uid);
@@ -574,12 +582,31 @@
       const uid = new URLSearchParams(location.search).get("u");
       const edit = $("publicEditBtn");
       if (edit) {
-        edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid && deviceAuthorized));
+        // Show Edit on the browser that was previously bound to this profile,
+        // even when the public NFC URL is opened before auth state is restored.
+        const thisIsRegisteredBrowser = hasRegisteredBrowserMarker(uid);
+        edit.classList.toggle("hidden", !thisIsRegisteredBrowser);
         edit.onclick = async () => {
-          if (!currentUser || !deviceAuthorized) return;
-          await loadEditor(currentUser);
-          hide("publicPanel");
-          show("editorPanel");
+          if (!hasRegisteredBrowserMarker(uid)) return;
+          if (!currentUser || currentUser.uid !== uid) {
+            // The browser is recognized, but editing still needs the account's
+            // Firebase session. Keep the profile visible and request sign-in.
+            show("authPanel");
+            message("authMessage", "This is your registered browser. Please log in to open your editor.", "error");
+            return;
+          }
+          try {
+            const allowed = await authorizeCurrentDevice(currentUser);
+            if (!allowed) {
+              message("publicMessage", "This browser could not be verified. Please contact the developer.", "error");
+              return;
+            }
+            await loadEditor(currentUser);
+            hide("publicPanel");
+            show("editorPanel");
+          } catch (error) {
+            message("publicMessage", error.message || "Unable to verify this device.", "error");
+          }
         };
       }
       const copy = document.createElement("button");
