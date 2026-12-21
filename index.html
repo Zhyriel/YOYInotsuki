@@ -209,8 +209,8 @@
             <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
             <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
             <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
+            <div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div>
             <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
-            <div><label for="discord">Spotify username / invite</label><input id="Spotify" placeholder="Your Spotify details" /></div>
             <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
             <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
             <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
@@ -304,10 +304,10 @@
     const ADMIN_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
 
     const $ = (id) => document.getElementById(id);
-    const fields = ["displayName","photoURL","backgroundURL","bioText","phone","facebook","instagram","tiktok","youtube","messenger","discord","mlbb","codm","roblox","minecraft"];
+    const fields = ["displayName","photoURL","backgroundURL","bioText","phone","facebook","instagram","tiktok","youtube","spotify","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
       facebook:"Facebook", instagram:"Instagram", tiktok:"TikTok",
-      youtube:"YouTube", messenger:"Messenger"
+      youtube:"YouTube", spotify:"Spotify"
     };
     let currentUser = null;
     let currentProfile = null;
@@ -462,7 +462,7 @@
       if (!currentUser) return;
       const data = {};
       for (const id of fields) data[id] = clean($(id).value);
-      for (const id of ["facebook","instagram","tiktok","youtube","messenger"]) {
+      for (const id of ["facebook","instagram","tiktok","youtube","spotify"]) {
         if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
       }
       const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
