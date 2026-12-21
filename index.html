@@ -500,10 +500,10 @@
       message("registerNfcMessage", "Allow NFC access if asked, then hold the blank NTAG215 card near the back of your phone...");
       try {
         const ndef = new NDEFReader();
-        const registrationUrl = new URL(window.location.href);
-        registrationUrl.search = "?register";
-        registrationUrl.hash = "";
-        await ndef.write({ records: [{ recordType: "url", data: registrationUrl.href }] });
+        // Blank registration cards should open the user's normal YOYI homepage.
+        // The homepage now shows both Log in and Create account.
+        const registrationUrl = "https://zhyriel.github.io/YOYInotsuki/";
+        await ndef.write({ records: [{ recordType: "url", data: registrationUrl }] });
         message("registerNfcMessage", "Success! This card now opens the YOYI create-account page. ❤️", "success");
       } catch (e) {
         let explanation = e.message || "The NFC write did not complete.";
