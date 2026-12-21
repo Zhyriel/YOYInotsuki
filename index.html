@@ -164,8 +164,10 @@
           <button id="registerBtn" class="secondary">Create account</button>
         </div>
         <div id="authMessage" class="message" role="status"></div>
-        <div id="registerNfcTools" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
-          <h2>Prepare a blank YOYI NFC card ♡</h2>
+        <div id="developerPanel" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
+          <h2>Developer Panel ♡</h2>
+          <p class="muted small">Admin-only tools. This section is available only to the YOYI developer account.</p>
+          <h3>Blank NFC card registration</h3>
           <p class="muted small">Write the YOYI registration link to a blank NFC card once. After that, anyone can tap the card to open this create-account page.</p>
           <button id="writeRegisterNfcBtn" type="button" class="secondary">Write YOYI Registration Link</button>
           <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
@@ -315,11 +317,15 @@
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
 
     function applyAuthMode() {
+      if (!isRegisterMode) {
+        $("registerBtn").classList.add("hidden");
+      }
       if (isRegisterMode) {
         $("authPanel").querySelector("h1").textContent = "Create your YOYI account ♡";
-        $("authPanel").querySelector("p").textContent = "Join YOYI and create your own digital identity.";
+        $("authPanel").querySelector("p").textContent = "You opened the YOYI registration link. Create your account to build your own digital identity.";
         $("loginBtn").classList.add("hidden");
         $("registerBtn").textContent = "Create my account";
+        $("registerBtn").classList.remove("hidden");
         $("authPassword").setAttribute("autocomplete", "new-password");
       }
     }
@@ -814,16 +820,16 @@
       await loadPublicProfile(requestedUid);
     } else {
       onAuthStateChanged(auth, async (user) => {
-        if (isRegisterMode && user?.uid === ADMIN_UID) {
+        if (user?.uid === ADMIN_UID) {
           currentUser = user;
           hide("editorPanel");
           hide("publicPanel");
           show("authPanel");
-          show("registerNfcTools");
+          show("developerPanel");
           hide("loginBtn");
           hide("registerBtn");
           $("authPanel").querySelector("h1").textContent = "YOYI Admin NFC Setup ♡";
-          $("authPanel").querySelector("p").textContent = "Only the admin account can write the YOYI registration link to a blank NFC card.";
+          $("authPanel").querySelector("p").textContent = "Only the developer account can access these tools and write the YOYI registration link to a blank NFC card.";
           $("headerActions").replaceChildren();
           const logout = document.createElement("button");
           logout.className = "secondary";
@@ -831,11 +837,11 @@
           logout.addEventListener("click", () => signOut(auth));
           $("headerActions").append(logout);
         } else if (user) {
-          hide("registerNfcTools");
+          hide("developerPanel");
           await loadEditor(user);
         } else {
           currentUser = null;
-          hide("registerNfcTools");
+          hide("developerPanel");
           hide("editorPanel");
           hide("publicPanel");
           show("authPanel");
