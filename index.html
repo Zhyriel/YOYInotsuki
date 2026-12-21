@@ -317,9 +317,8 @@
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
 
     function applyAuthMode() {
-      if (!isRegisterMode) {
-        $("registerBtn").classList.add("hidden");
-      }
+      // Keep Create account available on the regular login screen.
+      // The admin-only NFC tools remain hidden from ordinary visitors.
       if (isRegisterMode) {
         $("authPanel").querySelector("h1").textContent = "Create your YOYI account ♡";
         $("authPanel").querySelector("p").textContent = "You opened the YOYI registration link. Create your account to build your own digital identity.";
