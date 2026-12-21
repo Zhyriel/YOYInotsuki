@@ -263,6 +263,7 @@
         <div class="tabbar" role="tablist" aria-label="Public profile sections">
           <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
+          <button id="publicAdminTabBtn" class="tab-button secondary hidden" type="button" role="tab" aria-selected="false">Admin</button>
         </div>
         <div id="publicPersonalTab" class="tab-content">
           <div id="publicChips" class="chips"></div>
@@ -272,6 +273,10 @@
           <h2>Payment QR codes ♡</h2>
           <div id="publicQrList" class="grid"></div>
           <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
+        </section>
+        <section id="publicAdminSection" class="tab-content hidden">
+          <h2>YOYI Admin ♡</h2>
+          <p class="muted small">Developer-only controls for your YOYI account.</p>
         </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
@@ -316,8 +321,6 @@
     let currentUser = null;
     let currentProfile = null;
     let editingQrId = null;
-    let deviceAuthorized = false;
-    let deviceToken = null;
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
 
     function applyAuthMode() {
@@ -348,32 +351,6 @@
       return url.href;
     }
     function clean(value) { return String(value || "").trim(); }
-
-    function getBrowserDeviceToken(uid) {
-      const key = `yoyi_device_${uid}`;
-      let token = localStorage.getItem(key);
-      if (!token) {
-        token = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
-        localStorage.setItem(key, token);
-      }
-      return token;
-    }
-
-    async function authorizeCurrentDevice(user) {
-      if (!user) return false;
-      const ref = doc(db, "deviceLocks", user.uid);
-      const token = getBrowserDeviceToken(user.uid);
-      const snap = await getDoc(ref);
-      if (!snap.exists() || !snap.data().token) {
-        await setDoc(ref, { token, registeredAt: serverTimestamp(), ownerUid: user.uid });
-        deviceToken = token;
-        deviceAuthorized = true;
-        return true;
-      }
-      deviceToken = token;
-      deviceAuthorized = snap.data().token === token;
-      return deviceAuthorized;
-    }
 
     async function profileImageFileToDataUrl(file, maxSide = 1200, quality = 0.72) {
       if (!file || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
@@ -418,19 +395,26 @@
     }
     function setPublicTab(tab) {
       const personal = tab === "personal";
+      const qr = tab === "qr";
+      const admin = tab === "admin";
       $("publicPersonalTab").classList.toggle("hidden", !personal);
-      $("publicQrSection").classList.toggle("hidden", personal);
-      $("publicPersonalTabBtn").classList.toggle("active", personal);
-      $("publicQrTabBtn").classList.toggle("active", !personal);
-      $("publicPersonalTabBtn").classList.toggle("secondary", !personal);
-      $("publicQrTabBtn").classList.toggle("secondary", personal);
-      $("publicPersonalTabBtn").setAttribute("aria-selected", String(personal));
-      $("publicQrTabBtn").setAttribute("aria-selected", String(!personal));
+      $("publicQrSection").classList.toggle("hidden", !qr);
+      $("publicAdminSection").classList.toggle("hidden", !admin);
+      for (const [id, active] of [["publicPersonalTabBtn", personal], ["publicQrTabBtn", qr], ["publicAdminTabBtn", admin]]) {
+        const button = $(id);
+        button.classList.toggle("active", active);
+        button.classList.toggle("secondary", !active);
+        button.setAttribute("aria-selected", String(active));
+      }
     }
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
     $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
+    $("publicAdminTabBtn").addEventListener("click", () => setPublicTab("admin"));
+    // Reuse the existing admin-only NFC registration tools inside the Admin tab.
+    $("publicAdminSection").append($("developerPanel"));
+    $("developerPanel").classList.remove("hidden");
     async function previewProfilePhoto(dataUrl) {
       $("editorHexAvatar").replaceChildren();
       if (dataUrl) {
@@ -573,10 +557,12 @@
       $("publicActions").replaceChildren();
       const uid = new URLSearchParams(location.search).get("u");
       const edit = $("publicEditBtn");
+      const isAdminOwner = Boolean(currentUser && currentUser.uid === ADMIN_UID && uid === ADMIN_UID);
+      $("publicAdminTabBtn").classList.toggle("hidden", !isAdminOwner);
       if (edit) {
-        edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid && deviceAuthorized));
+        edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid));
         edit.onclick = async () => {
-          if (!currentUser || !deviceAuthorized) return;
+          if (!currentUser || uid !== currentUser.uid) return;
           await loadEditor(currentUser);
           hide("publicPanel");
           show("editorPanel");
@@ -825,18 +811,6 @@
 
     async function loadEditor(user) {
       currentUser = user;
-      const allowed = await authorizeCurrentDevice(user);
-      if (!allowed) {
-        deviceAuthorized = false;
-        hide("editorPanel");
-        if (new URLSearchParams(location.search).get("u") === user.uid) {
-          await loadPublicProfile(user.uid);
-        } else {
-          hide("publicPanel"); show("authPanel");
-          message("authMessage", "This account is already registered on another device. This device can view the public profile only.", "error");
-        }
-        return;
-      }
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       $("headerActions").replaceChildren();
       const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
@@ -870,36 +844,40 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (requestedUid) {
-        deviceAuthorized = false;
-        if (user && user.uid === requestedUid) {
-          try { await authorizeCurrentDevice(user); }
-          catch { deviceAuthorized = false; }
-        }
         await loadPublicProfile(requestedUid);
+        if (user) {
+          const who = document.createElement("span");
+          who.className = "tagline";
+          who.textContent = user.email || "Signed in";
+          const logout = document.createElement("button");
+          logout.className = "secondary";
+          logout.textContent = "Log out";
+          logout.addEventListener("click", () => signOut(auth));
+          $("headerActions").replaceChildren(who, logout);
+        } else {
+          $("headerActions").replaceChildren();
+        }
         return;
       }
       if (user?.uid === ADMIN_UID) {
-        deviceAuthorized = false;
-        hide("editorPanel");
-        hide("publicPanel");
-        show("authPanel");
-        show("developerPanel");
-        hide("loginBtn");
-        hide("registerBtn");
-        $("authPanel").querySelector("h1").textContent = "YOYI Admin NFC Setup ♡";
-        $("authPanel").querySelector("p").textContent = "Only the developer account can access these tools and write the YOYI registration link to a blank NFC card.";
-        $("headerActions").replaceChildren();
+        // Keep the admin's own profile ID in the URL so Edit and Admin tabs
+        // can correctly recognize that this is the signed-in owner's profile.
+        history.replaceState({}, "", profileUrl(ADMIN_UID));
+        hide("authPanel"); hide("editorPanel");
+        await loadPublicProfile(ADMIN_UID);
+        const who = document.createElement("span");
+        who.className = "tagline";
+        who.textContent = user.email || "Admin";
         const logout = document.createElement("button");
         logout.className = "secondary";
         logout.textContent = "Log out";
         logout.addEventListener("click", () => signOut(auth));
-        $("headerActions").append(logout);
+        $("headerActions").replaceChildren(who, logout);
       } else if (user) {
         hide("developerPanel");
         await loadEditor(user);
       } else {
         currentUser = null;
-        deviceAuthorized = false;
         hide("developerPanel");
         hide("editorPanel");
         hide("publicPanel");
