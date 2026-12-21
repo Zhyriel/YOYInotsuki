@@ -360,7 +360,7 @@
     }
 
     async function authorizeCurrentDevice(user) {
-      if (!user || user.uid === ADMIN_UID) return false;
+      if (!user) return false;
       const ref = doc(db, "deviceLocks", user.uid);
       const token = getBrowserDeviceToken(user.uid);
       const snap = await getDoc(ref);
@@ -871,7 +871,7 @@
       currentUser = user;
       if (requestedUid) {
         deviceAuthorized = false;
-        if (user && user.uid === requestedUid && user.uid !== ADMIN_UID) {
+        if (user && user.uid === requestedUid) {
           try { await authorizeCurrentDevice(user); }
           catch { deviceAuthorized = false; }
         }
