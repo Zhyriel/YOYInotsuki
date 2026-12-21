@@ -68,6 +68,7 @@
     }
     .hex-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .profile-banner.has-background { background-size: cover; background-position: center; }
+    .profile-edit-btn { position:absolute; top:14px; right:14px; z-index:3; }
     .profile-banner.has-background::before {
       content:""; position:absolute; inset:0; background:rgba(25,22,29,.52);
       border-radius:inherit; pointer-events:none;
@@ -252,6 +253,7 @@
 
       <section id="publicPanel" class="panel hidden">
         <div id="publicProfileBanner" class="profile-banner">
+          <button id="publicEditBtn" class="secondary profile-edit-btn hidden" type="button">Edit</button>
           <div class="profile-top">
             <div id="avatar" class="avatar">♡</div>
             <h1 id="publicName">YOYI Member</h1>
@@ -314,6 +316,8 @@
     let currentUser = null;
     let currentProfile = null;
     let editingQrId = null;
+    let deviceAuthorized = false;
+    let deviceToken = null;
     const isRegisterMode = new URLSearchParams(window.location.search).has("register");
 
     function applyAuthMode() {
@@ -344,6 +348,32 @@
       return url.href;
     }
     function clean(value) { return String(value || "").trim(); }
+
+    function getBrowserDeviceToken(uid) {
+      const key = `yoyi_device_${uid}`;
+      let token = localStorage.getItem(key);
+      if (!token) {
+        token = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
+        localStorage.setItem(key, token);
+      }
+      return token;
+    }
+
+    async function authorizeCurrentDevice(user) {
+      if (!user || user.uid === ADMIN_UID) return false;
+      const ref = doc(db, "deviceLocks", user.uid);
+      const token = getBrowserDeviceToken(user.uid);
+      const snap = await getDoc(ref);
+      if (!snap.exists() || !snap.data().token) {
+        await setDoc(ref, { token, registeredAt: serverTimestamp(), ownerUid: user.uid });
+        deviceToken = token;
+        deviceAuthorized = true;
+        return true;
+      }
+      deviceToken = token;
+      deviceAuthorized = snap.data().token === token;
+      return deviceAuthorized;
+    }
 
     async function profileImageFileToDataUrl(file, maxSide = 1200, quality = 0.72) {
       if (!file || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
@@ -541,18 +571,25 @@
 
     function addBackButton() {
       $("publicActions").replaceChildren();
-      if (currentUser && new URLSearchParams(location.search).get("u") === currentUser.uid) {
-        const b = document.createElement("button"); b.className = "secondary"; b.textContent = "Back to edit profile";
-        b.addEventListener("click", () => {
-          history.pushState({}, "", location.pathname);
-          hide("publicPanel"); show("editorPanel");
-        });
-        $("publicActions").append(b);
+      const uid = new URLSearchParams(location.search).get("u");
+      const edit = $("publicEditBtn");
+      if (edit) {
+        edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid && deviceAuthorized));
+        edit.onclick = async () => {
+          if (!currentUser || !deviceAuthorized) return;
+          await loadEditor(currentUser);
+          hide("publicPanel");
+          show("editorPanel");
+        };
       }
-      const copy = document.createElement("button"); copy.className = "secondary"; copy.textContent = "Copy profile link";
+      const copy = document.createElement("button");
+      copy.className = "secondary";
+      copy.textContent = "Copy profile link";
       copy.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(profileUrl(new URLSearchParams(location.search).get("u"))); message("publicMessage", "Profile link copied!", "success"); }
-        catch { message("publicMessage", profileUrl(new URLSearchParams(location.search).get("u"))); }
+        try {
+          await navigator.clipboard.writeText(profileUrl(uid));
+          message("publicMessage", "Profile link copied!", "success");
+        } catch { message("publicMessage", profileUrl(uid)); }
       });
       $("publicActions").append(copy);
     }
@@ -788,6 +825,18 @@
 
     async function loadEditor(user) {
       currentUser = user;
+      const allowed = await authorizeCurrentDevice(user);
+      if (!allowed) {
+        deviceAuthorized = false;
+        hide("editorPanel");
+        if (new URLSearchParams(location.search).get("u") === user.uid) {
+          await loadPublicProfile(user.uid);
+        } else {
+          hide("publicPanel"); show("authPanel");
+          message("authMessage", "This account is already registered on another device. This device can view the public profile only.", "error");
+        }
+        return;
+      }
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       $("headerActions").replaceChildren();
       const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
@@ -817,37 +866,48 @@
     const requestedUid = new URLSearchParams(window.location.search).get("u");
     if (requestedUid) {
       await loadPublicProfile(requestedUid);
-    } else {
-      onAuthStateChanged(auth, async (user) => {
-        if (user?.uid === ADMIN_UID) {
-          currentUser = user;
-          hide("editorPanel");
-          hide("publicPanel");
-          show("authPanel");
-          show("developerPanel");
-          hide("loginBtn");
-          hide("registerBtn");
-          $("authPanel").querySelector("h1").textContent = "YOYI Admin NFC Setup ♡";
-          $("authPanel").querySelector("p").textContent = "Only the developer account can access these tools and write the YOYI registration link to a blank NFC card.";
-          $("headerActions").replaceChildren();
-          const logout = document.createElement("button");
-          logout.className = "secondary";
-          logout.textContent = "Log out";
-          logout.addEventListener("click", () => signOut(auth));
-          $("headerActions").append(logout);
-        } else if (user) {
-          hide("developerPanel");
-          await loadEditor(user);
-        } else {
-          currentUser = null;
-          hide("developerPanel");
-          hide("editorPanel");
-          hide("publicPanel");
-          show("authPanel");
-          $("headerActions").replaceChildren();
-        }
-      });
     }
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (requestedUid) {
+        deviceAuthorized = false;
+        if (user && user.uid === requestedUid && user.uid !== ADMIN_UID) {
+          try { await authorizeCurrentDevice(user); }
+          catch { deviceAuthorized = false; }
+        }
+        await loadPublicProfile(requestedUid);
+        return;
+      }
+      if (user?.uid === ADMIN_UID) {
+        deviceAuthorized = false;
+        hide("editorPanel");
+        hide("publicPanel");
+        show("authPanel");
+        show("developerPanel");
+        hide("loginBtn");
+        hide("registerBtn");
+        $("authPanel").querySelector("h1").textContent = "YOYI Admin NFC Setup ♡";
+        $("authPanel").querySelector("p").textContent = "Only the developer account can access these tools and write the YOYI registration link to a blank NFC card.";
+        $("headerActions").replaceChildren();
+        const logout = document.createElement("button");
+        logout.className = "secondary";
+        logout.textContent = "Log out";
+        logout.addEventListener("click", () => signOut(auth));
+        $("headerActions").append(logout);
+      } else if (user) {
+        hide("developerPanel");
+        await loadEditor(user);
+      } else {
+        currentUser = null;
+        deviceAuthorized = false;
+        hide("developerPanel");
+        hide("editorPanel");
+        hide("publicPanel");
+        show("authPanel");
+        $("headerActions").replaceChildren();
+      }
+    });
+
   </script>
 </body>
 </html>
