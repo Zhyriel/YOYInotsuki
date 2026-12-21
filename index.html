@@ -53,13 +53,12 @@
       box-shadow: var(--shadow);
     }
     .profile-banner {
-      min-height: 205px; display: flex; align-items: center; justify-content: center;
-      position: relative; margin: -2px -2px 18px; padding: 24px;
+      min-height: 235px; display: flex; align-items: center; justify-content: center;
+      position: relative; margin: -2px -2px 0; padding: 24px; text-align:center;
       border: 1px solid rgba(255,190,218,.22); border-radius: 19px;
       background: linear-gradient(145deg, rgba(255,255,255,.19), rgba(255,255,255,.055)),
                   radial-gradient(ellipse at 50% 0%, rgba(255,183,213,.16), transparent 70%);
     }
-    .banner-label { position: absolute; left: 18px; top: 16px; color: var(--muted); font-size: .85rem; }
     .hex-avatar {
       width: 116px; height: 108px; display: grid; place-items: center; overflow: hidden;
       clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
@@ -101,7 +100,9 @@
     .message { min-height: 24px; margin-top: 13px; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
     .message.error { color: var(--danger); } .message.success { color: var(--ok); }
     .hidden { display: none !important; }
-    .profile-top { text-align: center; }
+    .profile-top { width:100%; text-align: center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+    .profile-top h1 { margin: 0; }
+    .profile-bio { text-align:center; margin: 14px 0 22px; padding: 0 12px; font-size:1.04rem; }
     .avatar {
       width: 116px; height: 108px; margin: 0 auto 14px; display: grid; place-items: center;
       overflow: hidden; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
@@ -248,13 +249,13 @@
       </section>
 
       <section id="publicPanel" class="panel hidden">
-        <div id="publicProfileBanner" class="profile-banner"
+        <div id="publicProfileBanner" class="profile-banner">
           <div class="profile-top">
             <div id="avatar" class="avatar">♡</div>
             <h1 id="publicName">YOYI Member</h1>
-            <p id="publicBio" class="muted">Hi! Welcome to my little corner of the internet ❤️</p>
           </div>
         </div>
+        <p id="publicBio" class="profile-bio muted">Hi! Welcome to my little corner of the internet ❤️</p>
         <div class="tabbar" role="tablist" aria-label="Public profile sections">
           <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
@@ -705,8 +706,8 @@
     async function loadPublicQrs(uid) {
       const section = $("publicQrSection");
       const list = $("publicQrList");
-      section.classList.add("hidden");
       list.replaceChildren();
+      $("publicQrEmpty").classList.add("hidden");
       try {
         const publicQuery = query(
           collection(db, "profiles", uid, "qrs"),
@@ -715,14 +716,13 @@
         const snap = await getDocs(publicQuery);
         if (snap.empty) {
           $("publicQrEmpty").classList.remove("hidden");
-          section.classList.remove("hidden");
           return;
         }
         $("publicQrEmpty").classList.add("hidden");
         snap.forEach(item => list.append(makeQrCard(item.data(), item.id, false)));
-        section.classList.remove("hidden");
       } catch (e) {
-        section.classList.add("hidden");
+        $("publicQrEmpty").textContent = "Unable to load public QR codes right now.";
+        $("publicQrEmpty").classList.remove("hidden");
       }
     }
 
