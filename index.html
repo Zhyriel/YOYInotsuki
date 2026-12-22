@@ -170,8 +170,21 @@
           <p class="muted small">Admin-only tools. This section is available only to the YOYI developer account.</p>
           <h3>Blank NFC card registration</h3>
           <p class="muted small">Write the YOYI registration link to a blank NFC card once. After that, anyone can tap the card to open this create-account page.</p>
-          <button id="writeRegisterNfcBtn" type="button" class="secondary">Write YOYI Registration Link</button>
+          <button id="writeRegisterNfcBtn" type="button" class="secondary">Write Blank Card (Login Page)</button>
           <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
+          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h3>Assign NFC card to a user</h3>
+            <p class="muted small">Choose a registered YOYI profile, then tap the button and hold the blank card near the back of this phone. The card will open that user's public profile on any device.</p>
+            <label for="nfcTargetUser">User account</label>
+            <select id="nfcTargetUser" style="width:100%;border:1px solid var(--line);border-radius:13px;padding:13px 14px;color:var(--text);background:#28242d">
+              <option value="">Load user accounts first</option>
+            </select>
+            <div class="actions">
+              <button id="refreshNfcUsersBtn" type="button" class="secondary">Refresh user list</button>
+              <button id="assignNfcBtn" type="button">Write assigned user's profile link</button>
+            </div>
+            <div id="assignNfcMessage" class="message" role="status" aria-live="polite"></div>
+          </div>
         </div>
       </section>
       <section id="editorPanel" class="panel hidden">
@@ -224,12 +237,6 @@
             <button id="previewBtn" class="secondary">View my public profile</button>
           </div>
           <div id="saveMessage" class="message" role="status"></div>
-          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
-            <h2>Connect your YOYI NFC card ♡</h2>
-            <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
-            <button id="writeNfcBtn" type="button">Write NFC Card</button>
-            <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
-          </div>
         </div>
 
         <div id="qrTab" class="tab-content hidden">
@@ -529,28 +536,54 @@
       } finally { button.disabled = false; }
     });
 
-    $("writeNfcBtn").addEventListener("click", async () => {
-      if (!currentUser) return message("nfcMessage", "Please log in first.", "error");
-      if (!window.isSecureContext) return message("nfcMessage", "NFC writing needs a secure HTTPS website. Open your YOYI GitHub Pages link.", "error");
-      if (!("NDEFReader" in window)) return message("nfcMessage", "Web NFC is not available in this browser. Try Google Chrome on your Android phone. If it is still unavailable, use an NFC writing app.", "error");
 
-      const button = $("writeNfcBtn");
+    async function loadNfcTargetUsers() {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) {
+        return message("assignNfcMessage", "Admin access is required.", "error");
+      }
+      const select = $("nfcTargetUser");
+      const button = $("refreshNfcUsersBtn");
       button.disabled = true;
-      message("nfcMessage", "Ready. Allow NFC access if asked, then hold your NTAG215 card near the back of your phone...");
+      select.replaceChildren(new Option("Loading user accounts...", ""));
+      try {
+        const snap = await getDocs(collection(db, "profiles"));
+        select.replaceChildren(new Option("Choose a YOYI user", ""));
+        snap.forEach(item => {
+          const data = item.data() || {};
+          const name = clean(data.displayName) || "YOYI Member";
+          const suffix = item.id.slice(-6);
+          select.add(new Option(`${name} · ${suffix}`, item.id));
+        });
+        if (snap.empty) select.replaceChildren(new Option("No saved profiles found yet", ""));
+        message("assignNfcMessage", snap.empty ? "No saved user profiles were found. Ask the user to save their profile first." : `Loaded ${snap.size} user profile(s).` , snap.empty ? "" : "success");
+      } catch (e) {
+        select.replaceChildren(new Option("Unable to load users", ""));
+        message("assignNfcMessage", "Could not load profiles. Firestore Security Rules may need to allow the Admin account to read the profiles list. " + e.message, "error");
+      } finally { button.disabled = false; }
+    }
+
+    $("refreshNfcUsersBtn").addEventListener("click", loadNfcTargetUsers);
+    $("assignNfcBtn").addEventListener("click", async () => {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("assignNfcMessage", "Admin access is required.", "error");
+      const uid = $("nfcTargetUser").value;
+      if (!uid) return message("assignNfcMessage", "Choose the user account first.", "error");
+      if (!window.isSecureContext) return message("assignNfcMessage", "NFC writing needs the secure HTTPS YOYI website.", "error");
+      if (!("NDEFReader" in window)) return message("assignNfcMessage", "Web NFC is unavailable in this browser. Try Chrome on a compatible Android phone.", "error");
+      const button = $("assignNfcBtn");
+      button.disabled = true;
+      message("assignNfcMessage", "Ready. Allow NFC access if asked, then hold the card near the back of your phone...");
       try {
         const ndef = new NDEFReader();
-        await ndef.write({ records: [{ recordType: "url", data: profileUrl(currentUser.uid) }] });
-        message("nfcMessage", "Success! Your YOYI profile link was written to the NFC card. ❤️", "success");
+        await ndef.write({ records: [{ recordType: "url", data: profileUrl(uid) }] });
+        message("assignNfcMessage", "Success! This NFC card now opens the selected user's public YOYI profile on any device. ❤️", "success");
       } catch (e) {
         let explanation = e.message || "The NFC write did not complete.";
         if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
         else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
-        else if (e.name === "NotReadableError") explanation = "Could not read the NFC tag. Keep the card close to the back of the phone and try again.";
+        else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
         else if (e.name === "AbortError") explanation = "NFC writing was cancelled. Tap the button and try again.";
-        message("nfcMessage", explanation, "error");
-      } finally {
-        button.disabled = false;
-      }
+        message("assignNfcMessage", explanation, "error");
+      } finally { button.disabled = false; }
     });
 
     function addBackButton() {
@@ -873,6 +906,7 @@
         history.replaceState({}, "", profileUrl(ADMIN_UID));
         hide("authPanel"); hide("editorPanel");
         await loadPublicProfile(ADMIN_UID);
+        await loadNfcTargetUsers();
         const who = document.createElement("span");
         who.className = "tagline";
         who.textContent = user.email || "Admin";
