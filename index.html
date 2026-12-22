@@ -233,6 +233,15 @@
         </div>
 
         <div id="qrTab" class="tab-content hidden">
+          <section class="panel section" style="padding:18px;text-align:center">
+            <h2>YOYI Personal Profile QR Code ♡</h2>
+            <p class="muted small">Scan this QR code to open your YOYI public profile. Share it or save it to your device.</p>
+            <canvas id="personalProfileQrCanvas" aria-label="Your YOYI personal profile QR code" style="display:block;width:240px;height:240px;max-width:100%;margin:16px auto;background:#fff;border-radius:12px;padding:10px"></canvas>
+            <div class="actions" style="justify-content:center">
+              <button id="downloadProfileQrBtn" type="button">Download QR Code</button>
+            </div>
+            <div id="profileQrMessage" class="message" role="status"></div>
+          </section>
           <h1>Bank & e-wallet QR codes ♡</h1>
           <p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p>
           <div class="section">
@@ -286,6 +295,7 @@
   </div>
 
   <script type="module">
+    import QRCode from "https://esm.sh/qrcode@1.5.4";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -449,6 +459,34 @@
     });
     $("displayName").addEventListener("input", () => {
       if (!$("photoURL").value.trim()) $("editorHexAvatar").textContent = clean($("displayName").value).slice(0,1).toUpperCase() || "♡";
+    });
+
+    async function renderPersonalProfileQr() {
+      if (!currentUser) return;
+      const canvas = $("personalProfileQrCanvas");
+      try {
+        await QRCode.toCanvas(canvas, profileUrl(currentUser.uid), {
+          width: 240,
+          margin: 1,
+          errorCorrectionLevel: "H",
+          color: { dark: "#17171c", light: "#ffffff" }
+        });
+        message("profileQrMessage", "Your personal profile QR code is ready.", "success");
+      } catch (e) {
+        message("profileQrMessage", "Unable to generate your profile QR code: " + e.message, "error");
+      }
+    }
+
+    $("downloadProfileQrBtn").addEventListener("click", () => {
+      const canvas = $("personalProfileQrCanvas");
+      if (!canvas || !canvas.width) {
+        return message("profileQrMessage", "Your QR code is not ready yet. Please wait.", "error");
+      }
+      const link = document.createElement("a");
+      link.download = "YOYI-Personal-Profile-QR.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      message("profileQrMessage", "Your YOYI profile QR code has been downloaded.", "success");
     });
 
     $("saveQrBtn").addEventListener("click", saveQr);
@@ -822,6 +860,7 @@
         currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
         setEditorTab("personal");
+        await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
         if (photo.startsWith("data:image/") || safeUrl(photo)) {
