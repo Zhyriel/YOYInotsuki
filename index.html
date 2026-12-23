@@ -702,36 +702,6 @@
             });
             actions.append(replaceButton);
 
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.className = "danger";
-            deleteButton.textContent = "Delete Card";
-            deleteButton.addEventListener("click", async () => {
-              if (!window.confirm(`Permanently delete ${card.cardId} from your YOYI account? The physical NFC card will be deactivated and cannot open your profile anymore. This does not delete your YOYI account or profile.`)) return;
-              deleteButton.disabled = true;
-              replaceButton.disabled = true;
-              try {
-                const cardRef = doc(db, "nfcCards", cardDoc.id);
-                const linkRef = doc(db, "nfcCardLinks", cardDoc.id);
-                await runTransaction(db, async (tx) => {
-                  const cardSnap = await tx.get(cardRef);
-                  const linkSnap = await tx.get(linkRef);
-                  if (!cardSnap.exists() || cardSnap.data().ownerUid !== currentUser.uid || cardSnap.data().status !== "active" || !linkSnap.exists() || linkSnap.data().profileUid !== currentUser.uid || linkSnap.data().status !== "active") {
-                    throw new Error("This card is no longer active or linked to your account. Refresh your cards and try again.");
-                  }
-                  tx.update(cardRef, { status: "deleted", deletedAt: serverTimestamp() });
-                  tx.update(linkRef, { status: "revoked" });
-                });
-                message(messageId, `${card.cardId} was deleted from your card list and its NFC link was deactivated. Your account and profile are safe.`, "success");
-                await loadNfcCards(containerId, messageId, adminView);
-              } catch (e) {
-                message(messageId, e.message || "Unable to delete this NFC card.", "error");
-              } finally {
-                deleteButton.disabled = false;
-                replaceButton.disabled = false;
-              }
-            });
-            actions.append(deleteButton);
             item.append(actions);
           }
           if (adminView && isAdmin) {
