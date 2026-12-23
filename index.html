@@ -126,6 +126,10 @@
     .profile-item { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.055); border-radius:13px; text-align:center; }
     .profile-item a { color:var(--text); text-decoration:none; overflow-wrap:anywhere; min-width:0; width:100%; }
     .profile-item button { flex:0 0 auto; padding:7px 11px; font-size:.82rem; }
+    .game-copy-item { width:100%; min-height:58px; cursor:pointer; font:inherit; color:var(--text); justify-content:center; }
+    .game-copy-item:hover { border-color:rgba(255,190,218,.5); background:rgba(255,190,218,.12); }
+    .game-copy-item:focus-visible { outline:2px solid #f2a9cb; outline-offset:2px; }
+    #publicLinks.links { row-gap:10px; column-gap:10px; margin-top:14px; }
     .copy-chip { display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.055); color:#d9dfe8; font-size:.82rem; overflow-wrap:anywhere; }
     #publicChips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
     @media (max-width:520px) { .links, #publicChips { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -1129,14 +1133,13 @@
         const value = clean(data[id]);
         if (!value) continue;
         hasGameIds = true;
-        const item = document.createElement("div"); item.className = "profile-item";
-        const label = document.createElement("span");
-        label.textContent = `${gameLabels[id]}: ${value}`;
-        label.style.minWidth = "0"; label.style.overflowWrap = "anywhere";
-        const copyButton = document.createElement("button");
-        copyButton.type = "button"; copyButton.className = "secondary"; copyButton.textContent = "Copy";
-        copyButton.addEventListener("click", () => copyPublicValue(value, copyButton));
-        item.append(label, copyButton);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "profile-item game-copy-item";
+        item.textContent = gameLabels[id];
+        item.title = "Tap to copy your ID / IGN";
+        item.setAttribute("aria-label", `Copy ${gameLabels[id]} ID or IGN`);
+        item.addEventListener("click", () => copyPublicValue(value, item));
         chips.append(item);
       }
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
@@ -1153,7 +1156,6 @@
         }
       }
       const discordBox = $("publicDiscord"); discordBox.replaceChildren();
-      discordBox.className = "links";
       if (clean(data.discord)) {
         hasWebsiteAccounts = true;
         const discordUrl = safeUrl(clean(data.discord));
@@ -1162,11 +1164,11 @@
           const link = document.createElement("a");
           link.href = discordUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
           link.textContent = "Discord";
-          item.append(link); discordBox.append(item);
+          item.append(link); links.append(item);
         } else {
           const item = document.createElement("div"); item.className = "profile-item";
           item.textContent = "Discord: " + clean(data.discord);
-          discordBox.append(item);
+          links.append(item);
         }
       }
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
