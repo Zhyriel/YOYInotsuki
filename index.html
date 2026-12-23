@@ -39,6 +39,7 @@
     button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 10px 24px rgba(0,0,0,.24); }
     button:active { transform: translateY(0); }
     button.secondary { color: var(--text); background: rgba(255,255,255,.075); border: 1px solid var(--line); box-shadow: none; }
+    button.danger { color: #ffeaf1; background: rgba(160,55,91,.34); border: 1px solid rgba(255,157,186,.42); box-shadow: none; }
     button:disabled { opacity: .55; cursor: wait; transform: none; }
     .wrap { width: min(1000px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
     header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 28px; }
@@ -615,7 +616,8 @@
         const cardsRef = collection(db, "nfcCards");
         const cardsQuery = showAll ? cardsRef : query(cardsRef, where("ownerUid", "==", currentUser.uid));
         const snapshot = await getDocs(cardsQuery);
-        if (snapshot.empty) {
+        const visibleCardDocs = snapshot.docs.filter(d => showAll || d.data().status !== "deleted");
+        if (visibleCardDocs.length === 0) {
           const empty = document.createElement("p");
           empty.className = "muted small";
           empty.textContent = showAll ? "No NFC cards have been registered yet." : "You do not have any linked YOYI NFC cards yet.";
@@ -623,7 +625,7 @@
           message(messageId, "");
           return;
         }
-        const cardDocs = snapshot.docs.slice().sort((a, b) => String(a.data().cardId || "").localeCompare(String(b.data().cardId || "")));
+        const cardDocs = visibleCardDocs.slice().sort((a, b) => String(a.data().cardId || "").localeCompare(String(b.data().cardId || "")));
         const ownerNames = new Map();
         if (showAll) {
           const ownerUids = [...new Set(cardDocs.map(d => d.data().ownerUid).filter(Boolean))];
@@ -639,7 +641,7 @@
           const item = document.createElement("article"); item.className = "nfc-card-item";
           const heading = document.createElement("h3"); heading.textContent = card.cardId || "YOYI NFC Card";
           const status = document.createElement("span"); status.className = "nfc-status " + (card.status === "active" ? "active" : card.status === "blank" ? "blank" : "");
-          status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : card.status === "lost" ? "Lost / Replaced" : (card.status || "Unknown");
+          status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : card.status === "lost" ? "Lost / Replaced" : card.status === "deleted" ? "Deleted" : (card.status || "Unknown");
           item.append(heading, status);
           const created = document.createElement("p"); created.textContent = `Registered: ${timestampLabel(card.createdAt)}`; item.append(created);
           if (card.assignedAt) {
@@ -692,7 +694,39 @@
                 message(messageId, e.message || "Unable to replace this NFC card.", "error");
               } finally { replaceButton.disabled = false; }
             });
-            actions.append(replaceButton); item.append(actions);
+            actions.append(replaceButton);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "danger";
+            deleteButton.textContent = "Delete Card";
+            deleteButton.addEventListener("click", async () => {
+              if (!window.confirm(`Permanently delete ${card.cardId} from your YOYI account? The physical NFC card will be deactivated and cannot open your profile anymore. This does not delete your YOYI account or profile.`)) return;
+              deleteButton.disabled = true;
+              replaceButton.disabled = true;
+              try {
+                const cardRef = doc(db, "nfcCards", cardDoc.id);
+                const linkRef = doc(db, "nfcCardLinks", cardDoc.id);
+                await runTransaction(db, async (tx) => {
+                  const cardSnap = await tx.get(cardRef);
+                  const linkSnap = await tx.get(linkRef);
+                  if (!cardSnap.exists() || cardSnap.data().ownerUid !== currentUser.uid || cardSnap.data().status !== "active" || !linkSnap.exists() || linkSnap.data().profileUid !== currentUser.uid || linkSnap.data().status !== "active") {
+                    throw new Error("This card is no longer active or linked to your account. Refresh your cards and try again.");
+                  }
+                  tx.update(cardRef, { status: "deleted", deletedAt: serverTimestamp() });
+                  tx.update(linkRef, { status: "revoked" });
+                });
+                message(messageId, `${card.cardId} was deleted from your card list and its NFC link was deactivated. Your account and profile are safe.`, "success");
+                await loadNfcCards(containerId, messageId, adminView);
+              } catch (e) {
+                message(messageId, e.message || "Unable to delete this NFC card.", "error");
+              } finally {
+                deleteButton.disabled = false;
+                replaceButton.disabled = false;
+              }
+            });
+            actions.append(deleteButton);
+            item.append(actions);
           }
           if (showAll && card.status === "blank") {
             const actions = document.createElement("div"); actions.className = "actions";
