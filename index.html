@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#24272d" />
   <title>YOYI — Your Digital Identity</title>
+  <script>
+    // Set this before the page paints so NFC visitors never see the login screen flash.
+    if (new URLSearchParams(location.search).has("card")) document.documentElement.classList.add("nfc-pending");
+  </script>
   <style>
     :root {
       --bg: #17171c;
@@ -24,6 +28,32 @@
       --theme-choice: color-mix(in srgb,#ffb7d5 13%,transparent);
     }
     * { box-sizing: border-box; }
+    #nfcLoadingScreen { display:none; }
+    html.nfc-pending #nfcLoadingScreen {
+      position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
+      padding:28px; overflow:hidden; color:#eee5e9;
+      background:radial-gradient(ellipse at 50% 38%,rgba(132,78,103,.24),transparent 42%),
+                 radial-gradient(ellipse at 12% 90%,rgba(84,65,82,.25),transparent 38%),
+                 linear-gradient(145deg,#17191e 0%,#29232b 52%,#19191f 100%);
+      transition:opacity .45s ease, visibility .45s ease;
+    }
+    html.nfc-pending body > :not(#nfcLoadingScreen) { visibility:hidden; }
+    .nfc-loader-content { width:min(360px,100%); display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .nfc-loader-mark { width:82px; height:82px; display:grid; place-items:center; margin-bottom:27px;
+      border:1px solid rgba(183,123,150,.42); border-radius:26px;
+      background:linear-gradient(145deg,rgba(151,91,119,.25),rgba(57,39,49,.55));
+      box-shadow:0 0 42px rgba(151,91,119,.18),inset 0 1px rgba(255,255,255,.08);
+      animation:yoyiFloat 3.2s ease-in-out infinite; }
+    .nfc-loader-heart { font-size:38px; line-height:1; color:#c18aa2; text-shadow:0 0 22px rgba(193,138,162,.55); animation:yoyiHeart 2.2s ease-in-out infinite; }
+    .nfc-loader-wordmark { margin:0; font-size:1.55rem; font-weight:850; letter-spacing:.28em; padding-left:.28em; color:#f0e7eb; }
+    .nfc-loader-welcome { margin:12px 0 27px; color:#c4aeb9; font-size:.96rem; letter-spacing:.025em; }
+    .nfc-loader-track { width:132px; height:3px; overflow:hidden; border-radius:9px; background:rgba(193,138,162,.18); }
+    .nfc-loader-track::after { content:""; display:block; width:42%; height:100%; border-radius:9px; background:linear-gradient(90deg,#80576b,#c18aa2); animation:yoyiLoad 1.35s ease-in-out infinite; }
+    .nfc-loader-caption { margin:12px 0 0; color:#827780; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; }
+    @keyframes yoyiFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+    @keyframes yoyiHeart { 0%,100%{transform:scale(1);opacity:.86} 50%{transform:scale(1.09);opacity:1} }
+    @keyframes yoyiLoad { 0%{transform:translateX(-130%)} 100%{transform:translateX(330%)} }
+    @media(prefers-reduced-motion:reduce){.nfc-loader-mark,.nfc-loader-heart,.nfc-loader-track::after{animation:none}}
     body {
       margin: 0; min-height: 100vh; color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -203,6 +233,15 @@
   </style>
 </head>
 <body>
+  <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
+    <div class="nfc-loader-content">
+      <div class="nfc-loader-mark"><span class="nfc-loader-heart">♡</span></div>
+      <p class="nfc-loader-wordmark">YOYI</p>
+      <p class="nfc-loader-welcome">welcome to my digital space</p>
+      <div class="nfc-loader-track"></div>
+      <p class="nfc-loader-caption">Preparing your space</p>
+    </div>
+  </div>
   <div class="wrap">
     <header>
       <div>
@@ -478,6 +517,11 @@
     }
     function show(id) { $(id).classList.remove("hidden"); }
     function hide(id) { $(id).classList.add("hidden"); }
+    function finishNfcLoading() {
+      document.documentElement.classList.remove("nfc-pending");
+      const loader = $("nfcLoadingScreen");
+      if (loader) loader.style.display = "none";
+    }
     // Avoid showing the login panel while Firebase checks an NFC card link.
     // Claimed cards will open the public profile directly; blank cards will
     // reveal the login/create-account panel after the card status is checked.
@@ -996,18 +1040,22 @@
         if (link.status === "active" && link.profileUid) {
           history.replaceState({}, "", profileUrl(link.profileUid));
           await loadPublicProfile(link.profileUid);
+          finishNfcLoading();
           message("publicMessage", link.profileUid === user.uid
             ? "This NFC card is already linked to your account. Welcome back! ❤️"
             : "This YOYI NFC card is already linked. Here is its public profile. ❤️", "success");
           return true;
         }
         if (link.status !== "blank" || link.profileUid) throw new Error("This NFC card has already been claimed or is unavailable. Please contact YOYI support.");
+        finishNfcLoading();
+        show("authPanel");
         const accepted = window.confirm("Claim this YOYI NFC card for your account? Once claimed, this card will belong to this account.");
         if (!accepted) {
           cardClaimAttempted = false;
           message("authMessage", "Card not claimed. You can log in or create an account when you're ready.");
           return true;
         }
+        hide("authPanel");
         await runTransaction(db, async (tx) => {
           const freshLink = await tx.get(linkRef);
           if (!freshLink.exists() || freshLink.data().status !== "blank" || freshLink.data().profileUid) {
@@ -1035,6 +1083,7 @@
         return true;
       } catch (e) {
         cardClaimAttempted = false;
+        finishNfcLoading();
         hide("editorPanel"); hide("publicPanel"); show("authPanel");
         message("authMessage", e.message || "Unable to claim this NFC card.", "error");
         return true;
@@ -1401,7 +1450,7 @@
       syncDrawerAuth(user);
       if (pendingCardToken) {
         if (user) {
-          hide("publicPanel"); hide("editorPanel"); show("authPanel");
+          hide("publicPanel"); hide("editorPanel");
           await claimPendingNfcCard(user);
         } else {
           // Anyone can tap an already-claimed card and see its public profile,
@@ -1412,16 +1461,19 @@
             if (link && link.status === "active" && link.profileUid) {
               history.replaceState({}, "", profileUrl(link.profileUid));
               await loadPublicProfile(link.profileUid);
+              finishNfcLoading();
               return;
             }
             if (!link || link.status !== "blank" || link.profileUid) {
               throw new Error("This NFC card link is not recognized or is unavailable. Please contact YOYI support.");
             }
           } catch (e) {
+            finishNfcLoading();
             hide("publicPanel"); hide("editorPanel"); show("authPanel");
             message("authMessage", e.message || "Unable to check this NFC card.", "error");
             return;
           }
+          finishNfcLoading();
           hide("publicPanel"); hide("editorPanel"); show("authPanel");
           message("authMessage", "This NFC card is ready to activate. Create your YOYI account or log in, then confirm that you want to claim this card.", "success");
           $("registerBtn").textContent = "Create account & claim card";
