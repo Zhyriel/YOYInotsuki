@@ -130,6 +130,15 @@
       padding: clamp(16px, 3vw, 25px); backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
     }
+    /* Keep the Settings back control visible while the page scrolls. */
+    #settingsPanel { overflow: visible; }
+    .settings-backbar {
+      position: sticky; top: 0; z-index: 30; display: flex; justify-content: flex-start;
+      margin: -8px 0 16px; padding: 8px 0 12px;
+      background: linear-gradient(180deg, var(--theme-panel) 72%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .settings-backbar button { min-width: 132px; }
     .profile-banner {
       min-height: 235px; display: flex; align-items: center; justify-content: center;
       position: relative; margin: -2px -2px 0; padding: 24px; text-align:center;
@@ -290,6 +299,7 @@
 
     <main>
       <section id="settingsPanel" class="panel hidden" aria-labelledby="settingsTitle">
+        <div class="settings-backbar"><button id="settingsBackBtn" class="secondary" type="button">← Back to profile</button></div>
         <h1 id="settingsTitle">Settings ♡</h1>
         <p class="muted">Manage your YOYI account, password, and security preferences.</p>
         <section class="section">
@@ -345,7 +355,6 @@
           <button id="deleteAccountInfoBtn" class="danger" type="button">Account deletion information</button>
           <div id="deleteAccountMessage" class="message" role="status"></div>
         </section>
-        <div class="actions"><button id="settingsBackBtn" class="secondary" type="button">Back to profile</button></div>
       </section>
       <section id="authPanel" class="panel">
         <h1>Welcome to YOYI</h1>
