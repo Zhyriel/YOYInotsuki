@@ -678,8 +678,10 @@
                     throw new Error("This card is no longer active or linked to your account. Refresh your cards and try again.");
                   }
                   const oldData = oldCardSnap.data();
-                  tx.update(oldCardRef, { status: "lost", lostAt: serverTimestamp() });
-                  tx.update(oldLinkRef, { status: "revoked" });
+                  // Remove the old physical card's records completely. The replacement
+                  // gets a fresh private token but keeps the same public YOYI Card ID.
+                  tx.delete(oldCardRef);
+                  tx.delete(oldLinkRef);
                   tx.set(newCardRef, {
                     cardId: oldData.cardId, status: "active", ownerUid: currentUser.uid,
                     createdAt: serverTimestamp(), createdBy: currentUser.uid,
@@ -688,7 +690,7 @@
                   });
                   tx.set(newLinkRef, { status: "active", profileUid: currentUser.uid, createdAt: serverTimestamp() });
                 });
-                message(messageId, `${card.cardId} replacement activated! The old card is disabled and your Card ID stayed the same. ❤️`, "success");
+                message(messageId, `${card.cardId} replacement activated! The old card record was removed from YOYI, and your Card ID stayed the same. ❤️`, "success");
                 await loadNfcCards(containerId, messageId, adminView);
               } catch (e) {
                 message(messageId, e.message || "Unable to replace this NFC card.", "error");
