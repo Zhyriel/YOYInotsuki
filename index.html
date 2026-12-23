@@ -1150,7 +1150,16 @@
       if (clean(data.discord)) {
         hasWebsiteAccounts = true;
         const item = document.createElement("div"); item.className = "copy-chip";
-        item.textContent = "Discord: " + clean(data.discord);
+        const discordUrl = safeUrl(clean(data.discord));
+        if (discordUrl) {
+          const link = document.createElement("a");
+          link.href = discordUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.textContent = "Discord";
+          link.style.color = "inherit"; link.style.textDecoration = "underline";
+          item.append(link);
+        } else {
+          item.textContent = "Discord: " + clean(data.discord);
+        }
         discordBox.append(item);
       }
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
