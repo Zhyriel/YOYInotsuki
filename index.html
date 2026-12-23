@@ -90,6 +90,7 @@
     body.theme-custom .panel { background:var(--theme-panel); }
     body.theme-custom .side-menu { background:var(--theme-menu); }
     body.theme-custom button:not(.secondary):not(.danger) { background:var(--theme-button); }
+    body.theme-custom .profile-item.game-copy-item { background:var(--theme-button); color:var(--text); }
     body.theme-custom .theme-choice, body.theme-custom .menu-action { background:var(--theme-choice) !important; }
     body.theme-custom .brand, body.theme-custom label { color:var(--custom-text); }
     .panel {
@@ -169,10 +170,10 @@
     }
     .link:hover { border-color: rgba(255,190,218,.5); background: rgba(255,190,218,.12); transform: translateY(-1px); }
     .section { margin-top: 22px; }
-    .profile-item { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.055); border-radius:13px; text-align:center; }
+    .profile-item { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); background:var(--theme-button); color:var(--text); border-radius:13px; text-align:center; }
     .profile-item a { color:var(--text); text-decoration:none; overflow-wrap:anywhere; min-width:0; width:100%; }
     .profile-item button { flex:0 0 auto; padding:7px 11px; font-size:.82rem; }
-    .game-copy-item { width:100%; min-height:58px; cursor:pointer; font:inherit; color:var(--text); justify-content:center; }
+    .game-copy-item { width:100%; min-height:58px; cursor:pointer; font:inherit; color:var(--text); background:var(--theme-button); justify-content:center; }
     .game-copy-item:hover { border-color:rgba(255,190,218,.5); background:rgba(255,190,218,.12); }
     .game-copy-item:focus-visible { outline:2px solid #f2a9cb; outline-offset:2px; }
     #publicLinks.links { row-gap:10px; column-gap:10px; margin-top:14px; }
@@ -221,12 +222,12 @@
         <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
         <h3>Preset themes</h3>
         <div class="theme-options">
-          <button class="theme-choice" type="button" data-preset="midnight">Midnight</button>
-          <button class="theme-choice" type="button" data-preset="rose">Soft Rose</button>
-          <button class="theme-choice" type="button" data-preset="ocean">Ocean Blue</button>
-          <button class="theme-choice" type="button" data-preset="lavender">Lavender</button>
-          <button class="theme-choice" type="button" data-preset="forest">Forest</button>
-          <button class="theme-choice" type="button" data-preset="light">Pearl Light</button>
+          <button class="theme-choice" type="button" data-preset="graphite">Graphite</button>
+          <button class="theme-choice" type="button" data-preset="rosewood">Rosewood</button>
+          <button class="theme-choice" type="button" data-preset="ocean">Deep Ocean</button>
+          <button class="theme-choice" type="button" data-preset="plum">Plum Dusk</button>
+          <button class="theme-choice" type="button" data-preset="forest">Dark Forest</button>
+          <button class="theme-choice" type="button" data-preset="burgundy">Burgundy</button>
         </div>
         <h3>Customize theme</h3>
         <div class="theme-colors">
@@ -510,15 +511,15 @@
       $("themeToggle").setAttribute("aria-expanded", String(open));
     }
     const themePresets = {
-      midnight: { bg:"#171923", text:"#eef2ff", accent:"#9daeff", accent2:"#6878c9", muted:"#aab3cc", line:"rgba(157,174,255,.24)", panel:"linear-gradient(145deg,rgba(71,83,135,.30),rgba(28,32,54,.62))", menu:"linear-gradient(160deg,#252b45,#171b2d)", button:"linear-gradient(135deg,#c5ceff,#8294ed)", choice:"rgba(157,174,255,.13)", page:"linear-gradient(145deg,#171923 0%,#252c49 52%,#111522 100%)" },
-      rose: { bg:"#33212d", text:"#fff0f6", accent:"#ff9fc8", accent2:"#d66d9d", muted:"#d6b6c6", line:"rgba(255,159,200,.25)", panel:"linear-gradient(145deg,rgba(255,159,200,.20),rgba(82,42,66,.48))", menu:"linear-gradient(160deg,#503044,#281c29)", button:"linear-gradient(135deg,#ffd0e4,#e887b4)", choice:"rgba(255,159,200,.14)", page:"linear-gradient(145deg,#33212d 0%,#563247 52%,#211923 100%)" },
-      ocean: { bg:"#142b3b", text:"#eaf7ff", accent:"#78d4ed", accent2:"#399dbb", muted:"#a9c9d8", line:"rgba(120,212,237,.25)", panel:"linear-gradient(145deg,rgba(77,173,204,.22),rgba(20,55,75,.55))", menu:"linear-gradient(160deg,#1d465b,#102635)", button:"linear-gradient(135deg,#b8f0f5,#64bfd9)", choice:"rgba(120,212,237,.14)", page:"linear-gradient(145deg,#142b3b 0%,#1d4b60 52%,#10222f 100%)" },
-      lavender: { bg:"#302943", text:"#f4efff", accent:"#c6a9ff", accent2:"#9270d0", muted:"#c4b8d8", line:"rgba(198,169,255,.25)", panel:"linear-gradient(145deg,rgba(198,169,255,.21),rgba(62,48,88,.55))", menu:"linear-gradient(160deg,#493b60,#282137)", button:"linear-gradient(135deg,#e2d4ff,#ad8ce8)", choice:"rgba(198,169,255,.14)", page:"linear-gradient(145deg,#302943 0%,#51416d 52%,#241d32 100%)" },
-      forest: { bg:"#1d342d", text:"#effaf1", accent:"#9bd5ae", accent2:"#5eaa7a", muted:"#b2cdbb", line:"rgba(155,213,174,.25)", panel:"linear-gradient(145deg,rgba(115,177,133,.22),rgba(30,68,52,.55))", menu:"linear-gradient(160deg,#294b3c,#172a23)", button:"linear-gradient(135deg,#d0f0d5,#83c49b)", choice:"rgba(155,213,174,.14)", page:"linear-gradient(145deg,#1d342d 0%,#315b45 52%,#14251e 100%)" },
-      light: { bg:"#f5edf2", text:"#352b37", accent:"#d982ae", accent2:"#b65e8c", muted:"#766978", line:"rgba(153,99,130,.25)", panel:"linear-gradient(145deg,rgba(255,255,255,.92),rgba(246,228,239,.82))", menu:"linear-gradient(160deg,#fff9fc,#eadde8)", button:"linear-gradient(135deg,#f8d9e9,#d982ae)", choice:"rgba(217,130,174,.13)", page:"linear-gradient(145deg,#fff5fa 0%,#eaddea 52%,#f8edf2 100%)" }
+      graphite: { bg:"#202329", text:"#e2e5e9", accent:"#8995a5", accent2:"#687383", muted:"#a6adb7", line:"rgba(145,157,174,.22)", panel:"linear-gradient(145deg,rgba(111,124,143,.19),rgba(35,40,48,.62))", menu:"linear-gradient(160deg,#303640,#20242b)", button:"linear-gradient(135deg,#414955,#303741)", choice:"rgba(145,157,174,.12)", page:"linear-gradient(145deg,#202329 0%,#303640 52%,#191c21 100%)" },
+      rosewood: { bg:"#30232b", text:"#eee3e8", accent:"#b77b96", accent2:"#89566d", muted:"#c0aab4", line:"rgba(183,123,150,.23)", panel:"linear-gradient(145deg,rgba(151,91,119,.22),rgba(57,39,49,.62))", menu:"linear-gradient(160deg,#49313e,#2a2027)", button:"linear-gradient(135deg,#674557,#503443)", choice:"rgba(183,123,150,.13)", page:"linear-gradient(145deg,#30232b 0%,#49313e 52%,#211a20 100%)" },
+      ocean: { bg:"#1b2b35", text:"#e0e9ed", accent:"#719eae", accent2:"#4c7484", muted:"#a8bbc3", line:"rgba(113,158,174,.23)", panel:"linear-gradient(145deg,rgba(75,121,139,.22),rgba(28,51,62,.62))", menu:"linear-gradient(160deg,#294451,#1a2b34)", button:"linear-gradient(135deg,#3e6676,#2c4c5a)", choice:"rgba(113,158,174,.13)", page:"linear-gradient(145deg,#1b2b35 0%,#294451 52%,#152129 100%)" },
+      plum: { bg:"#2b2633", text:"#e9e3ed", accent:"#9b87ae", accent2:"#746184", muted:"#b8adbf", line:"rgba(155,135,174,.23)", panel:"linear-gradient(145deg,rgba(119,98,139,.22),rgba(48,40,58,.62))", menu:"linear-gradient(160deg,#40364c,#272330)", button:"linear-gradient(135deg,#5a4b69,#43384f)", choice:"rgba(155,135,174,.13)", page:"linear-gradient(145deg,#2b2633 0%,#40364c 52%,#201c27 100%)" },
+      forest: { bg:"#202d27", text:"#e2ebe4", accent:"#819f89", accent2:"#5d7d66", muted:"#adbbb0", line:"rgba(129,159,137,.23)", panel:"linear-gradient(145deg,rgba(83,125,96,.22),rgba(34,57,43,.62))", menu:"linear-gradient(160deg,#304638,#1d2b23)", button:"linear-gradient(135deg,#486653,#344b3c)", choice:"rgba(129,159,137,.13)", page:"linear-gradient(145deg,#202d27 0%,#304638 52%,#17221b 100%)" },
+      burgundy: { bg:"#302226", text:"#eee3e2", accent:"#a8797d", accent2:"#80575c", muted:"#c0aaab", line:"rgba(168,121,125,.23)", panel:"linear-gradient(145deg,rgba(133,79,85,.22),rgba(57,37,41,.62))", menu:"linear-gradient(160deg,#493136,#2a1e22)", button:"linear-gradient(135deg,#68464b,#50363b)", choice:"rgba(168,121,125,.13)", page:"linear-gradient(145deg,#302226 0%,#493136 52%,#21191c 100%)" }
     };
     function applyThemeColors(bg, text, accent, save=true, palette=null) {
-      const colors = palette || themePresets.rose;
+      const colors = palette || themePresets.rosewood;
       document.body.classList.remove("light-theme");
       document.body.classList.add("theme-custom");
       document.body.style.setProperty("--custom-bg", bg);
@@ -549,7 +550,6 @@
         const saved=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"null");
         if (saved?.bg && saved?.text) applyThemeColors(saved.bg,saved.text,saved.accent,false,saved.palette || null);
         if (saved?.design) setProfileDesign(saved.design,false);
-        else if (localStorage.getItem("yoyi-theme") === "light") applyThemeColors(themePresets.light.bg,themePresets.light.text,themePresets.light.accent,false);
       } catch {}
       setProfileDesign(getProfileDesign(),false);
     }
