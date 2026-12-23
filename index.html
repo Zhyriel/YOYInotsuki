@@ -17,6 +17,11 @@
       --danger: #ff9dba;
       --ok: #9fe0bd;
       --shadow: 0 22px 65px rgba(0,0,0,.34);
+      --theme-page: linear-gradient(145deg,#17171c 0%,#25212a 52%,#15151a 100%);
+      --theme-panel: linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.045));
+      --theme-menu: linear-gradient(160deg,rgba(43,39,49,.98),rgba(25,25,31,.99));
+      --theme-button: linear-gradient(135deg,#ffd9e9,#e99bc0);
+      --theme-choice: color-mix(in srgb,#ffb7d5 13%,transparent);
     }
     * { box-sizing: border-box; }
     body {
@@ -32,7 +37,7 @@
     button {
       border: 1px solid rgba(255,255,255,.2); border-radius: 11px; padding: 9px 15px;
       cursor: pointer; color: #2b1c26;
-      background: linear-gradient(135deg, #ffd9e9, #e99bc0);
+      background: var(--theme-button);
       font-weight: 750; box-shadow: 0 7px 18px rgba(0,0,0,.16);
       transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
     }
@@ -51,7 +56,7 @@
     .menu-toggle span { display:block; width:21px; height:2px; border-radius:2px; background:#2b1c26; transition:transform .2s ease, opacity .2s ease; }
     .menu-overlay { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.48); opacity:0; visibility:hidden; transition:opacity .28s ease, visibility .28s ease; }
     .menu-overlay.open { opacity:1; visibility:visible; }
-    .side-menu { position:fixed; z-index:1001; top:0; left:0; bottom:0; width:min(330px,86vw); padding:25px 20px; background:linear-gradient(160deg,rgba(43,39,49,.98),rgba(25,25,31,.99)); border-right:1px solid var(--line); box-shadow:20px 0 55px rgba(0,0,0,.35); backdrop-filter:blur(22px); transform:translateX(-105%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
+    .side-menu { position:fixed; z-index:1001; top:0; left:0; bottom:0; width:min(330px,86vw); padding:25px 20px; background:var(--theme-menu); border-right:1px solid var(--line); box-shadow:20px 0 55px rgba(0,0,0,.35); backdrop-filter:blur(22px); overflow-y:auto; transform:translateX(-105%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
     .side-menu.open { transform:translateX(0); }
     .menu-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; }
     .menu-brand { font-size:1.25rem; font-weight:950; letter-spacing:.2em; }
@@ -65,9 +70,31 @@
     body.light-theme .side-menu { background:linear-gradient(160deg,rgba(255,250,253,.99),rgba(239,232,242,.99)); }
     body.light-theme .menu-action { color:#29232b !important; background:rgba(80,55,75,.06) !important; }
     body.light-theme .profile-item, body.light-theme .copy-chip, body.light-theme .link { color:#29232b; background:rgba(80,55,75,.055); }
+    .theme-panel { margin:10px 0 16px; padding:14px; border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.045); }
+    .theme-panel h3 { margin:14px 0 9px; font-size:.92rem; }
+    .theme-panel h3:first-child { margin-top:0; }
+    .theme-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .theme-choice { min-height:43px; padding:8px 9px; border-radius:11px; color:var(--text) !important; background:var(--theme-choice) !important; border:1px solid var(--line) !important; box-shadow:none !important; font-size:.82rem; }
+    .theme-choice.active { border-color:var(--accent) !important; box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent) !important; }
+    .theme-colors { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .theme-colors label { font-size:.78rem; }
+    .theme-colors input[type=color] { width:100%; height:42px; padding:4px; cursor:pointer; }
+    .theme-back { width:100%; margin-bottom:10px; }
+    body.design-box .avatar, body.design-box .hex-avatar { clip-path:none; border-radius:0; }
+    body.design-rounded .avatar, body.design-rounded .hex-avatar { clip-path:none; border-radius:22px; }
+    body.design-circle .avatar, body.design-circle .hex-avatar { clip-path:none; border-radius:50%; }
+    body.design-box .profile-item, body.design-box .copy-chip, body.design-box .link { border-radius:2px; }
+    body.design-rounded .profile-item, body.design-rounded .copy-chip, body.design-rounded .link { border-radius:22px; }
+    body.design-circle .profile-item, body.design-circle .copy-chip, body.design-circle .link { border-radius:999px; }
+    body.theme-custom { background:var(--theme-page) !important; background-attachment:fixed !important; color:var(--custom-text) !important; --text:var(--custom-text); }
+    body.theme-custom .panel { background:var(--theme-panel); }
+    body.theme-custom .side-menu { background:var(--theme-menu); }
+    body.theme-custom button:not(.secondary):not(.danger) { background:var(--theme-button); }
+    body.theme-custom .theme-choice, body.theme-custom .menu-action { background:var(--theme-choice) !important; }
+    body.theme-custom .brand, body.theme-custom label { color:var(--custom-text); }
     .panel {
       position: relative; overflow: hidden;
-      background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.045));
+      background: var(--theme-panel);
       border: 1px solid var(--line); border-radius: 23px;
       padding: clamp(16px, 3vw, 25px); backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
@@ -189,7 +216,32 @@
     <aside id="yoyiSideMenu" class="side-menu" aria-label="YOYI menu" aria-hidden="true">
       <div class="menu-top"><div class="menu-brand">YOYI <span aria-hidden="true">♡</span></div><button id="menuClose" class="secondary menu-close" type="button" aria-label="Close menu">×</button></div>
       <p class="menu-section-title">Settings</p>
-      <button id="themeToggle" class="menu-action" type="button"><span aria-hidden="true">◐</span><span>Change theme</span></button>
+      <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
+      <div id="themePanel" class="theme-panel hidden">
+        <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
+        <h3>Preset themes</h3>
+        <div class="theme-options">
+          <button class="theme-choice" type="button" data-preset="midnight">Midnight</button>
+          <button class="theme-choice" type="button" data-preset="rose">Soft Rose</button>
+          <button class="theme-choice" type="button" data-preset="ocean">Ocean Blue</button>
+          <button class="theme-choice" type="button" data-preset="lavender">Lavender</button>
+          <button class="theme-choice" type="button" data-preset="forest">Forest</button>
+          <button class="theme-choice" type="button" data-preset="light">Pearl Light</button>
+        </div>
+        <h3>Customize theme</h3>
+        <div class="theme-colors">
+          <div><label for="themeBackgroundColor">Background color</label><input id="themeBackgroundColor" type="color" value="#24232b" /></div>
+          <div><label for="themeTextColor">Text / letters</label><input id="themeTextColor" type="color" value="#f4f6f9" /></div>
+        </div>
+        <button id="applyCustomTheme" class="menu-action" type="button">Apply custom colors</button>
+        <h3>Profile design</h3>
+        <div class="theme-options">
+          <button class="theme-choice" type="button" data-design="classic">Classic</button>
+          <button class="theme-choice" type="button" data-design="box">Box</button>
+          <button class="theme-choice" type="button" data-design="rounded">Rounded</button>
+          <button class="theme-choice" type="button" data-design="circle">Circle</button>
+        </div>
+      </div>
       <div style="height:1px;background:var(--line);margin:22px 0"></div>
       <button id="drawerLogin" class="menu-action" type="button"><span aria-hidden="true">↪</span><span>Log in</span></button>
       <button id="drawerLogout" class="menu-action hidden" type="button"><span aria-hidden="true">⇥</span><span>Log out</span></button>
@@ -453,19 +505,67 @@
       $("drawerLogin").classList.toggle("hidden", !!user);
       $("drawerLogout").classList.toggle("hidden", !user);
     }
-    function syncThemeButton() {
-      const light = document.body.classList.contains("light-theme");
-      $("themeToggle").lastElementChild.textContent = light ? "Switch to dark theme" : "Change theme";
+    function showThemePanel(open) {
+      $("themePanel").classList.toggle("hidden", !open);
+      $("themeToggle").setAttribute("aria-expanded", String(open));
+    }
+    const themePresets = {
+      midnight: { bg:"#171923", text:"#eef2ff", accent:"#9daeff", accent2:"#6878c9", muted:"#aab3cc", line:"rgba(157,174,255,.24)", panel:"linear-gradient(145deg,rgba(71,83,135,.30),rgba(28,32,54,.62))", menu:"linear-gradient(160deg,#252b45,#171b2d)", button:"linear-gradient(135deg,#c5ceff,#8294ed)", choice:"rgba(157,174,255,.13)", page:"linear-gradient(145deg,#171923 0%,#252c49 52%,#111522 100%)" },
+      rose: { bg:"#33212d", text:"#fff0f6", accent:"#ff9fc8", accent2:"#d66d9d", muted:"#d6b6c6", line:"rgba(255,159,200,.25)", panel:"linear-gradient(145deg,rgba(255,159,200,.20),rgba(82,42,66,.48))", menu:"linear-gradient(160deg,#503044,#281c29)", button:"linear-gradient(135deg,#ffd0e4,#e887b4)", choice:"rgba(255,159,200,.14)", page:"linear-gradient(145deg,#33212d 0%,#563247 52%,#211923 100%)" },
+      ocean: { bg:"#142b3b", text:"#eaf7ff", accent:"#78d4ed", accent2:"#399dbb", muted:"#a9c9d8", line:"rgba(120,212,237,.25)", panel:"linear-gradient(145deg,rgba(77,173,204,.22),rgba(20,55,75,.55))", menu:"linear-gradient(160deg,#1d465b,#102635)", button:"linear-gradient(135deg,#b8f0f5,#64bfd9)", choice:"rgba(120,212,237,.14)", page:"linear-gradient(145deg,#142b3b 0%,#1d4b60 52%,#10222f 100%)" },
+      lavender: { bg:"#302943", text:"#f4efff", accent:"#c6a9ff", accent2:"#9270d0", muted:"#c4b8d8", line:"rgba(198,169,255,.25)", panel:"linear-gradient(145deg,rgba(198,169,255,.21),rgba(62,48,88,.55))", menu:"linear-gradient(160deg,#493b60,#282137)", button:"linear-gradient(135deg,#e2d4ff,#ad8ce8)", choice:"rgba(198,169,255,.14)", page:"linear-gradient(145deg,#302943 0%,#51416d 52%,#241d32 100%)" },
+      forest: { bg:"#1d342d", text:"#effaf1", accent:"#9bd5ae", accent2:"#5eaa7a", muted:"#b2cdbb", line:"rgba(155,213,174,.25)", panel:"linear-gradient(145deg,rgba(115,177,133,.22),rgba(30,68,52,.55))", menu:"linear-gradient(160deg,#294b3c,#172a23)", button:"linear-gradient(135deg,#d0f0d5,#83c49b)", choice:"rgba(155,213,174,.14)", page:"linear-gradient(145deg,#1d342d 0%,#315b45 52%,#14251e 100%)" },
+      light: { bg:"#f5edf2", text:"#352b37", accent:"#d982ae", accent2:"#b65e8c", muted:"#766978", line:"rgba(153,99,130,.25)", panel:"linear-gradient(145deg,rgba(255,255,255,.92),rgba(246,228,239,.82))", menu:"linear-gradient(160deg,#fff9fc,#eadde8)", button:"linear-gradient(135deg,#f8d9e9,#d982ae)", choice:"rgba(217,130,174,.13)", page:"linear-gradient(145deg,#fff5fa 0%,#eaddea 52%,#f8edf2 100%)" }
+    };
+    function applyThemeColors(bg, text, accent, save=true, palette=null) {
+      const colors = palette || themePresets.rose;
+      document.body.classList.remove("light-theme");
+      document.body.classList.add("theme-custom");
+      document.body.style.setProperty("--custom-bg", bg);
+      document.body.style.setProperty("--custom-text", text);
+      document.body.style.setProperty("--accent", accent || colors.accent);
+      document.body.style.setProperty("--accent2", colors.accent2);
+      document.body.style.setProperty("--muted", colors.muted);
+      document.body.style.setProperty("--line", colors.line);
+      document.body.style.setProperty("--theme-panel", colors.panel);
+      document.body.style.setProperty("--theme-menu", colors.menu);
+      document.body.style.setProperty("--theme-button", colors.button);
+      document.body.style.setProperty("--theme-choice", colors.choice);
+      document.body.style.setProperty("--theme-page", colors.page);
+      $("themeBackgroundColor").value = bg;
+      $("themeTextColor").value = text;
+      if (save) { try { localStorage.setItem("yoyi-theme-settings", JSON.stringify({bg,text,accent:accent || colors.accent,palette:colors,design:getProfileDesign()})); } catch {} }
+      document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active", themePresets[b.dataset.preset]?.bg===bg));
+    }
+    function getProfileDesign() { return ["box","rounded","circle"].find(x=>document.body.classList.contains("design-"+x)) || "classic"; }
+    function setProfileDesign(design, save=true) {
+      document.body.classList.remove("design-box","design-rounded","design-circle");
+      if (design !== "classic") document.body.classList.add("design-"+design);
+      document.querySelectorAll("[data-design]").forEach(b=>b.classList.toggle("active", b.dataset.design===design));
+      if (save) { try { const old=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"{}"); localStorage.setItem("yoyi-theme-settings", JSON.stringify({...old,design})); } catch {} }
+    }
+    function loadThemeSettings() {
+      try {
+        const saved=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"null");
+        if (saved?.bg && saved?.text) applyThemeColors(saved.bg,saved.text,saved.accent,false,saved.palette || null);
+        if (saved?.design) setProfileDesign(saved.design,false);
+        else if (localStorage.getItem("yoyi-theme") === "light") applyThemeColors(themePresets.light.bg,themePresets.light.text,themePresets.light.accent,false);
+      } catch {}
+      setProfileDesign(getProfileDesign(),false);
     }
     $("menuToggle").addEventListener("click", () => setMenuOpen(true));
     $("menuClose").addEventListener("click", () => setMenuOpen(false));
     menuOverlay.addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenuOpen(false); });
-    $("themeToggle").addEventListener("click", () => {
-      document.body.classList.toggle("light-theme");
-      try { localStorage.setItem("yoyi-theme", document.body.classList.contains("light-theme") ? "light" : "dark"); } catch {}
-      syncThemeButton();
-    });
+    $("themeToggle").addEventListener("click", () => showThemePanel($("themePanel").classList.contains("hidden")));
+    $("themeBack").addEventListener("click", () => showThemePanel(false));
+    document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", () => {
+      const t=themePresets[button.dataset.preset];
+      applyThemeColors(t.bg,t.text,t.accent,true,t);
+      try { localStorage.removeItem("yoyi-theme"); } catch {}
+    }));
+    $("applyCustomTheme").addEventListener("click", () => applyThemeColors($("themeBackgroundColor").value,$("themeTextColor").value,"#ffb7d5"));
+    document.querySelectorAll("[data-design]").forEach(button => button.addEventListener("click", () => setProfileDesign(button.dataset.design)));
     $("drawerLogin").addEventListener("click", () => {
       setMenuOpen(false);
       hide("publicPanel"); hide("editorPanel"); show("authPanel");
@@ -475,8 +575,7 @@
       setMenuOpen(false);
       try { await signOut(auth); } catch (e) { console.error("YOYI logout failed:", e); }
     });
-    try { if (localStorage.getItem("yoyi-theme") === "light") document.body.classList.add("light-theme"); } catch {}
-    syncThemeButton();
+    loadThemeSettings();
     syncDrawerAuth(null);
 
     async function profileImageFileToDataUrl(file, maxSide = 1200, quality = 0.72) {
