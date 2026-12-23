@@ -129,6 +129,15 @@
     .game-copy-item { width:100%; min-height:58px; cursor:pointer; font:inherit; color:var(--text); justify-content:center; }
     .game-copy-item:hover { border-color:rgba(255,190,218,.5); background:rgba(255,190,218,.12); }
     .game-copy-item:focus-visible { outline:2px solid #f2a9cb; outline-offset:2px; }
+    .custom-entry-area { margin-top:8px; }
+    .custom-entry-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 10px; flex-wrap:wrap; }
+    .small-action { padding:8px 12px; font-size:.82rem; }
+    .custom-entry-list { display:grid; gap:10px; }
+    .custom-entry-row { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) auto; gap:9px; align-items:end; padding:11px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.035); }
+    .custom-entry-row label { display:block; font-size:.78rem; margin-bottom:5px; color:var(--muted); }
+    .custom-entry-row input { min-width:0; }
+    .remove-entry { padding:9px 11px; font-size:.8rem; }
+    @media (max-width:520px) { .custom-entry-row { grid-template-columns:1fr 1fr; } .custom-entry-row .remove-entry { grid-column:1/-1; justify-self:end; } }
     #publicLinks.links { row-gap:10px; column-gap:10px; margin-top:14px; }
     .copy-chip { display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.055); color:#d9dfe8; font-size:.82rem; overflow-wrap:anywhere; }
     #publicChips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
@@ -227,11 +236,19 @@
             <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
             <div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div>
             <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
+            <div class="full custom-entry-area">
+              <div class="custom-entry-heading"><strong>More social media apps</strong><button type="button" class="secondary small-action" id="addSocialBtn">+ Add Social Media</button></div>
+              <div id="customSocialEditor" class="custom-entry-list"></div>
+            </div>
             <div class="full"><h3 class="section">Game ID's&amp;IGN</h3><p class="muted small">Add your gaming usernames, player IDs, or device-related IDs.</p></div>
             <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
             <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
             <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
             <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
+            <div class="full custom-entry-area">
+              <div class="custom-entry-heading"><strong>More games</strong><button type="button" class="secondary small-action" id="addGameBtn">+ Add Game</button></div>
+              <div id="customGameEditor" class="custom-entry-list"></div>
+            </div>
           </div>
           <div class="actions">
             <button id="saveBtn">Save profile</button>
@@ -567,12 +584,31 @@
       finally { $("loginBtn").disabled = false; }
     });
 
+    $("addSocialBtn").addEventListener("click", () => {
+      const entries = collectCustomEditor("customSocialEditor"); entries.push({name:"", value:""});
+      renderCustomEditor("customSocialEditor", entries, "social");
+      const rows = $("customSocialEditor").querySelectorAll(".custom-entry-row"); rows[rows.length-1]?.querySelector('[data-field="name"]').focus();
+    });
+    $("addGameBtn").addEventListener("click", () => {
+      const entries = collectCustomEditor("customGameEditor"); entries.push({name:"", value:""});
+      renderCustomEditor("customGameEditor", entries, "game");
+      const rows = $("customGameEditor").querySelectorAll(".custom-entry-row"); rows[rows.length-1]?.querySelector('[data-field="name"]').focus();
+    });
+
     $("saveBtn").addEventListener("click", async () => {
       if (!currentUser) return;
       const data = {};
       for (const id of fields) data[id] = clean($(id).value);
+      data.customSocials = collectCustomEditor("customSocialEditor");
+      data.customGames = collectCustomEditor("customGameEditor");
       for (const id of ["facebook","instagram","tiktok","youtube","spotify"]) {
         if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
+      }
+      for (const entry of data.customSocials) {
+        if (!entry.name || !entry.value || !safeUrl(entry.value)) return message("saveMessage", "Each added social media entry needs an app name and a valid https:// profile link.", "error");
+      }
+      for (const entry of data.customGames) {
+        if (!entry.name || !entry.value) return message("saveMessage", "Each added game needs a game name and an ID / IGN.", "error");
       }
       const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
       if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
@@ -1093,6 +1129,31 @@
       }
     }
 
+    function renderCustomEditor(containerId, entries, kind) {
+      const box = $(containerId); box.replaceChildren();
+      (Array.isArray(entries) ? entries : []).forEach((entry, index) => {
+        const row = document.createElement("div"); row.className = "custom-entry-row";
+        const nameWrap = document.createElement("div");
+        const nameLabel = document.createElement("label"); nameLabel.textContent = kind === "social" ? "App / platform name" : "Game name";
+        const name = document.createElement("input"); name.type = "text"; name.maxLength = 50; name.placeholder = kind === "social" ? "e.g. X, Twitch" : "e.g. Valorant"; name.value = clean(entry.name);
+        name.dataset.field = "name"; nameWrap.append(nameLabel, name);
+        const valueWrap = document.createElement("div");
+        const valueLabel = document.createElement("label"); valueLabel.textContent = kind === "social" ? "Profile URL" : "ID / IGN to copy";
+        const value = document.createElement("input"); value.type = kind === "social" ? "url" : "text"; value.maxLength = 500; value.placeholder = kind === "social" ? "https://..." : "Your ID or IGN"; value.value = clean(entry.value);
+        value.dataset.field = "value"; valueWrap.append(valueLabel, value);
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "secondary remove-entry"; remove.textContent = "Remove";
+        remove.addEventListener("click", () => { row.remove(); });
+        row.append(nameWrap, valueWrap, remove); box.append(row);
+      });
+    }
+
+    function collectCustomEditor(containerId) {
+      return [...$(containerId).querySelectorAll(".custom-entry-row")].map(row => ({
+        name: clean(row.querySelector('[data-field="name"]').value),
+        value: clean(row.querySelector('[data-field="value"]').value)
+      })).filter(entry => entry.name || entry.value);
+    }
+
     async function copyPublicValue(value, button) {
       const textToCopy = clean(value);
       if (!textToCopy) return;
@@ -1142,6 +1203,16 @@
         item.addEventListener("click", () => copyPublicValue(value, item));
         chips.append(item);
       }
+      (Array.isArray(data.customGames) ? data.customGames : []).forEach(entry => {
+        if (!clean(entry.name) || !clean(entry.value)) return;
+        hasGameIds = true;
+        const item = document.createElement("button"); item.type = "button";
+        item.className = "profile-item game-copy-item"; item.textContent = clean(entry.name);
+        item.title = "Tap to copy your ID / IGN";
+        item.setAttribute("aria-label", `Copy ${clean(entry.name)} ID or IGN`);
+        item.addEventListener("click", () => copyPublicValue(entry.value, item));
+        chips.append(item);
+      });
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
 
       const links = $("publicLinks"); links.replaceChildren();
@@ -1171,6 +1242,14 @@
           links.append(item);
         }
       }
+      (Array.isArray(data.customSocials) ? data.customSocials : []).forEach(entry => {
+        const url = safeUrl(entry.value);
+        if (!clean(entry.name) || !url) return;
+        hasWebsiteAccounts = true;
+        const item = document.createElement("div"); item.className = "profile-item";
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = clean(entry.name);
+        item.append(a); links.append(item);
+      });
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
       if (clean(data.phone)) {
         const phoneItem = document.createElement("div"); phoneItem.className = "profile-item";
@@ -1212,6 +1291,8 @@
         const snap = await getDoc(doc(db, "profiles", user.uid));
         currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
+        renderCustomEditor("customSocialEditor", currentProfile.customSocials || [], "social");
+        renderCustomEditor("customGameEditor", currentProfile.customGames || [], "game");
         setEditorTab("personal");
         await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
