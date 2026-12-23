@@ -173,14 +173,6 @@
           <button id="registerBtn" class="secondary">Create account</button>
         </div>
         <div id="authMessage" class="message" role="status"></div>
-        <div id="developerPanel" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
-          <h2>Developer Panel ♡</h2>
-          <p class="muted small">Admin-only tools. This section is available only to the YOYI developer account.</p>
-          <h3>Blank NFC card registration</h3>
-          <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
-          <button id="writeRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
-          <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
-        </div>
       </section>
       <section id="editorPanel" class="panel hidden">
         <div id="editorProfileBanner" class="profile-banner">
@@ -302,6 +294,12 @@
         <section id="publicAdminSection" class="tab-content hidden">
           <h2>YOYI Admin ♡</h2>
           <p class="muted small">Developer-only controls for your YOYI account.</p>
+          <div id="developerPanel" class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h3>Blank NFC card registration</h3>
+            <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
+            <button id="writeRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
+            <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
+          </div>
           <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
             <h3>All registered NFC cards</h3>
             <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
@@ -455,9 +453,6 @@
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
     $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
     $("publicAdminTabBtn").addEventListener("click", () => { setPublicTab("admin"); loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true); });
-    // Reuse the existing admin-only NFC registration tools inside the Admin tab.
-    $("publicAdminSection").append($("developerPanel"));
-    $("developerPanel").classList.remove("hidden");
     async function previewProfilePhoto(dataUrl) {
       $("editorHexAvatar").replaceChildren();
       if (dataUrl) {
@@ -644,16 +639,60 @@
           const item = document.createElement("article"); item.className = "nfc-card-item";
           const heading = document.createElement("h3"); heading.textContent = card.cardId || "YOYI NFC Card";
           const status = document.createElement("span"); status.className = "nfc-status " + (card.status === "active" ? "active" : card.status === "blank" ? "blank" : "");
-          status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : (card.status || "Unknown");
+          status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : card.status === "lost" ? "Lost / Replaced" : (card.status || "Unknown");
           item.append(heading, status);
           const created = document.createElement("p"); created.textContent = `Registered: ${timestampLabel(card.createdAt)}`; item.append(created);
-          if (card.status === "active") {
+          if (card.assignedAt) {
             const assigned = document.createElement("p"); assigned.textContent = `Linked: ${timestampLabel(card.assignedAt)}`; item.append(assigned);
+          }
+          if (card.status === "lost") {
+            const lost = document.createElement("p"); lost.textContent = `Replaced: ${timestampLabel(card.lostAt)}`; item.append(lost);
           }
           if (showAll) {
             const owner = document.createElement("p");
             owner.textContent = `Owner: ${card.ownerUid ? (ownerNames.get(card.ownerUid) || "Account owner") : "Not assigned"}`;
             item.append(owner);
+          }
+          if (card.status === "active" && card.ownerUid === currentUser.uid) {
+            const actions = document.createElement("div"); actions.className = "actions";
+            const replaceButton = document.createElement("button"); replaceButton.type = "button"; replaceButton.className = "secondary"; replaceButton.textContent = "Replace lost NFC card";
+            replaceButton.addEventListener("click", async () => {
+              if (!window.confirm(`Replace ${card.cardId}? The old physical NFC card will stop working. Your YOYI Card ID and profile will stay the same.`)) return;
+              replaceButton.disabled = true;
+              try {
+                if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
+                if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
+                const newToken = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+                message(messageId, `Hold your NEW blank NFC card near your phone to write the replacement link for ${card.cardId}...`);
+                await writeCardActivationLink(newToken);
+                const oldCardRef = doc(db, "nfcCards", cardDoc.id);
+                const oldLinkRef = doc(db, "nfcCardLinks", cardDoc.id);
+                const newCardRef = doc(db, "nfcCards", newToken);
+                const newLinkRef = doc(db, "nfcCardLinks", newToken);
+                await runTransaction(db, async (tx) => {
+                  const oldCardSnap = await tx.get(oldCardRef);
+                  const oldLinkSnap = await tx.get(oldLinkRef);
+                  if (!oldCardSnap.exists() || !oldLinkSnap.exists() || oldCardSnap.data().status !== "active" || oldCardSnap.data().ownerUid !== currentUser.uid || oldLinkSnap.data().status !== "active" || oldLinkSnap.data().profileUid !== currentUser.uid) {
+                    throw new Error("This card is no longer active or linked to your account. Refresh your cards and try again.");
+                  }
+                  const oldData = oldCardSnap.data();
+                  tx.update(oldCardRef, { status: "lost", lostAt: serverTimestamp() });
+                  tx.update(oldLinkRef, { status: "revoked" });
+                  tx.set(newCardRef, {
+                    cardId: oldData.cardId, status: "active", ownerUid: currentUser.uid,
+                    createdAt: serverTimestamp(), createdBy: currentUser.uid,
+                    assignedAt: serverTimestamp(), linkVersion: Number(oldData.linkVersion || 1) + 1,
+                    replacementOf: cardDoc.id
+                  });
+                  tx.set(newLinkRef, { status: "active", profileUid: currentUser.uid, createdAt: serverTimestamp() });
+                });
+                message(messageId, `${card.cardId} replacement activated! The old card is disabled and your Card ID stayed the same. ❤️`, "success");
+                await loadNfcCards(containerId, messageId, adminView);
+              } catch (e) {
+                message(messageId, e.message || "Unable to replace this NFC card.", "error");
+              } finally { replaceButton.disabled = false; }
+            });
+            actions.append(replaceButton); item.append(actions);
           }
           if (showAll && card.status === "blank") {
             const actions = document.createElement("div"); actions.className = "actions";
@@ -728,6 +767,7 @@
         const linkSnap = await getDoc(linkRef);
         if (!linkSnap.exists()) throw new Error("This NFC card link is not recognized. Please contact YOYI support.");
         const link = linkSnap.data();
+        if (link.status === "revoked") throw new Error("This NFC card has been reported lost and deactivated. Please use the replacement card.");
         if (link.status === "active" && link.profileUid) {
           history.replaceState({}, "", profileUrl(link.profileUid));
           await loadPublicProfile(link.profileUid);
@@ -1130,6 +1170,7 @@
         return;
       }
       if (user?.uid === ADMIN_UID) {
+        show("developerPanel");
         // Keep the admin's own profile ID in the URL so Edit and Admin tabs
         // can correctly recognize that this is the signed-in owner's profile.
         history.replaceState({}, "", profileUrl(ADMIN_UID));
