@@ -115,7 +115,7 @@
     .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0; }
     .chip { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: #d9dfe8; background: rgba(255,255,255,.055); font-size: .82rem; }
-    .links { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 21px; }
+    .links { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 10px; margin-top: 21px; }
     .link {
       display: block; padding: 13px; text-align: center; color: var(--text); text-decoration: none;
       border: 1px solid var(--line); background: rgba(255,255,255,.055); border-radius: 13px;
@@ -123,12 +123,12 @@
     }
     .link:hover { border-color: rgba(255,190,218,.5); background: rgba(255,190,218,.12); transform: translateY(-1px); }
     .section { margin-top: 22px; }
-    .profile-item { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.055); border-radius:13px; }
-    .profile-item a { color:var(--text); text-decoration:none; overflow-wrap:anywhere; min-width:0; flex:1; }
+    .profile-item { display:flex; align-items:center; justify-content:center; gap:10px; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.055); border-radius:13px; text-align:center; }
+    .profile-item a { color:var(--text); text-decoration:none; overflow-wrap:anywhere; min-width:0; width:100%; }
     .profile-item button { flex:0 0 auto; padding:7px 11px; font-size:.82rem; }
-    .copy-chip { display:inline-flex; align-items:center; gap:8px; padding:7px 9px 7px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.055); color:#d9dfe8; font-size:.82rem; max-width:100%; }
-    .copy-chip span { overflow-wrap:anywhere; }
-    .copy-chip button { padding:5px 9px; font-size:.76rem; }
+    .copy-chip { display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.055); color:#d9dfe8; font-size:.82rem; overflow-wrap:anywhere; }
+    #publicChips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
+    @media (max-width:520px) { .links, #publicChips { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .small { font-size: .84rem; }
     .nfc-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
     .nfc-card-item { border:1px solid var(--line); border-radius:15px; padding:15px; background:rgba(255,255,255,.045); min-width:0; }
@@ -216,14 +216,14 @@
               <textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea>
             </div>
             <div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..." /></div>
-            <div class="full"><h3 class="section">Website &amp; Social Accounts</h3><p class="muted small">Add your public profile or account links.</p></div>
+            <div class="full"><h3 class="section">Social media accounts</h3><p class="muted small">Add your public profile or account links.</p></div>
             <div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div>
             <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
             <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
             <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
             <div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div>
             <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
-            <div class="full"><h3 class="section">Device &amp; Game IDs</h3><p class="muted small">Add your gaming usernames, player IDs, or device-related IDs.</p></div>
+            <div class="full"><h3 class="section">Game ID's&amp;IGN</h3><p class="muted small">Add your gaming usernames, player IDs, or device-related IDs.</p></div>
             <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
             <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
             <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
@@ -293,12 +293,12 @@
         </div>
         <div id="publicPersonalTab" class="tab-content">
           <section id="publicWebsiteGroup" class="section">
-            <h2>Website &amp; Social Accounts</h2>
+            <h2>Social media accounts</h2>
             <div id="publicLinks" class="links"></div>
             <div id="publicDiscord" class="chips"></div>
           </section>
           <section id="publicDeviceGroup" class="section">
-            <h2>Device &amp; Game IDs</h2>
+            <h2>Game ID's&amp;IGN</h2>
             <div id="publicChips" class="chips"></div>
           </section>
         </div>
@@ -1130,10 +1130,8 @@
         if (!value) continue;
         hasGameIds = true;
         const item = document.createElement("div"); item.className = "copy-chip";
-        const label = document.createElement("span"); label.textContent = `${gameLabels[id]}: ${value}`;
-        const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "secondary"; copyBtn.textContent = "Copy";
-        copyBtn.addEventListener("click", () => copyPublicValue(value, copyBtn));
-        item.append(label, copyBtn); chips.append(item);
+        item.textContent = `${gameLabels[id]}: ${value}`;
+        chips.append(item);
       }
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
 
@@ -1145,19 +1143,15 @@
           hasWebsiteAccounts = true;
           const item = document.createElement("div"); item.className = "profile-item";
           const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id];
-          const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "secondary"; copyBtn.textContent = "Copy";
-          copyBtn.addEventListener("click", () => copyPublicValue(socialCopyValue(url), copyBtn));
-          item.append(a, copyBtn); links.append(item);
+          item.append(a); links.append(item);
         }
       }
       const discordBox = $("publicDiscord"); discordBox.replaceChildren();
       if (clean(data.discord)) {
         hasWebsiteAccounts = true;
         const item = document.createElement("div"); item.className = "copy-chip";
-        const label = document.createElement("span"); label.textContent = "Discord: " + clean(data.discord);
-        const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "secondary"; copyBtn.textContent = "Copy";
-        copyBtn.addEventListener("click", () => copyPublicValue(data.discord, copyBtn));
-        item.append(label, copyBtn); discordBox.append(item);
+        item.textContent = "Discord: " + clean(data.discord);
+        discordBox.append(item);
       }
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
       if (clean(data.phone)) {
