@@ -123,10 +123,18 @@
     .link:hover { border-color: rgba(255,190,218,.5); background: rgba(255,190,218,.12); transform: translateY(-1px); }
     .section { margin-top: 22px; }
     .small { font-size: .84rem; }
+    .nfc-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+    .nfc-card-item { border:1px solid var(--line); border-radius:15px; padding:15px; background:rgba(255,255,255,.045); min-width:0; }
+    .nfc-card-item h3 { margin:0 0 8px; font-size:1.05rem; overflow-wrap:anywhere; }
+    .nfc-card-item p { margin:5px 0; font-size:.84rem; color:var(--muted); overflow-wrap:anywhere; }
+    .nfc-status { display:inline-flex; margin:3px 0 8px; padding:5px 9px; border-radius:999px; font-size:.75rem; font-weight:750; border:1px solid var(--line); }
+    .nfc-status.active { color:var(--ok); }
+    .nfc-status.blank { color:#f4d6a0; }
+    .nfc-card-item .actions { margin-top:12px; }
     footer { text-align: center; color: #858d99; margin-top: 26px; font-size: .82rem; letter-spacing: .03em; }
     @media (max-width: 620px) {
       .wrap { width: min(100% - 24px, 560px); padding-top: 24px; }
-      .grid, .links { grid-template-columns: 1fr; }
+      .grid, .links, .nfc-list { grid-template-columns: 1fr; }
       header { align-items: flex-start; flex-direction: column; }
       .panel { border-radius: 21px; }
       .actions button { flex: 0 1 auto; }
@@ -169,8 +177,8 @@
           <h2>Developer Panel ♡</h2>
           <p class="muted small">Admin-only tools. This section is available only to the YOYI developer account.</p>
           <h3>Blank NFC card registration</h3>
-          <p class="muted small">Write the YOYI registration link to a blank NFC card once. After that, anyone can tap the card to open this create-account page.</p>
-          <button id="writeRegisterNfcBtn" type="button" class="secondary">Write YOYI Registration Link</button>
+          <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
+          <button id="writeRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
           <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
         </div>
       </section>
@@ -181,6 +189,7 @@
         <div class="tabbar" role="tablist" aria-label="Profile sections">
           <button id="personalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="qrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
+          <button id="nfcCardsTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">My NFC Cards</button>
         </div>
 
         <div id="personalTab" class="tab-content">
@@ -225,10 +234,9 @@
           </div>
           <div id="saveMessage" class="message" role="status"></div>
           <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
-            <h2>Connect your YOYI NFC card ♡</h2>
-            <p class="muted small">Save your profile first. Then open YOYI on a compatible Android browser, tap the button, and hold your NTAG215 card near the back of your phone.</p>
-            <button id="writeNfcBtn" type="button">Write NFC Card</button>
-            <div id="nfcMessage" class="message" role="status" aria-live="polite"></div>
+            <h2>Your YOYI NFC card ♡</h2>
+            <p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p>
+            <div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div>
           </div>
         </div>
 
@@ -256,6 +264,14 @@
             <h3 class="section">Your saved QR codes</h3>
             <div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div>
           </div>
+        </div>
+
+        <div id="nfcCardsTab" class="tab-content hidden">
+          <h1 id="nfcCardsTitle">My NFC Cards ♡</h1>
+          <p id="nfcCardsDescription" class="muted">View the YOYI NFC cards linked to your account.</p>
+          <div class="actions"><button id="refreshNfcCardsBtn" class="secondary" type="button">Refresh cards</button></div>
+          <div id="nfcCardsMessage" class="message" role="status"></div>
+          <div id="nfcCardsList" class="nfc-list"><p class="muted small">Loading your NFC cards...</p></div>
         </div>
         <p class="muted small section">Your profile link is based on your account ID. Keep your password private. Only add contact details you are comfortable sharing publicly.</p>
       </section>
@@ -286,6 +302,13 @@
         <section id="publicAdminSection" class="tab-content hidden">
           <h2>YOYI Admin ♡</h2>
           <p class="muted small">Developer-only controls for your YOYI account.</p>
+          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h3>All registered NFC cards</h3>
+            <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
+            <div class="actions"><button id="refreshAdminNfcCardsBtn" class="secondary" type="button">Refresh all cards</button></div>
+            <div id="adminNfcCardsMessage" class="message" role="status"></div>
+            <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open this tab to load registered cards.</p></div>
+          </div>
         </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
@@ -303,7 +326,7 @@
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp,
-      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc
+      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, runTransaction
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -331,7 +354,10 @@
     let currentUser = null;
     let currentProfile = null;
     let editingQrId = null;
-    const isRegisterMode = new URLSearchParams(window.location.search).has("register");
+    const pageParams = new URLSearchParams(window.location.search);
+    const isRegisterMode = pageParams.has("register");
+    const pendingCardToken = pageParams.get("card");
+    let cardClaimAttempted = false;
 
     function applyAuthMode() {
       // Keep Create account available on the regular login screen.
@@ -394,14 +420,18 @@
 
     function setEditorTab(tab) {
       const personal = tab === "personal";
+      const qr = tab === "qr";
+      const cards = tab === "cards";
       $("personalTab").classList.toggle("hidden", !personal);
-      $("qrTab").classList.toggle("hidden", personal);
-      $("personalTabBtn").classList.toggle("active", personal);
-      $("qrTabBtn").classList.toggle("active", !personal);
-      $("personalTabBtn").classList.toggle("secondary", !personal);
-      $("qrTabBtn").classList.toggle("secondary", personal);
-      $("personalTabBtn").setAttribute("aria-selected", String(personal));
-      $("qrTabBtn").setAttribute("aria-selected", String(!personal));
+      $("qrTab").classList.toggle("hidden", !qr);
+      $("nfcCardsTab").classList.toggle("hidden", !cards);
+      for (const [id, active] of [["personalTabBtn", personal], ["qrTabBtn", qr], ["nfcCardsTabBtn", cards]]) {
+        const button = $(id);
+        button.classList.toggle("active", active);
+        button.classList.toggle("secondary", !active);
+        button.setAttribute("aria-selected", String(active));
+      }
+      if (cards) loadNfcCards("nfcCardsList", "nfcCardsMessage");
     }
     function setPublicTab(tab) {
       const personal = tab === "personal";
@@ -419,9 +449,12 @@
     }
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
+    $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
+    $("refreshNfcCardsBtn").addEventListener("click", () => loadNfcCards("nfcCardsList", "nfcCardsMessage"));
+    $("refreshAdminNfcCardsBtn").addEventListener("click", () => loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
     $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
-    $("publicAdminTabBtn").addEventListener("click", () => setPublicTab("admin"));
+    $("publicAdminTabBtn").addEventListener("click", () => { setPublicTab("admin"); loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true); });
     // Reuse the existing admin-only NFC registration tools inside the Admin tab.
     $("publicAdminSection").append($("developerPanel"));
     $("developerPanel").classList.remove("hidden");
@@ -544,52 +577,204 @@
       addBackButton();
     });
 
+    function cardUrlForToken(token) {
+      const url = new URL(window.location.href);
+      url.search = ""; url.hash = ""; url.searchParams.set("card", token);
+      return url.href;
+    }
+
+    async function writeCardActivationLink(token) {
+      if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
+      if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
+      const ndef = new NDEFReader();
+      await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
+    }
+
+    function timestampLabel(value) {
+      if (!value) return "Not yet";
+      try {
+        const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+        return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+      } catch { return "—"; }
+    }
+
+    async function loadNfcCards(containerId = "nfcCardsList", messageId = "nfcCardsMessage", adminView = false) {
+      const container = $(containerId);
+      if (!container || !currentUser) return;
+      const isAdmin = currentUser.uid === ADMIN_UID;
+      if (adminView && !isAdmin) {
+        container.replaceChildren();
+        message(messageId, "Only the YOYI admin can view all registered cards.", "error");
+        return;
+      }
+      const showAll = isAdmin;
+      if (containerId === "nfcCardsList") {
+        $("nfcCardsTitle").textContent = showAll ? "NFC Card Management ♡" : "My NFC Cards ♡";
+        $("nfcCardsDescription").textContent = showAll
+          ? "Admin view: all registered YOYI cards and their current owners."
+          : "Only the NFC cards linked to your YOYI account appear here.";
+      }
+      message(messageId, "Loading NFC cards...");
+      container.replaceChildren();
+      try {
+        const cardsRef = collection(db, "nfcCards");
+        const cardsQuery = showAll ? cardsRef : query(cardsRef, where("ownerUid", "==", currentUser.uid));
+        const snapshot = await getDocs(cardsQuery);
+        if (snapshot.empty) {
+          const empty = document.createElement("p");
+          empty.className = "muted small";
+          empty.textContent = showAll ? "No NFC cards have been registered yet." : "You do not have any linked YOYI NFC cards yet.";
+          container.append(empty);
+          message(messageId, "");
+          return;
+        }
+        const cardDocs = snapshot.docs.slice().sort((a, b) => String(a.data().cardId || "").localeCompare(String(b.data().cardId || "")));
+        const ownerNames = new Map();
+        if (showAll) {
+          const ownerUids = [...new Set(cardDocs.map(d => d.data().ownerUid).filter(Boolean))];
+          await Promise.all(ownerUids.map(async uid => {
+            try {
+              const profileSnap = await getDoc(doc(db, "profiles", uid));
+              ownerNames.set(uid, profileSnap.exists() ? (clean(profileSnap.data().displayName) || "Account owner") : "Account owner");
+            } catch { ownerNames.set(uid, "Account owner"); }
+          }));
+        }
+        for (const cardDoc of cardDocs) {
+          const card = cardDoc.data();
+          const item = document.createElement("article"); item.className = "nfc-card-item";
+          const heading = document.createElement("h3"); heading.textContent = card.cardId || "YOYI NFC Card";
+          const status = document.createElement("span"); status.className = "nfc-status " + (card.status === "active" ? "active" : card.status === "blank" ? "blank" : "");
+          status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : (card.status || "Unknown");
+          item.append(heading, status);
+          const created = document.createElement("p"); created.textContent = `Registered: ${timestampLabel(card.createdAt)}`; item.append(created);
+          if (card.status === "active") {
+            const assigned = document.createElement("p"); assigned.textContent = `Linked: ${timestampLabel(card.assignedAt)}`; item.append(assigned);
+          }
+          if (showAll) {
+            const owner = document.createElement("p");
+            owner.textContent = `Owner: ${card.ownerUid ? (ownerNames.get(card.ownerUid) || "Account owner") : "Not assigned"}`;
+            item.append(owner);
+          }
+          if (showAll && card.status === "blank") {
+            const actions = document.createElement("div"); actions.className = "actions";
+            const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = "Write / retry NFC link";
+            writeButton.addEventListener("click", async () => {
+              writeButton.disabled = true;
+              try {
+                await writeCardActivationLink(cardDoc.id);
+                message(messageId, `${card.cardId} activation link written successfully.`, "success");
+              } catch (e) {
+                message(messageId, e.message || "Unable to write this NFC card.", "error");
+              } finally { writeButton.disabled = false; }
+            });
+            actions.append(writeButton); item.append(actions);
+          }
+          container.append(item);
+        }
+        message(messageId, `${cardDocs.length} card${cardDocs.length === 1 ? "" : "s"} found.`, "success");
+      } catch (e) {
+        container.replaceChildren();
+        message(messageId, e.message || "Unable to load NFC cards. Check Firestore Rules.", "error");
+      }
+    }
+
     $("writeRegisterNfcBtn").addEventListener("click", async () => {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("registerNfcMessage", "Only the YOYI admin can register blank cards.", "error");
       if (!window.isSecureContext) return message("registerNfcMessage", "NFC writing needs the secure HTTPS YOYI website.", "error");
-      if (!("NDEFReader" in window)) return message("registerNfcMessage", "Web NFC is unavailable in this browser. Try Chrome on a compatible Android phone.", "error");
+      if (!("NDEFReader" in window)) return message("registerNfcMessage", "Web NFC is unavailable here. Use Chrome on a compatible Android phone.", "error");
       const button = $("writeRegisterNfcBtn");
       button.disabled = true;
-      message("registerNfcMessage", "Allow NFC access if asked, then hold the blank NTAG215 card near the back of your phone...");
+      let token = "";
       try {
-        const ndef = new NDEFReader();
-        // Blank registration cards should open the user's normal YOYI homepage.
-        // The homepage now shows both Log in and Create account.
-        const registrationUrl = "https://zhyriel.github.io/YOYInotsuki/";
-        await ndef.write({ records: [{ recordType: "url", data: registrationUrl }] });
-        message("registerNfcMessage", "Success! This card now opens the YOYI create-account page. ❤️", "success");
+        // The random URL token is the private card credential; the sequential Card ID is only an internal label.
+        token = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+        const counterRef = doc(db, "nfcMeta", "cardCounter");
+        const cardRef = doc(db, "nfcCards", token);
+        const linkRef = doc(db, "nfcCardLinks", token);
+        const cardId = await runTransaction(db, async (tx) => {
+          const counterSnap = await tx.get(counterRef);
+          const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
+          const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
+          tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() }, { merge: true });
+          tx.set(cardRef, {
+            cardId: nextCardId, status: "blank", ownerUid: null,
+            createdAt: serverTimestamp(), createdBy: currentUser.uid,
+            assignedAt: null, linkVersion: 1
+          });
+          // This companion document has no Card ID, so it can safely be read during a claim without revealing private card metadata.
+          tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
+          return nextCardId;
+        });
+        message("registerNfcMessage", `${cardId} created. Hold the blank NFC card near your phone to write its unique link...`);
+        await writeCardActivationLink(token);
+        message("registerNfcMessage", `Success! ${cardId} is registered as Blank / Unassigned. Its unique activation link is now on the NFC card. ❤️`, "success");
+        await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
       } catch (e) {
-        let explanation = e.message || "The NFC write did not complete.";
+        let explanation = e.message || "The card registration or NFC write did not complete.";
         if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
         else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
         else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
-        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. Tap the button and try again.";
-        message("registerNfcMessage", explanation, "error");
+        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use Write / retry NFC link from the admin card list.";
+        message("registerNfcMessage", explanation + (token ? " If a card record was created, use the admin card list to retry writing. Do not reuse this token for another card." : ""), "error");
       } finally { button.disabled = false; }
     });
 
-    $("writeNfcBtn").addEventListener("click", async () => {
-      if (!currentUser) return message("nfcMessage", "Please log in first.", "error");
-      if (!window.isSecureContext) return message("nfcMessage", "NFC writing needs a secure HTTPS website. Open your YOYI GitHub Pages link.", "error");
-      if (!("NDEFReader" in window)) return message("nfcMessage", "Web NFC is not available in this browser. Try Google Chrome on your Android phone. If it is still unavailable, use an NFC writing app.", "error");
-
-      const button = $("writeNfcBtn");
-      button.disabled = true;
-      message("nfcMessage", "Ready. Allow NFC access if asked, then hold your NTAG215 card near the back of your phone...");
+    async function claimPendingNfcCard(user) {
+      if (!pendingCardToken || !user || cardClaimAttempted) return false;
+      cardClaimAttempted = true;
+      const linkRef = doc(db, "nfcCardLinks", pendingCardToken);
+      const cardRef = doc(db, "nfcCards", pendingCardToken);
       try {
-        const ndef = new NDEFReader();
-        await ndef.write({ records: [{ recordType: "url", data: profileUrl(currentUser.uid) }] });
-        message("nfcMessage", "Success! Your YOYI profile link was written to the NFC card. ❤️", "success");
+        const linkSnap = await getDoc(linkRef);
+        if (!linkSnap.exists()) throw new Error("This NFC card link is not recognized. Please contact YOYI support.");
+        const link = linkSnap.data();
+        if (link.status === "active" && link.profileUid) {
+          history.replaceState({}, "", profileUrl(link.profileUid));
+          await loadPublicProfile(link.profileUid);
+          message("publicMessage", link.profileUid === user.uid
+            ? "This NFC card is already linked to your account. Welcome back! ❤️"
+            : "This YOYI NFC card is already linked. Here is its public profile. ❤️", "success");
+          return true;
+        }
+        if (link.status !== "blank" || link.profileUid) throw new Error("This NFC card has already been claimed or is unavailable. Please contact YOYI support.");
+        const accepted = window.confirm("Claim this YOYI NFC card for your account? Once claimed, this card will belong to this account.");
+        if (!accepted) {
+          cardClaimAttempted = false;
+          message("authMessage", "Card not claimed. You can log in or create an account when you're ready.");
+          return true;
+        }
+        await runTransaction(db, async (tx) => {
+          const freshLink = await tx.get(linkRef);
+          if (!freshLink.exists() || freshLink.data().status !== "blank" || freshLink.data().profileUid) {
+            throw new Error("This card has just been claimed by another account or is no longer available.");
+          }
+          // The companion link stores only the public profile UID, not the private Card ID.
+          // Security rules validate both records together with getAfter().
+          tx.update(cardRef, { status: "active", ownerUid: user.uid, assignedAt: serverTimestamp() });
+          tx.update(linkRef, { status: "active", profileUid: user.uid });
+        });
+        const claimedCard = await getDoc(cardRef);
+        const claimedCardId = claimedCard.exists() ? claimedCard.data().cardId : "your YOYI card";
+        const profileRef = doc(db, "profiles", user.uid);
+        const profileSnap = await getDoc(profileRef);
+        if (!profileSnap.exists()) {
+          await setDoc(profileRef, {
+            displayName: "YOYI Member",
+            bioText: "Hi! Welcome to my little corner of the internet ❤️",
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        }
+        history.replaceState({}, "", profileUrl(user.uid));
+        await loadPublicProfile(user.uid);
+        message("publicMessage", `Success! ${claimedCardId} is now linked to your account. ❤️`, "success");
+        return true;
       } catch (e) {
-        let explanation = e.message || "The NFC write did not complete.";
-        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
-        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
-        else if (e.name === "NotReadableError") explanation = "Could not read the NFC tag. Keep the card close to the back of the phone and try again.";
-        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. Tap the button and try again.";
-        message("nfcMessage", explanation, "error");
-      } finally {
-        button.disabled = false;
+        cardClaimAttempted = false;
+        hide("editorPanel"); hide("publicPanel"); show("authPanel");
+        message("authMessage", e.message || "Unable to claim this NFC card.", "error");
+        return true;
       }
-    });
+    }
 
     function addBackButton() {
       $("publicActions").replaceChildren();
@@ -882,6 +1067,44 @@
     }
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      if (pendingCardToken) {
+        if (user) {
+          hide("publicPanel"); hide("editorPanel"); show("authPanel");
+          await claimPendingNfcCard(user);
+          const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
+          const logout = document.createElement("button"); logout.className = "secondary"; logout.textContent = "Log out";
+          logout.addEventListener("click", () => signOut(auth));
+          $("headerActions").replaceChildren(who, logout);
+        } else {
+          // Anyone can tap an already-claimed card and see its public profile,
+          // even when they are not signed in. Blank cards still require account creation/login.
+          try {
+            const linkSnap = await getDoc(doc(db, "nfcCardLinks", pendingCardToken));
+            const link = linkSnap.exists() ? linkSnap.data() : null;
+            if (link && link.status === "active" && link.profileUid) {
+              history.replaceState({}, "", profileUrl(link.profileUid));
+              await loadPublicProfile(link.profileUid);
+              const login = document.createElement("button");
+              login.className = "secondary";
+              login.textContent = "Log in";
+              login.addEventListener("click", () => { hide("publicPanel"); show("authPanel"); $("authEmail").focus(); });
+              $("headerActions").replaceChildren(login);
+              return;
+            }
+            if (!link || link.status !== "blank" || link.profileUid) {
+              throw new Error("This NFC card link is not recognized or is unavailable. Please contact YOYI support.");
+            }
+          } catch (e) {
+            hide("publicPanel"); hide("editorPanel"); show("authPanel");
+            message("authMessage", e.message || "Unable to check this NFC card.", "error");
+            return;
+          }
+          hide("publicPanel"); hide("editorPanel"); show("authPanel");
+          message("authMessage", "This NFC card is ready to activate. Create your YOYI account or log in, then confirm that you want to claim this card.", "success");
+          $("registerBtn").textContent = "Create account & claim card";
+        }
+        return;
+      }
       if (requestedUid) {
         await loadPublicProfile(requestedUid);
         if (user) {
