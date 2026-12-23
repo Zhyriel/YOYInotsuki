@@ -317,7 +317,8 @@
           <p class="muted small">For security, confirm your current password before choosing a new one.</p>
           <div class="grid">
             <div class="full"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" /></div>
-            <div><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
+            <div><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Create a strong password" />
+              <p id="newPasswordHint" class="muted small">At least 8 characters, uppercase and lowercase letters, a number, and a special character.</p></div>
             <div><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Repeat new password" /></div>
           </div>
           <div class="actions"><button id="changePasswordBtn" type="button">Update password</button><button id="resetPasswordBtn" class="secondary" type="button">Send password reset email</button></div>
@@ -397,7 +398,8 @@
           </div>
           <div class="full">
             <label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+            <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" />
+            <p id="authPasswordHint" class="muted small">For new accounts: 8+ characters with uppercase, lowercase, a number, and a special character.</p>
           </div>
         </div>
         <div class="actions">
@@ -626,6 +628,34 @@
       return url.href;
     }
     function clean(value) { return String(value || "").trim(); }
+    function passwordRequirements(password) {
+      const value = String(password || "");
+      return [
+        { label: "At least 8 characters", ok: value.length >= 8 },
+        { label: "One uppercase letter (A–Z)", ok: /[A-Z]/.test(value) },
+        { label: "One lowercase letter (a–z)", ok: /[a-z]/.test(value) },
+        { label: "One number (0–9)", ok: /[0-9]/.test(value) },
+        { label: "One special character (e.g. @, #, !)", ok: /[^A-Za-z0-9]/.test(value) }
+      ];
+    }
+    function isStrongPassword(password) {
+      return passwordRequirements(password).every(rule => rule.ok);
+    }
+    function passwordRequirementsMessage(password) {
+      return passwordRequirements(password).filter(rule => !rule.ok).map(rule => rule.label).join(", ");
+    }
+    function updatePasswordHint(inputId, hintId) {
+      const input = $(inputId), hint = $(hintId);
+      if (!input || !hint) return;
+      if (!input.value) {
+        hint.textContent = "At least 8 characters, uppercase and lowercase letters, a number, and a special character.";
+        hint.classList.remove("success-text");
+        return;
+      }
+      const missing = passwordRequirementsMessage(input.value);
+      hint.textContent = missing ? "Still needed: " + missing + "." : "Strong password — all requirements met.";
+      hint.classList.toggle("success-text", !missing);
+    }
 
     const sideMenu = $("yoyiSideMenu");
     const menuOverlay = $("menuOverlay");
@@ -731,7 +761,7 @@
       const oldPass=$("currentPassword").value, next=$("newPassword").value, confirmNext=$("confirmNewPassword").value;
       if (!currentUser?.email) return message("passwordSettingsMessage", "Please sign in again before changing your password.", "error");
       if (!oldPass || !next) return message("passwordSettingsMessage", "Enter your current and new passwords.", "error");
-      if (next.length < 6) return message("passwordSettingsMessage", "Your new password must be at least 6 characters.", "error");
+      if (!isStrongPassword(next)) return message("passwordSettingsMessage", "Your new password is not strong enough. Please use at least 8 characters, uppercase and lowercase letters, a number, and a special character. Missing: " + passwordRequirementsMessage(next) + ".", "error");
       if (next !== confirmNext) return message("passwordSettingsMessage", "The new passwords do not match.", "error");
       const btn=$("changePasswordBtn"); btn.disabled=true;
       try {
@@ -813,6 +843,8 @@
     $("resetPasswordBtn").addEventListener("click", sendSettingsPasswordReset);
     $("securityResetBtn").addEventListener("click", sendSettingsPasswordReset);
     $("changePasswordBtn").addEventListener("click", changeSettingsPassword);
+    $("authPassword").addEventListener("input", () => updatePasswordHint("authPassword", "authPasswordHint"));
+    $("newPassword").addEventListener("input", () => updatePasswordHint("newPassword", "newPasswordHint"));
     $("downloadAccountDataBtn").addEventListener("click", downloadAccountData);
     $("deleteAccountInfoBtn").addEventListener("click", () => message("deleteAccountMessage", "No data was deleted. A complete and safe delete-account workflow is not available in this client-only version.", "error"));
     document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", () => {
@@ -970,7 +1002,8 @@
 
     $("registerBtn").addEventListener("click", async () => {
       const email = clean($("authEmail").value), password = $("authPassword").value;
-      if (!email || password.length < 6) return message("authMessage", "Enter a valid email and a password with at least 6 characters.", "error");
+      if (!email) return message("authMessage", "Enter a valid email address.", "error");
+      if (!isStrongPassword(password)) return message("authMessage", "Please create a stronger password. Use at least 8 characters, uppercase and lowercase letters, a number, and a special character. Missing: " + passwordRequirementsMessage(password) + ".", "error");
       $("registerBtn").disabled = true;
       try {
         await createUserWithEmailAndPassword(auth, email, password);
