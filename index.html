@@ -28,10 +28,10 @@
       --theme-choice: color-mix(in srgb,#ffb7d5 13%,transparent);
     }
     * { box-sizing: border-box; }
-    #nfcLoadingScreen { display:none; }
+    #nfcLoadingScreen { display:none; opacity:0; visibility:hidden; }
     html.nfc-pending #nfcLoadingScreen {
       position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
-      padding:28px; overflow:hidden; color:#eee5e9;
+      padding:28px; overflow:hidden; color:#eee5e9; opacity:1; visibility:visible;
       background:radial-gradient(ellipse at 50% 38%,rgba(132,78,103,.24),transparent 42%),
                  radial-gradient(ellipse at 12% 90%,rgba(84,65,82,.25),transparent 38%),
                  linear-gradient(145deg,#17191e 0%,#29232b 52%,#19191f 100%);
@@ -518,9 +518,10 @@
     function show(id) { $(id).classList.remove("hidden"); }
     function hide(id) { $(id).classList.add("hidden"); }
     function finishNfcLoading() {
-      document.documentElement.classList.remove("nfc-pending");
       const loader = $("nfcLoadingScreen");
-      if (loader) loader.style.display = "none";
+      document.documentElement.classList.remove("nfc-pending");
+      // Let the Loading Profile screen fade away before removing it from layout.
+      if (loader) window.setTimeout(() => { loader.style.display = "none"; }, 500);
     }
     // Avoid showing the login panel while Firebase checks an NFC card link.
     // Claimed cards will open the public profile directly; blank cards will
