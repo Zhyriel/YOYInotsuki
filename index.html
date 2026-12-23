@@ -730,6 +730,34 @@
             actions.append(deleteButton);
             item.append(actions);
           }
+          if (adminView && isAdmin) {
+            const adminActions = document.createElement("div"); adminActions.className = "actions";
+            const adminDeleteButton = document.createElement("button");
+            adminDeleteButton.type = "button";
+            adminDeleteButton.className = "danger";
+            adminDeleteButton.textContent = "Delete Record";
+            adminDeleteButton.addEventListener("click", async () => {
+              if (!window.confirm(`Permanently delete the ${card.cardId || "selected"} NFC card record from YOYI Admin? Its NFC link will stop working. The owner's account, profile, QR codes, and personal information will not be deleted.`)) return;
+              adminDeleteButton.disabled = true;
+              try {
+                const cardRef = doc(db, "nfcCards", cardDoc.id);
+                const linkRef = doc(db, "nfcCardLinks", cardDoc.id);
+                await runTransaction(db, async (tx) => {
+                  const cardSnap = await tx.get(cardRef);
+                  const linkSnap = await tx.get(linkRef);
+                  if (!cardSnap.exists()) throw new Error("This card record was already deleted. Refresh the Admin list.");
+                  tx.delete(cardRef);
+                  if (linkSnap.exists()) tx.delete(linkRef);
+                });
+                message(messageId, `${card.cardId || "NFC card"} record permanently deleted from Admin. The owner's account and profile are safe.`, "success");
+                await loadNfcCards(containerId, messageId, true);
+              } catch (e) {
+                message(messageId, e.message || "Unable to permanently delete this card record.", "error");
+              } finally { adminDeleteButton.disabled = false; }
+            });
+            adminActions.append(adminDeleteButton);
+            item.append(adminActions);
+          }
           if (showAll && card.status === "blank") {
             const actions = document.createElement("div"); actions.className = "actions";
             const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = "Write / retry NFC link";
