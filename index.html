@@ -1129,8 +1129,14 @@
         const value = clean(data[id]);
         if (!value) continue;
         hasGameIds = true;
-        const item = document.createElement("div"); item.className = "copy-chip";
-        item.textContent = `${gameLabels[id]}: ${value}`;
+        const item = document.createElement("div"); item.className = "profile-item";
+        const label = document.createElement("span");
+        label.textContent = `${gameLabels[id]}: ${value}`;
+        label.style.minWidth = "0"; label.style.overflowWrap = "anywhere";
+        const copyButton = document.createElement("button");
+        copyButton.type = "button"; copyButton.className = "secondary"; copyButton.textContent = "Copy";
+        copyButton.addEventListener("click", () => copyPublicValue(value, copyButton));
+        item.append(label, copyButton);
         chips.append(item);
       }
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
@@ -1147,20 +1153,21 @@
         }
       }
       const discordBox = $("publicDiscord"); discordBox.replaceChildren();
+      discordBox.className = "links";
       if (clean(data.discord)) {
         hasWebsiteAccounts = true;
-        const item = document.createElement("div"); item.className = "copy-chip";
         const discordUrl = safeUrl(clean(data.discord));
         if (discordUrl) {
+          const item = document.createElement("div"); item.className = "profile-item";
           const link = document.createElement("a");
           link.href = discordUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
           link.textContent = "Discord";
-          link.style.color = "inherit"; link.style.textDecoration = "underline";
-          item.append(link);
+          item.append(link); discordBox.append(item);
         } else {
+          const item = document.createElement("div"); item.className = "profile-item";
           item.textContent = "Discord: " + clean(data.discord);
+          discordBox.append(item);
         }
-        discordBox.append(item);
       }
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
       if (clean(data.phone)) {
