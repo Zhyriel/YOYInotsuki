@@ -46,6 +46,25 @@
     .brand { font-size: 1.55rem; font-weight: 950; letter-spacing: .2em; color: #eef1f6; }
     .brand span { color: #aeb8c7; }
     .tagline { color: var(--muted); font-size: .9rem; }
+    #headerActions { margin:0; }
+    .menu-toggle { width:44px; height:42px; padding:9px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; border-radius:12px; }
+    .menu-toggle span { display:block; width:21px; height:2px; border-radius:2px; background:#2b1c26; transition:transform .2s ease, opacity .2s ease; }
+    .menu-overlay { position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.48); opacity:0; visibility:hidden; transition:opacity .28s ease, visibility .28s ease; }
+    .menu-overlay.open { opacity:1; visibility:visible; }
+    .side-menu { position:fixed; z-index:1001; top:0; left:0; bottom:0; width:min(330px,86vw); padding:25px 20px; background:linear-gradient(160deg,rgba(43,39,49,.98),rgba(25,25,31,.99)); border-right:1px solid var(--line); box-shadow:20px 0 55px rgba(0,0,0,.35); backdrop-filter:blur(22px); transform:translateX(-105%); transition:transform .32s cubic-bezier(.2,.8,.2,1); }
+    .side-menu.open { transform:translateX(0); }
+    .menu-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; }
+    .menu-brand { font-size:1.25rem; font-weight:950; letter-spacing:.2em; }
+    .menu-close { width:38px; height:38px; padding:0; font-size:1.35rem; line-height:1; }
+    .menu-section-title { margin:0 0 12px; color:var(--muted); font-size:.76rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .menu-action { display:flex; width:100%; align-items:center; gap:12px; margin:8px 0; padding:13px 14px; text-align:left; color:var(--text) !important; background:rgba(255,255,255,.065) !important; border:1px solid var(--line) !important; border-radius:13px; box-shadow:none !important; }
+    .menu-action:hover { background:rgba(255,183,213,.13) !important; }
+    body.light-theme { --text:#29232b; --muted:#69616d; --line:rgba(112,73,96,.2); --panel:rgba(255,255,255,.8); background:linear-gradient(145deg,#f8edf3 0%,#eee8f1 55%,#f9f3f6 100%); background-attachment:fixed; }
+    body.light-theme .panel { background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.68)); }
+    body.light-theme input, body.light-theme textarea { color:#29232b; background:rgba(255,255,255,.72); }
+    body.light-theme .side-menu { background:linear-gradient(160deg,rgba(255,250,253,.99),rgba(239,232,242,.99)); }
+    body.light-theme .menu-action { color:#29232b !important; background:rgba(80,55,75,.06) !important; }
+    body.light-theme .profile-item, body.light-theme .copy-chip, body.light-theme .link { color:#29232b; background:rgba(80,55,75,.055); }
     .panel {
       position: relative; overflow: hidden;
       background: linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,255,255,.045));
@@ -129,15 +148,6 @@
     .game-copy-item { width:100%; min-height:58px; cursor:pointer; font:inherit; color:var(--text); justify-content:center; }
     .game-copy-item:hover { border-color:rgba(255,190,218,.5); background:rgba(255,190,218,.12); }
     .game-copy-item:focus-visible { outline:2px solid #f2a9cb; outline-offset:2px; }
-    .custom-entry-area { margin-top:8px; }
-    .custom-entry-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 10px; flex-wrap:wrap; }
-    .small-action { padding:8px 12px; font-size:.82rem; }
-    .custom-entry-list { display:grid; gap:10px; }
-    .custom-entry-row { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) auto; gap:9px; align-items:end; padding:11px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.035); }
-    .custom-entry-row label { display:block; font-size:.78rem; margin-bottom:5px; color:var(--muted); }
-    .custom-entry-row input { min-width:0; }
-    .remove-entry { padding:9px 11px; font-size:.8rem; }
-    @media (max-width:520px) { .custom-entry-row { grid-template-columns:1fr 1fr; } .custom-entry-row .remove-entry { grid-column:1/-1; justify-self:end; } }
     #publicLinks.links { row-gap:10px; column-gap:10px; margin-top:14px; }
     .copy-chip { display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; min-height:58px; height:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.055); color:#d9dfe8; font-size:.82rem; overflow-wrap:anywhere; }
     #publicChips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:10px; }
@@ -171,8 +181,19 @@
         <div class="brand">YOYI <span aria-hidden="true">♡</span></div>
         <div class="tagline">One tap. Your own digital identity.</div>
       </div>
-      <div id="headerActions" class="actions" style="margin:0"></div>
+      <div id="headerActions">
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="yoyiSideMenu"><span></span><span></span><span></span></button>
+      </div>
     </header>
+    <div id="menuOverlay" class="menu-overlay"></div>
+    <aside id="yoyiSideMenu" class="side-menu" aria-label="YOYI menu" aria-hidden="true">
+      <div class="menu-top"><div class="menu-brand">YOYI <span aria-hidden="true">♡</span></div><button id="menuClose" class="secondary menu-close" type="button" aria-label="Close menu">×</button></div>
+      <p class="menu-section-title">Settings</p>
+      <button id="themeToggle" class="menu-action" type="button"><span aria-hidden="true">◐</span><span>Change theme</span></button>
+      <div style="height:1px;background:var(--line);margin:22px 0"></div>
+      <button id="drawerLogin" class="menu-action" type="button"><span aria-hidden="true">↪</span><span>Log in</span></button>
+      <button id="drawerLogout" class="menu-action hidden" type="button"><span aria-hidden="true">⇥</span><span>Log out</span></button>
+    </aside>
 
     <main>
       <section id="authPanel" class="panel">
@@ -236,19 +257,11 @@
             <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
             <div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div>
             <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
-            <div class="full custom-entry-area">
-              <div class="custom-entry-heading"><strong>More social media apps</strong><button type="button" class="secondary small-action" id="addSocialBtn">+ Add Social Media</button></div>
-              <div id="customSocialEditor" class="custom-entry-list"></div>
-            </div>
             <div class="full"><h3 class="section">Game ID's&amp;IGN</h3><p class="muted small">Add your gaming usernames, player IDs, or device-related IDs.</p></div>
             <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
             <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
             <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
             <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
-            <div class="full custom-entry-area">
-              <div class="custom-entry-heading"><strong>More games</strong><button type="button" class="secondary small-action" id="addGameBtn">+ Add Game</button></div>
-              <div id="customGameEditor" class="custom-entry-list"></div>
-            </div>
           </div>
           <div class="actions">
             <button id="saveBtn">Save profile</button>
@@ -427,6 +440,45 @@
     }
     function clean(value) { return String(value || "").trim(); }
 
+    const sideMenu = $("yoyiSideMenu");
+    const menuOverlay = $("menuOverlay");
+    function setMenuOpen(open) {
+      sideMenu.classList.toggle("open", open);
+      menuOverlay.classList.toggle("open", open);
+      sideMenu.setAttribute("aria-hidden", String(!open));
+      $("menuToggle").setAttribute("aria-expanded", String(open));
+      document.body.style.overflow = open ? "hidden" : "";
+    }
+    function syncDrawerAuth(user) {
+      $("drawerLogin").classList.toggle("hidden", !!user);
+      $("drawerLogout").classList.toggle("hidden", !user);
+    }
+    function syncThemeButton() {
+      const light = document.body.classList.contains("light-theme");
+      $("themeToggle").lastElementChild.textContent = light ? "Switch to dark theme" : "Change theme";
+    }
+    $("menuToggle").addEventListener("click", () => setMenuOpen(true));
+    $("menuClose").addEventListener("click", () => setMenuOpen(false));
+    menuOverlay.addEventListener("click", () => setMenuOpen(false));
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenuOpen(false); });
+    $("themeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("light-theme");
+      try { localStorage.setItem("yoyi-theme", document.body.classList.contains("light-theme") ? "light" : "dark"); } catch {}
+      syncThemeButton();
+    });
+    $("drawerLogin").addEventListener("click", () => {
+      setMenuOpen(false);
+      hide("publicPanel"); hide("editorPanel"); show("authPanel");
+      if ($("authEmail")) $("authEmail").focus();
+    });
+    $("drawerLogout").addEventListener("click", async () => {
+      setMenuOpen(false);
+      try { await signOut(auth); } catch (e) { console.error("YOYI logout failed:", e); }
+    });
+    try { if (localStorage.getItem("yoyi-theme") === "light") document.body.classList.add("light-theme"); } catch {}
+    syncThemeButton();
+    syncDrawerAuth(null);
+
     async function profileImageFileToDataUrl(file, maxSide = 1200, quality = 0.72) {
       if (!file || !file.type.startsWith("image/")) throw new Error("Please choose an image file.");
       const source = await new Promise((resolve, reject) => {
@@ -584,31 +636,12 @@
       finally { $("loginBtn").disabled = false; }
     });
 
-    $("addSocialBtn").addEventListener("click", () => {
-      const entries = collectCustomEditor("customSocialEditor"); entries.push({name:"", value:""});
-      renderCustomEditor("customSocialEditor", entries, "social");
-      const rows = $("customSocialEditor").querySelectorAll(".custom-entry-row"); rows[rows.length-1]?.querySelector('[data-field="name"]').focus();
-    });
-    $("addGameBtn").addEventListener("click", () => {
-      const entries = collectCustomEditor("customGameEditor"); entries.push({name:"", value:""});
-      renderCustomEditor("customGameEditor", entries, "game");
-      const rows = $("customGameEditor").querySelectorAll(".custom-entry-row"); rows[rows.length-1]?.querySelector('[data-field="name"]').focus();
-    });
-
     $("saveBtn").addEventListener("click", async () => {
       if (!currentUser) return;
       const data = {};
       for (const id of fields) data[id] = clean($(id).value);
-      data.customSocials = collectCustomEditor("customSocialEditor");
-      data.customGames = collectCustomEditor("customGameEditor");
       for (const id of ["facebook","instagram","tiktok","youtube","spotify"]) {
         if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
-      }
-      for (const entry of data.customSocials) {
-        if (!entry.name || !entry.value || !safeUrl(entry.value)) return message("saveMessage", "Each added social media entry needs an app name and a valid https:// profile link.", "error");
-      }
-      for (const entry of data.customGames) {
-        if (!entry.name || !entry.value) return message("saveMessage", "Each added game needs a game name and an ID / IGN.", "error");
       }
       const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
       if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
@@ -1129,31 +1162,6 @@
       }
     }
 
-    function renderCustomEditor(containerId, entries, kind) {
-      const box = $(containerId); box.replaceChildren();
-      (Array.isArray(entries) ? entries : []).forEach((entry, index) => {
-        const row = document.createElement("div"); row.className = "custom-entry-row";
-        const nameWrap = document.createElement("div");
-        const nameLabel = document.createElement("label"); nameLabel.textContent = kind === "social" ? "App / platform name" : "Game name";
-        const name = document.createElement("input"); name.type = "text"; name.maxLength = 50; name.placeholder = kind === "social" ? "e.g. X, Twitch" : "e.g. Valorant"; name.value = clean(entry.name);
-        name.dataset.field = "name"; nameWrap.append(nameLabel, name);
-        const valueWrap = document.createElement("div");
-        const valueLabel = document.createElement("label"); valueLabel.textContent = kind === "social" ? "Profile URL" : "ID / IGN to copy";
-        const value = document.createElement("input"); value.type = kind === "social" ? "url" : "text"; value.maxLength = 500; value.placeholder = kind === "social" ? "https://..." : "Your ID or IGN"; value.value = clean(entry.value);
-        value.dataset.field = "value"; valueWrap.append(valueLabel, value);
-        const remove = document.createElement("button"); remove.type = "button"; remove.className = "secondary remove-entry"; remove.textContent = "Remove";
-        remove.addEventListener("click", () => { row.remove(); });
-        row.append(nameWrap, valueWrap, remove); box.append(row);
-      });
-    }
-
-    function collectCustomEditor(containerId) {
-      return [...$(containerId).querySelectorAll(".custom-entry-row")].map(row => ({
-        name: clean(row.querySelector('[data-field="name"]').value),
-        value: clean(row.querySelector('[data-field="value"]').value)
-      })).filter(entry => entry.name || entry.value);
-    }
-
     async function copyPublicValue(value, button) {
       const textToCopy = clean(value);
       if (!textToCopy) return;
@@ -1203,16 +1211,6 @@
         item.addEventListener("click", () => copyPublicValue(value, item));
         chips.append(item);
       }
-      (Array.isArray(data.customGames) ? data.customGames : []).forEach(entry => {
-        if (!clean(entry.name) || !clean(entry.value)) return;
-        hasGameIds = true;
-        const item = document.createElement("button"); item.type = "button";
-        item.className = "profile-item game-copy-item"; item.textContent = clean(entry.name);
-        item.title = "Tap to copy your ID / IGN";
-        item.setAttribute("aria-label", `Copy ${clean(entry.name)} ID or IGN`);
-        item.addEventListener("click", () => copyPublicValue(entry.value, item));
-        chips.append(item);
-      });
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
 
       const links = $("publicLinks"); links.replaceChildren();
@@ -1242,14 +1240,6 @@
           links.append(item);
         }
       }
-      (Array.isArray(data.customSocials) ? data.customSocials : []).forEach(entry => {
-        const url = safeUrl(entry.value);
-        if (!clean(entry.name) || !url) return;
-        hasWebsiteAccounts = true;
-        const item = document.createElement("div"); item.className = "profile-item";
-        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = clean(entry.name);
-        item.append(a); links.append(item);
-      });
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
       if (clean(data.phone)) {
         const phoneItem = document.createElement("div"); phoneItem.className = "profile-item";
@@ -1282,17 +1272,10 @@
     async function loadEditor(user) {
       currentUser = user;
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
-      $("headerActions").replaceChildren();
-      const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
-      const logout = document.createElement("button"); logout.className = "secondary"; logout.textContent = "Log out";
-      logout.addEventListener("click", () => signOut(auth));
-      $("headerActions").append(who, logout);
       try {
         const snap = await getDoc(doc(db, "profiles", user.uid));
         currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
-        renderCustomEditor("customSocialEditor", currentProfile.customSocials || [], "social");
-        renderCustomEditor("customGameEditor", currentProfile.customGames || [], "game");
         setEditorTab("personal");
         await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
@@ -1316,14 +1299,11 @@
     }
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      syncDrawerAuth(user);
       if (pendingCardToken) {
         if (user) {
           hide("publicPanel"); hide("editorPanel"); show("authPanel");
           await claimPendingNfcCard(user);
-          const who = document.createElement("span"); who.className = "tagline"; who.textContent = user.email || "Signed in";
-          const logout = document.createElement("button"); logout.className = "secondary"; logout.textContent = "Log out";
-          logout.addEventListener("click", () => signOut(auth));
-          $("headerActions").replaceChildren(who, logout);
         } else {
           // Anyone can tap an already-claimed card and see its public profile,
           // even when they are not signed in. Blank cards still require account creation/login.
@@ -1333,11 +1313,6 @@
             if (link && link.status === "active" && link.profileUid) {
               history.replaceState({}, "", profileUrl(link.profileUid));
               await loadPublicProfile(link.profileUid);
-              const login = document.createElement("button");
-              login.className = "secondary";
-              login.textContent = "Log in";
-              login.addEventListener("click", () => { hide("publicPanel"); show("authPanel"); $("authEmail").focus(); });
-              $("headerActions").replaceChildren(login);
               return;
             }
             if (!link || link.status !== "blank" || link.profileUid) {
@@ -1357,24 +1332,7 @@
       if (requestedUid) {
         await loadPublicProfile(requestedUid);
         if (user) {
-          const who = document.createElement("span");
-          who.className = "tagline";
-          who.textContent = user.email || "Signed in";
-          const logout = document.createElement("button");
-          logout.className = "secondary";
-          logout.textContent = "Log out";
-          logout.addEventListener("click", () => signOut(auth));
-          $("headerActions").replaceChildren(who, logout);
         } else {
-          const login = document.createElement("button");
-          login.className = "secondary";
-          login.textContent = "Log in";
-          login.addEventListener("click", () => {
-            hide("publicPanel");
-            show("authPanel");
-            $("authEmail").focus();
-          });
-          $("headerActions").replaceChildren(login);
         }
         return;
       }
@@ -1385,14 +1343,6 @@
         history.replaceState({}, "", profileUrl(ADMIN_UID));
         hide("authPanel"); hide("editorPanel");
         await loadPublicProfile(ADMIN_UID);
-        const who = document.createElement("span");
-        who.className = "tagline";
-        who.textContent = user.email || "Admin";
-        const logout = document.createElement("button");
-        logout.className = "secondary";
-        logout.textContent = "Log out";
-        logout.addEventListener("click", () => signOut(auth));
-        $("headerActions").replaceChildren(who, logout);
       } else if (user) {
         hide("developerPanel");
         await loadEditor(user);
@@ -1402,7 +1352,6 @@
         hide("editorPanel");
         hide("publicPanel");
         show("authPanel");
-        $("headerActions").replaceChildren();
       }
     });
 
