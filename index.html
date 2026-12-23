@@ -256,6 +256,7 @@
     <aside id="yoyiSideMenu" class="side-menu" aria-label="YOYI menu" aria-hidden="true">
       <div class="menu-top"><div class="menu-brand">YOYI <span aria-hidden="true">♡</span></div><button id="menuClose" class="secondary menu-close" type="button" aria-label="Close menu">×</button></div>
       <p class="menu-section-title">Settings</p>
+      <button id="settingsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">⚙</span><span>Settings</span><span style="margin-left:auto">›</span></button>
       <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
       <div id="themePanel" class="theme-panel hidden">
         <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
@@ -288,6 +289,64 @@
     </aside>
 
     <main>
+      <section id="settingsPanel" class="panel hidden" aria-labelledby="settingsTitle">
+        <h1 id="settingsTitle">Settings ♡</h1>
+        <p class="muted">Manage your YOYI account, password, and security preferences.</p>
+        <section class="section">
+          <h2>Account information</h2>
+          <div class="grid">
+            <div><label>Email address</label><input id="settingsEmail" type="text" readonly /></div>
+            <div><label>YOYI Account ID</label><input id="settingsUid" type="text" readonly /></div>
+            <div class="full"><p id="accountCreatedInfo" class="muted small">Account details are loaded from your signed-in session.</p></div>
+          </div>
+        </section>
+        <section class="section">
+          <h2>Change password</h2>
+          <p class="muted small">For security, confirm your current password before choosing a new one.</p>
+          <div class="grid">
+            <div class="full"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" /></div>
+            <div><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" /></div>
+            <div><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Repeat new password" /></div>
+          </div>
+          <div class="actions"><button id="changePasswordBtn" type="button">Update password</button><button id="resetPasswordBtn" class="secondary" type="button">Send password reset email</button></div>
+          <div id="passwordSettingsMessage" class="message" role="status"></div>
+        </section>
+        <section class="section">
+          <h2>Where you're logged in</h2>
+          <div class="nfc-card-item"><strong id="currentDeviceName">This device</strong><p id="currentDeviceDetails" class="muted small"></p><p class="muted small">This page can identify this browser only. Firebase's client SDK does not provide a reliable list of every active device session.</p></div>
+          <div class="actions"><button id="settingsSignOutBtn" class="secondary" type="button">Sign out on this device</button><button id="signOutOtherBtn" class="secondary" type="button">Sign out other devices</button></div>
+          <div id="sessionSettingsMessage" class="message" role="status"></div>
+        </section>
+        <section class="section">
+          <h2>Login &amp; security</h2>
+          <p class="muted small">Use a unique password and keep your email account secure. You can request a password reset email at any time.</p>
+          <div class="actions"><button id="securityResetBtn" class="secondary" type="button">Email me a password reset link</button></div>
+        </section>
+        <section class="section">
+          <h2>Recent security activity</h2>
+          <p class="muted small">A local activity log for this browser only. It is not a complete or tamper-proof account security history.</p>
+          <div id="securityActivityList" class="nfc-list"><p class="muted small">No activity recorded on this browser yet.</p></div>
+        </section>
+        <section class="section">
+          <h2>Appearance</h2>
+          <p class="muted small">Your theme and profile design can still be changed using Theme in the menu.</p>
+          <button id="settingsThemeBtn" class="secondary" type="button">Open Theme settings</button>
+        </section>
+        <section class="section">
+          <h2>Download your data</h2>
+          <p class="muted small">Download a JSON copy of your profile, saved QR entries, and basic NFC card records available to your account.</p>
+          <button id="downloadAccountDataBtn" type="button">Download my YOYI data</button>
+          <div id="dataExportMessage" class="message" role="status"></div>
+        </section>
+        <section class="section">
+          <h2>Delete account</h2>
+          <p class="muted small">Account deletion is not enabled here yet. On the current Firebase client-only setup, deleting the sign-in account alone would leave profile, QR, and NFC records behind. We won't delete anything partially or leave your data orphaned.</p>
+          <p class="muted small">A complete deletion flow needs a secure, coordinated cleanup process before this option can safely be activated.</p>
+          <button id="deleteAccountInfoBtn" class="danger" type="button">Account deletion information</button>
+          <div id="deleteAccountMessage" class="message" role="status"></div>
+        </section>
+        <div class="actions"><button id="settingsBackBtn" class="secondary" type="button">Back to profile</button></div>
+      </section>
       <section id="authPanel" class="panel">
         <h1>Welcome to YOYI</h1>
         <p class="muted">Create an account or log in to personalize your YOYI profile.</p>
@@ -462,7 +521,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      onAuthStateChanged, signOut
+      onAuthStateChanged, signOut, updatePassword, reauthenticateWithCredential,
+      EmailAuthProvider, sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp,
@@ -550,6 +610,7 @@
     function syncDrawerAuth(user) {
       $("drawerLogin").classList.toggle("hidden", !!user);
       $("drawerLogout").classList.toggle("hidden", !user);
+      $("settingsToggle").classList.toggle("hidden", !user);
     }
     function showThemePanel(open) {
       $("themePanel").classList.toggle("hidden", !open);
@@ -590,6 +651,86 @@
       document.querySelectorAll("[data-design]").forEach(b=>b.classList.toggle("active", b.dataset.design===design));
       if (save) { try { const old=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"{}"); localStorage.setItem("yoyi-theme-settings", JSON.stringify({...old,design})); } catch {} }
     }
+    function recordSecurityActivity(action) {
+      if (!currentUser) return;
+      try {
+        const key = "yoyi-security-activity-" + currentUser.uid;
+        const items = JSON.parse(localStorage.getItem(key) || "[]");
+        items.unshift({ action, at: new Date().toISOString(), device: navigator.userAgent });
+        localStorage.setItem(key, JSON.stringify(items.slice(0, 12)));
+      } catch {}
+      renderSecurityActivity();
+    }
+    function renderSecurityActivity() {
+      const box = $("securityActivityList");
+      if (!box || !currentUser) return;
+      box.replaceChildren();
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem("yoyi-security-activity-" + currentUser.uid) || "[]"); } catch {}
+      if (!items.length) { const p=document.createElement("p"); p.className="muted small"; p.textContent="No activity recorded on this browser yet."; box.append(p); return; }
+      for (const item of items) {
+        const card=document.createElement("div"); card.className="nfc-card-item";
+        const title=document.createElement("strong"); title.textContent=item.action;
+        const detail=document.createElement("p"); detail.className="muted small";
+        const date=new Date(item.at); detail.textContent=Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
+        card.append(title,detail); box.append(card);
+      }
+    }
+    function populateSettings() {
+      if (!currentUser) return;
+      $("settingsEmail").value = currentUser.email || "Not available";
+      $("settingsUid").value = currentUser.uid;
+      const created = currentUser.metadata?.creationTime;
+      $("accountCreatedInfo").textContent = created ? "Account created: " + new Date(created).toLocaleString() : "Account creation date is unavailable.";
+      const ua=navigator.userAgent || "Browser details unavailable";
+      let device="Browser session";
+      if (/Android/i.test(ua)) device="Android device";
+      else if (/iPhone|iPad|iPod/i.test(ua)) device="Apple mobile device";
+      else if (/Windows/i.test(ua)) device="Windows computer";
+      else if (/Macintosh|Mac OS/i.test(ua)) device="Mac computer";
+      $("currentDeviceName").textContent=device+" · Current session";
+      $("currentDeviceDetails").textContent=ua;
+      renderSecurityActivity();
+    }
+    async function sendSettingsPasswordReset() {
+      if (!currentUser?.email) return message("passwordSettingsMessage", "Your account does not have an email address for password reset.", "error");
+      try { await sendPasswordResetEmail(auth, currentUser.email); message("passwordSettingsMessage", "Password reset email sent to " + currentUser.email + ". Check your inbox and spam folder.", "success"); recordSecurityActivity("Password reset email requested"); }
+      catch (e) { message("passwordSettingsMessage", e.message, "error"); }
+    }
+    async function changeSettingsPassword() {
+      const oldPass=$("currentPassword").value, next=$("newPassword").value, confirmNext=$("confirmNewPassword").value;
+      if (!currentUser?.email) return message("passwordSettingsMessage", "Please sign in again before changing your password.", "error");
+      if (!oldPass || !next) return message("passwordSettingsMessage", "Enter your current and new passwords.", "error");
+      if (next.length < 6) return message("passwordSettingsMessage", "Your new password must be at least 6 characters.", "error");
+      if (next !== confirmNext) return message("passwordSettingsMessage", "The new passwords do not match.", "error");
+      const btn=$("changePasswordBtn"); btn.disabled=true;
+      try {
+        const credential=EmailAuthProvider.credential(currentUser.email,oldPass);
+        await reauthenticateWithCredential(currentUser,credential);
+        await updatePassword(currentUser,next);
+        $("currentPassword").value=""; $("newPassword").value=""; $("confirmNewPassword").value="";
+        message("passwordSettingsMessage", "Your password has been updated successfully.", "success");
+        recordSecurityActivity("Password changed on this device");
+      } catch(e) { message("passwordSettingsMessage", e.code==="auth/wrong-password" || e.code==="auth/invalid-credential" ? "Your current password is incorrect. Please try again." : e.message, "error"); }
+      finally { btn.disabled=false; }
+    }
+    async function downloadAccountData() {
+      if (!currentUser) return;
+      const btn=$("downloadAccountDataBtn"); btn.disabled=true;
+      try {
+        const uid=currentUser.uid;
+        const profileSnap=await getDoc(doc(db,"profiles",uid));
+        const qrSnap=await getDocs(collection(db,"profiles",uid,"qrs"));
+        const cardsSnap=await getDocs(query(collection(db,"nfcCards"),where("ownerUid","==",uid)));
+        const cards=cardsSnap.docs.map(d=>{ const v=d.data(); return { recordId:d.id, cardId:v.cardId||null, status:v.status||null, createdAt:v.createdAt?.toDate?.()?.toISOString?.()||null }; });
+        const payload={ exportedAt:new Date().toISOString(), account:{ email:currentUser.email||null, uid, createdAt:currentUser.metadata?.creationTime||null }, profile:profileSnap.exists()?profileSnap.data():null, qrCodes:qrSnap.docs.map(d=>({id:d.id,...d.data()})), nfcCards:cards };
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+        const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="YOYI-account-data.json"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        message("dataExportMessage", "Your YOYI data export has been downloaded.", "success"); recordSecurityActivity("Account data downloaded");
+      } catch(e) { message("dataExportMessage", "Unable to export all account data: "+e.message, "error"); }
+      finally { btn.disabled=false; }
+    }
+
     function loadThemeSettings() {
       try {
         const saved=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"null");
@@ -604,6 +745,34 @@
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenuOpen(false); });
     $("themeToggle").addEventListener("click", () => showThemePanel($("themePanel").classList.contains("hidden")));
     $("themeBack").addEventListener("click", () => showThemePanel(false));
+    function openSettings() {
+      if (!currentUser) return;
+      setMenuOpen(false);
+      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("developerPanel");
+      show("settingsPanel");
+      populateSettings();
+    }
+    $("settingsToggle").addEventListener("click", openSettings);
+    $("settingsBackBtn").addEventListener("click", () => {
+      hide("settingsPanel");
+      if (currentUser?.uid === ADMIN_UID) { show("developerPanel"); loadPublicProfile(ADMIN_UID); }
+      else if (currentUser) loadEditor(currentUser);
+    });
+    $("settingsThemeBtn").addEventListener("click", () => {
+      hide("settingsPanel");
+      setMenuOpen(true);
+      $("themePanel").classList.remove("hidden");
+      $("themeToggle").setAttribute("aria-expanded", "true");
+    });
+    $("settingsSignOutBtn").addEventListener("click", async () => {
+      try { await signOut(auth); } catch (e) { message("sessionSettingsMessage", e.message, "error"); }
+    });
+    $("signOutOtherBtn").addEventListener("click", () => message("sessionSettingsMessage", "This cannot be securely performed from the Firebase client-only setup. Only this device can be signed out here; other-device session revocation requires a trusted server-side process.", "error"));
+    $("resetPasswordBtn").addEventListener("click", sendSettingsPasswordReset);
+    $("securityResetBtn").addEventListener("click", sendSettingsPasswordReset);
+    $("changePasswordBtn").addEventListener("click", changeSettingsPassword);
+    $("downloadAccountDataBtn").addEventListener("click", downloadAccountData);
+    $("deleteAccountInfoBtn").addEventListener("click", () => message("deleteAccountMessage", "No data was deleted. A complete and safe delete-account workflow is not available in this client-only version.", "error"));
     document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", () => {
       const t=themePresets[button.dataset.preset];
       applyThemeColors(t.bg,t.text,t.accent,true,t);
@@ -613,7 +782,7 @@
     document.querySelectorAll("[data-design]").forEach(button => button.addEventListener("click", () => setProfileDesign(button.dataset.design)));
     $("drawerLogin").addEventListener("click", () => {
       setMenuOpen(false);
-      hide("publicPanel"); hide("editorPanel"); show("authPanel");
+      hide("publicPanel"); hide("editorPanel"); hide("settingsPanel"); show("authPanel");
       if ($("authEmail")) $("authEmail").focus();
     });
     $("drawerLogout").addEventListener("click", async () => {
@@ -766,6 +935,7 @@
       $("registerBtn").disabled = true;
       try {
         await createUserWithEmailAndPassword(auth, email, password);
+        recordSecurityActivity("YOYI account created");
         message("authMessage", "Account created! You can now build your profile.", "success");
       } catch (e) { message("authMessage", e.message, "error"); }
       finally { $("registerBtn").disabled = false; }
@@ -775,7 +945,7 @@
       const email = clean($("authEmail").value), password = $("authPassword").value;
       if (!email || !password) return message("authMessage", "Enter your email and password.", "error");
       $("loginBtn").disabled = true;
-      try { await signInWithEmailAndPassword(auth, email, password); }
+      try { await signInWithEmailAndPassword(auth, email, password); recordSecurityActivity("Signed in on this device"); }
       catch (e) { message("authMessage", e.message, "error"); }
       finally { $("loginBtn").disabled = false; }
     });
@@ -1449,6 +1619,7 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       syncDrawerAuth(user);
+      if (!user) hide("settingsPanel");
       if (pendingCardToken) {
         if (user) {
           hide("publicPanel"); hide("editorPanel");
