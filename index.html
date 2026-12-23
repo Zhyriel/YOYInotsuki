@@ -131,7 +131,7 @@
       box-shadow: var(--shadow);
     }
     /* Keep the Settings back control visible while the page scrolls. */
-    #settingsPanel { overflow: visible; }
+    #settingsPanel, #adminPanel { overflow: visible; }
     .settings-backbar {
       position: sticky; top: 0; z-index: 30; display: flex; justify-content: flex-start;
       margin: -8px 0 16px; padding: 8px 0 12px;
@@ -264,8 +264,10 @@
     <div id="menuOverlay" class="menu-overlay"></div>
     <aside id="yoyiSideMenu" class="side-menu" aria-label="YOYI menu" aria-hidden="true">
       <div class="menu-top"><div class="menu-brand">YOYI <span aria-hidden="true">♡</span></div><button id="menuClose" class="secondary menu-close" type="button" aria-label="Close menu">×</button></div>
-      <p class="menu-section-title">Settings</p>
+      <p class="menu-section-title">Account</p>
+      <button id="adminToggle" class="menu-action hidden" type="button"><span aria-hidden="true">♙</span><span>Admin</span><span style="margin-left:auto">›</span></button>
       <button id="settingsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">⚙</span><span>Settings</span><span style="margin-left:auto">›</span></button>
+      <p class="menu-section-title" style="margin-top:18px">Appearance</p>
       <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
       <div id="themePanel" class="theme-panel hidden">
         <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
@@ -356,6 +358,35 @@
           <div id="deleteAccountMessage" class="message" role="status"></div>
         </section>
       </section>
+      <section id="adminPanel" class="panel hidden" aria-labelledby="adminTitle">
+        <div class="settings-backbar"><button id="adminBackBtn" class="secondary" type="button">← Back to profile</button></div>
+        <h1 id="adminTitle">YOYI Admin ♡</h1>
+        <p class="muted">Manage NFC registration permissions and registered YOYI cards.</p>
+        <section class="section">
+          <h2>Registration access management</h2>
+          <p class="muted small">Enter the user's YOYI Account ID (UID), available in their Settings. This grants permission to register and write new blank NFC cards only. It does not make them an Admin.</p>
+          <div class="grid">
+            <div class="full"><label for="adminAccessUidInput">User YOYI Account ID</label><input id="adminAccessUidInput" autocomplete="off" placeholder="Paste the user's Account ID / UID" /></div>
+          </div>
+          <div class="actions"><button id="grantRegistrationAccessBtn" type="button">Grant registration access</button><button id="refreshRegistrationAccessBtn" class="secondary" type="button">Refresh users</button></div>
+          <div id="adminAccessMessage" class="message" role="status"></div>
+          <h3 class="section">Users with registration access</h3>
+          <div id="adminAccessList" class="nfc-list"><p class="muted small">Loading access list...</p></div>
+        </section>
+        <section class="section" style="border-top:1px solid var(--line);padding-top:18px">
+          <h2>Blank NFC card registration</h2>
+          <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
+          <button id="adminWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
+          <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
+        </section>
+        <section class="section" style="border-top:1px solid var(--line);padding-top:18px">
+          <h2>All registered NFC cards</h2>
+          <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
+          <div class="actions"><button id="refreshAdminNfcCardsBtn" class="secondary" type="button">Refresh all cards</button></div>
+          <div id="adminNfcCardsMessage" class="message" role="status"></div>
+          <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open Admin to load registered cards.</p></div>
+        </section>
+      </section>
       <section id="authPanel" class="panel">
         <h1>Welcome to YOYI</h1>
         <p class="muted">Create an account or log in to personalize your YOYI profile.</p>
@@ -432,6 +463,12 @@
             <h2>Your YOYI NFC card ♡</h2>
             <p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p>
             <div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div>
+            <section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
+              <h2>NFC card registration access ♡</h2>
+              <p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p>
+              <button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
+              <div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div>
+            </section>
           </div>
         </div>
 
@@ -483,7 +520,6 @@
         <div class="tabbar" role="tablist" aria-label="Public profile sections">
           <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
-          <button id="publicAdminTabBtn" class="tab-button secondary hidden" type="button" role="tab" aria-selected="false">Admin</button>
         </div>
         <div id="publicPersonalTab" class="tab-content">
           <section id="publicWebsiteGroup" class="section">
@@ -500,23 +536,6 @@
           <h2>Payment QR codes ♡</h2>
           <div id="publicQrList" class="grid"></div>
           <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
-        </section>
-        <section id="publicAdminSection" class="tab-content hidden">
-          <h2>YOYI Admin ♡</h2>
-          <p class="muted small">Developer-only controls for your YOYI account.</p>
-          <div id="developerPanel" class="section" style="border-top:1px solid var(--line);padding-top:18px">
-            <h3>Blank NFC card registration</h3>
-            <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
-            <button id="writeRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
-            <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
-          </div>
-          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
-            <h3>All registered NFC cards</h3>
-            <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
-            <div class="actions"><button id="refreshAdminNfcCardsBtn" class="secondary" type="button">Refresh all cards</button></div>
-            <div id="adminNfcCardsMessage" class="message" role="status"></div>
-            <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open this tab to load registered cards.</p></div>
-          </div>
         </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
@@ -563,6 +582,7 @@
     let currentUser = null;
     let currentProfile = null;
     let editingQrId = null;
+    let canRegisterNfc = false;
     const pageParams = new URLSearchParams(window.location.search);
     const isRegisterMode = pageParams.has("register");
     const pendingCardToken = pageParams.get("card");
@@ -620,6 +640,7 @@
       $("drawerLogin").classList.toggle("hidden", !!user);
       $("drawerLogout").classList.toggle("hidden", !user);
       $("settingsToggle").classList.toggle("hidden", !user);
+      $("adminToggle").classList.toggle("hidden", !(user && user.uid === ADMIN_UID));
     }
     function showThemePanel(open) {
       $("themePanel").classList.toggle("hidden", !open);
@@ -757,15 +778,27 @@
     function openSettings() {
       if (!currentUser) return;
       setMenuOpen(false);
-      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("developerPanel");
+      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("adminPanel");
       show("settingsPanel");
       populateSettings();
     }
     $("settingsToggle").addEventListener("click", openSettings);
+    function openAdminPanel() {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      setMenuOpen(false);
+      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("settingsPanel");
+      show("adminPanel");
+      loadRegistrationAccessList();
+      loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
+    }
+    $("adminToggle").addEventListener("click", openAdminPanel);
+    $("adminBackBtn").addEventListener("click", () => {
+      hide("adminPanel");
+      if (currentUser?.uid === ADMIN_UID) loadEditor(currentUser);
+    });
     $("settingsBackBtn").addEventListener("click", () => {
       hide("settingsPanel");
-      if (currentUser?.uid === ADMIN_UID) { show("developerPanel"); loadPublicProfile(ADMIN_UID); }
-      else if (currentUser) loadEditor(currentUser);
+      if (currentUser) loadEditor(currentUser);
     });
     $("settingsThemeBtn").addEventListener("click", () => {
       hide("settingsPanel");
@@ -849,11 +882,9 @@
     function setPublicTab(tab) {
       const personal = tab === "personal";
       const qr = tab === "qr";
-      const admin = tab === "admin";
       $("publicPersonalTab").classList.toggle("hidden", !personal);
       $("publicQrSection").classList.toggle("hidden", !qr);
-      $("publicAdminSection").classList.toggle("hidden", !admin);
-      for (const [id, active] of [["publicPersonalTabBtn", personal], ["publicQrTabBtn", qr], ["publicAdminTabBtn", admin]]) {
+      for (const [id, active] of [["publicPersonalTabBtn", personal], ["publicQrTabBtn", qr]]) {
         const button = $(id);
         button.classList.toggle("active", active);
         button.classList.toggle("secondary", !active);
@@ -867,7 +898,6 @@
     $("refreshAdminNfcCardsBtn").addEventListener("click", () => loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
     $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
-    $("publicAdminTabBtn").addEventListener("click", () => { setPublicTab("admin"); loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true); });
     async function previewProfilePhoto(dataUrl) {
       $("editorHexAvatar").replaceChildren();
       if (dataUrl) {
@@ -1000,6 +1030,121 @@
       const ndef = new NDEFReader();
       await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
     }
+
+    async function refreshNfcRegistrationPermission() {
+      canRegisterNfc = false;
+      if (currentUser && currentUser.uid === ADMIN_UID) canRegisterNfc = true;
+      else if (currentUser) {
+        try {
+          const accessSnap = await getDoc(doc(db, "nfcRegistrationAccess", currentUser.uid));
+          canRegisterNfc = accessSnap.exists() && accessSnap.data().canRegister === true;
+        } catch (e) {
+          console.warn("Unable to check NFC registration permission:", e);
+          canRegisterNfc = false;
+        }
+      }
+      const section = $("delegatedRegisterSection");
+      if (section) section.classList.toggle("hidden", !canRegisterNfc || currentUser?.uid === ADMIN_UID);
+      return canRegisterNfc;
+    }
+
+    async function loadRegistrationAccessList() {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      const container = $("adminAccessList");
+      container.replaceChildren();
+      message("adminAccessMessage", "Loading users with registration access...");
+      try {
+        const snap = await getDocs(collection(db, "nfcRegistrationAccess"));
+        if (snap.empty) {
+          const empty = document.createElement("p"); empty.className = "muted small";
+          empty.textContent = "No users have been granted NFC registration access yet."; container.append(empty);
+        }
+        for (const accessDoc of snap.docs) {
+          const uid = accessDoc.id;
+          const data = accessDoc.data();
+          const profileSnap = await getDoc(doc(db, "profiles", uid)).catch(() => null);
+          const displayName = profileSnap?.exists() ? (clean(profileSnap.data().displayName) || "YOYI Member") : "YOYI Member";
+          const item = document.createElement("div"); item.className = "nfc-card-item";
+          const title = document.createElement("h3"); title.textContent = displayName; item.append(title);
+          const idLine = document.createElement("p"); idLine.textContent = `Account ID: ${uid}`; item.append(idLine);
+          const state = document.createElement("p"); state.textContent = data.canRegister === true ? "Registration access: Enabled" : "Registration access: Disabled"; item.append(state);
+          const revoke = document.createElement("button"); revoke.type = "button"; revoke.className = "danger"; revoke.textContent = "Revoke access";
+          revoke.addEventListener("click", async () => {
+            if (!window.confirm(`Revoke NFC registration access for ${displayName}? They will no longer be able to register new blank cards.`)) return;
+            revoke.disabled = true;
+            try {
+              await deleteDoc(doc(db, "nfcRegistrationAccess", uid));
+              message("adminAccessMessage", `Registration access revoked for ${displayName}.`, "success");
+              await loadRegistrationAccessList();
+            } catch (e) { message("adminAccessMessage", e.message || "Unable to revoke access.", "error"); }
+            finally { revoke.disabled = false; }
+          });
+          const actions = document.createElement("div"); actions.className = "actions"; actions.append(revoke); item.append(actions);
+          container.append(item);
+        }
+        message("adminAccessMessage", `${snap.size} user${snap.size === 1 ? "" : "s"} currently have registration access.`, "success");
+      } catch (e) {
+        message("adminAccessMessage", e.message || "Unable to load registration access. Check Firestore Rules.", "error");
+      }
+    }
+
+    $("grantRegistrationAccessBtn").addEventListener("click", async () => {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("adminAccessMessage", "Only the YOYI Admin can grant registration access.", "error");
+      const uid = clean($("adminAccessUidInput").value);
+      if (!uid || uid.length < 20) return message("adminAccessMessage", "Enter a valid user's YOYI Account ID (UID).", "error");
+      if (uid === ADMIN_UID) return message("adminAccessMessage", "The main Admin already has registration access.", "error");
+      const button = $("grantRegistrationAccessBtn"); button.disabled = true;
+      try {
+        const profileSnap = await getDoc(doc(db, "profiles", uid)).catch(() => null);
+        await setDoc(doc(db, "nfcRegistrationAccess", uid), {
+          canRegister: true, grantedAt: serverTimestamp(), grantedBy: currentUser.uid
+        });
+        $("adminAccessUidInput").value = "";
+        const targetName = profileSnap?.exists() ? (clean(profileSnap.data().displayName) || "this user") : "this account";
+        message("adminAccessMessage", `NFC registration access granted to ${targetName}.`, "success");
+        await loadRegistrationAccessList();
+      } catch (e) { message("adminAccessMessage", e.message || "Unable to grant registration access.", "error"); }
+      finally { button.disabled = false; }
+    });
+    $("refreshRegistrationAccessBtn").addEventListener("click", loadRegistrationAccessList);
+
+    async function registerAndWriteNfcCard(button, messageId) {
+      if (!currentUser) return message(messageId, "Please log in first.", "error");
+      if (currentUser.uid !== ADMIN_UID && !(await refreshNfcRegistrationPermission())) return message(messageId, "Your account does not have permission to register new NFC cards. Contact YOYI Admin.", "error");
+      if (!window.isSecureContext) return message(messageId, "NFC writing needs the secure HTTPS YOYI website.", "error");
+      if (!("NDEFReader" in window)) return message(messageId, "Web NFC is unavailable here. Use Chrome on a compatible Android phone.", "error");
+      button.disabled = true;
+      let token = "";
+      try {
+        token = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+        const counterRef = doc(db, "nfcMeta", "cardCounter");
+        const cardRef = doc(db, "nfcCards", token);
+        const linkRef = doc(db, "nfcCardLinks", token);
+        const cardId = await runTransaction(db, async (tx) => {
+          const counterSnap = await tx.get(counterRef);
+          const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
+          const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
+          tx.set(counterRef, { lastNumber: next, lastToken: token, updatedAt: serverTimestamp() }, { merge: true });
+          tx.set(cardRef, { cardId: nextCardId, status: "blank", ownerUid: null, createdAt: serverTimestamp(), createdBy: currentUser.uid, assignedAt: null, linkVersion: 1 });
+          tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
+          return nextCardId;
+        });
+        message(messageId, `${cardId} created. Hold the blank NFC card near your phone to write its unique link...`);
+        await writeCardActivationLink(token);
+        message(messageId, `Success! ${cardId} is registered as Blank / Unassigned. Its unique activation link is now on the NFC card. ❤️`, "success");
+        if (currentUser.uid === ADMIN_UID) await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
+      } catch (e) {
+        let explanation = e.message || "The card registration or NFC write did not complete.";
+        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
+        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
+        else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
+        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use the Admin card list to retry writing the NFC link.";
+        const retryHint = token ? (currentUser.uid === ADMIN_UID ? " If a card record was created, use the Admin card list to retry writing. Do not reuse this token for another card." : " If a card record was created but writing failed, ask YOYI Admin to retry it from the Admin card list. Do not reuse this token for another card.") : "";
+        message(messageId, explanation + retryHint, "error");
+      } finally { button.disabled = false; }
+    }
+    $("adminWriteRegisterNfcBtn").addEventListener("click", () => registerAndWriteNfcCard($("adminWriteRegisterNfcBtn"), "registerNfcMessage"));
+    $("delegatedWriteRegisterNfcBtn").addEventListener("click", () => registerAndWriteNfcCard($("delegatedWriteRegisterNfcBtn"), "delegatedRegisterNfcMessage"));
 
     function timestampLabel(value) {
       if (!value) return "Not yet";
@@ -1166,47 +1311,6 @@
       }
     }
 
-    $("writeRegisterNfcBtn").addEventListener("click", async () => {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("registerNfcMessage", "Only the YOYI admin can register blank cards.", "error");
-      if (!window.isSecureContext) return message("registerNfcMessage", "NFC writing needs the secure HTTPS YOYI website.", "error");
-      if (!("NDEFReader" in window)) return message("registerNfcMessage", "Web NFC is unavailable here. Use Chrome on a compatible Android phone.", "error");
-      const button = $("writeRegisterNfcBtn");
-      button.disabled = true;
-      let token = "";
-      try {
-        // The random URL token is the private card credential; the sequential Card ID is only an internal label.
-        token = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
-        const counterRef = doc(db, "nfcMeta", "cardCounter");
-        const cardRef = doc(db, "nfcCards", token);
-        const linkRef = doc(db, "nfcCardLinks", token);
-        const cardId = await runTransaction(db, async (tx) => {
-          const counterSnap = await tx.get(counterRef);
-          const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
-          const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
-          tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() }, { merge: true });
-          tx.set(cardRef, {
-            cardId: nextCardId, status: "blank", ownerUid: null,
-            createdAt: serverTimestamp(), createdBy: currentUser.uid,
-            assignedAt: null, linkVersion: 1
-          });
-          // This companion document has no Card ID, so it can safely be read during a claim without revealing private card metadata.
-          tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
-          return nextCardId;
-        });
-        message("registerNfcMessage", `${cardId} created. Hold the blank NFC card near your phone to write its unique link...`);
-        await writeCardActivationLink(token);
-        message("registerNfcMessage", `Success! ${cardId} is registered as Blank / Unassigned. Its unique activation link is now on the NFC card. ❤️`, "success");
-        await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
-      } catch (e) {
-        let explanation = e.message || "The card registration or NFC write did not complete.";
-        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
-        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
-        else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
-        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use Write / retry NFC link from the admin card list.";
-        message("registerNfcMessage", explanation + (token ? " If a card record was created, use the admin card list to retry writing. Do not reuse this token for another card." : ""), "error");
-      } finally { button.disabled = false; }
-    });
-
     async function claimPendingNfcCard(user) {
       if (!pendingCardToken || !user || cardClaimAttempted) return false;
       cardClaimAttempted = true;
@@ -1274,8 +1378,6 @@
       $("publicActions").replaceChildren();
       const uid = new URLSearchParams(location.search).get("u");
       const edit = $("publicEditBtn");
-      const isAdminOwner = Boolean(currentUser && currentUser.uid === ADMIN_UID && uid === ADMIN_UID);
-      $("publicAdminTabBtn").classList.toggle("hidden", !isAdminOwner);
       if (edit) {
         edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid));
         edit.onclick = async () => {
@@ -1605,6 +1707,7 @@
         currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
         setEditorTab("personal");
+        await refreshNfcRegistrationPermission();
         await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
@@ -1628,6 +1731,7 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       syncDrawerAuth(user);
+      if (!user || user.uid !== ADMIN_UID) hide("adminPanel");
       if (!user) hide("settingsPanel");
       if (pendingCardToken) {
         if (user) {
@@ -1669,18 +1773,14 @@
         return;
       }
       if (user?.uid === ADMIN_UID) {
-        show("developerPanel");
-        // Keep the admin's own profile ID in the URL so Edit and Admin tabs
-        // can correctly recognize that this is the signed-in owner's profile.
-        history.replaceState({}, "", profileUrl(ADMIN_UID));
-        hide("authPanel"); hide("editorPanel");
-        await loadPublicProfile(ADMIN_UID);
+        hide("publicPanel"); hide("editorPanel"); hide("authPanel");
+        await loadEditor(user);
       } else if (user) {
-        hide("developerPanel");
+        hide("adminPanel");
         await loadEditor(user);
       } else {
         currentUser = null;
-        hide("developerPanel");
+        hide("adminPanel");
         hide("editorPanel");
         hide("publicPanel");
         show("authPanel");
