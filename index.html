@@ -376,6 +376,10 @@
     }
     function show(id) { $(id).classList.remove("hidden"); }
     function hide(id) { $(id).classList.add("hidden"); }
+    // Avoid showing the login panel while Firebase checks an NFC card link.
+    // Claimed cards will open the public profile directly; blank cards will
+    // reveal the login/create-account panel after the card status is checked.
+    if (pendingCardToken) hide("authPanel");
     function safeUrl(value) {
       try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : ""; }
       catch { return ""; }
