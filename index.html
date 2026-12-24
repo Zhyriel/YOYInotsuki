@@ -246,6 +246,81 @@
       .profile-banner { min-height: 190px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+    /* YOYI Professional UI refresh — visual-only layer; existing workflows and IDs are preserved. */
+    :root {
+      --bg:#111319; --panel:rgba(29,31,40,.78); --line:rgba(202,164,190,.19);
+      --accent:#d69ab8; --accent2:#98718f; --text:#f1edf2; --muted:#aaa6b3;
+      --shadow:0 18px 54px rgba(0,0,0,.30);
+      --theme-page:linear-gradient(145deg,#111319 0%,#1d1b25 52%,#12141b 100%);
+      --theme-panel:linear-gradient(145deg,rgba(43,42,54,.88),rgba(25,26,34,.88));
+      --theme-menu:linear-gradient(160deg,rgba(37,35,47,.99),rgba(20,22,29,.99));
+      --theme-button:linear-gradient(135deg,#59465b,#40374d);
+      --theme-choice:rgba(190,145,177,.13);
+    }
+    body {
+      background:radial-gradient(ellipse at 8% 2%,rgba(169,112,151,.13),transparent 33%),
+                 radial-gradient(ellipse at 95% 92%,rgba(91,99,139,.13),transparent 35%),
+                 linear-gradient(145deg,#111319 0%,#1d1b25 52%,#12141b 100%);
+      background-attachment:fixed;
+      letter-spacing:.005em;
+    }
+    .wrap { width:min(1120px,calc(100% - 40px)); padding:26px 0 54px; }
+    header { position:sticky; top:0; z-index:50; margin:0 0 22px; padding:14px 17px;
+      border:1px solid rgba(202,164,190,.16); border-radius:18px;
+      background:rgba(19,20,28,.78); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+      box-shadow:0 12px 35px rgba(0,0,0,.18); }
+    .brand { font-size:1.48rem; letter-spacing:.23em; color:#f4eaf1; }
+    .brand span { color:#d69ab8; }
+    .tagline { font-size:.84rem; letter-spacing:.025em; }
+    .menu-toggle { width:46px;height:44px;border-radius:14px;background:linear-gradient(145deg,#69516a,#45394f);color:#f7edf4; }
+    .menu-toggle span { background:#f7edf4; }
+    .side-menu { width:min(340px,88vw); padding:25px 21px; border-right-color:rgba(202,164,190,.2); }
+    .menu-brand { color:#f3e7ef; }
+    .menu-action { min-height:48px; border-radius:14px; background:rgba(255,255,255,.045)!important; }
+    .menu-action:hover { background:rgba(190,145,177,.13)!important; }
+    .panel { border-radius:22px; border-color:rgba(202,164,190,.17); background:linear-gradient(145deg,rgba(38,38,49,.91),rgba(24,25,33,.91)); box-shadow:0 16px 48px rgba(0,0,0,.25); }
+    .profile-banner { min-height:250px; border-radius:19px; background:linear-gradient(145deg,rgba(95,72,101,.48),rgba(37,38,49,.76)),radial-gradient(ellipse at 50% 0%,rgba(214,154,184,.17),transparent 70%); }
+    .hex-avatar,.avatar { background:linear-gradient(145deg,#d6b3ca,#8f6c91 58%,#373746); }
+    h1 { font-size:clamp(1.8rem,4vw,2.45rem); letter-spacing:-.04em; }
+    h2 { font-size:1.16rem; letter-spacing:-.02em; }
+    p { line-height:1.65; }
+    label { color:#e4dce5; font-size:.84rem; letter-spacing:.01em; }
+    input,textarea { border-radius:12px; border-color:rgba(202,164,190,.19); background:rgba(12,14,20,.42); }
+    input:focus,textarea:focus { border-color:#bd8cae; box-shadow:0 0 0 3px rgba(189,140,174,.14); }
+    button { border-radius:12px; font-weight:700; box-shadow:0 5px 15px rgba(0,0,0,.14); }
+    button:not(.secondary):not(.danger) { color:#f8f0f6; border-color:rgba(220,184,208,.22); background:linear-gradient(135deg,#745875,#57475f); }
+    button.secondary { background:rgba(255,255,255,.055); border-color:rgba(202,164,190,.2); }
+    button:hover { filter:brightness(1.09); }
+    .tabbar { justify-content:flex-start; gap:9px; padding:5px 0 13px; border-bottom:1px solid var(--line); }
+    .tab-button { min-height:42px; min-width:130px; border-radius:12px; }
+    .tab-button.active { background:linear-gradient(135deg,#765a78,#57465f)!important; color:#fff!important; }
+    .privacy-note { border-radius:13px; border-color:rgba(202,164,190,.15); background:rgba(255,255,255,.035); }
+    .privacy-control { border-radius:12px; background:rgba(255,255,255,.025); }
+    .profile-item,.copy-chip,.link,.nfc-card-item { border-radius:14px; border-color:rgba(202,164,190,.16); }
+    .profile-item { background:linear-gradient(135deg,rgba(103,79,111,.78),rgba(61,57,78,.82)); }
+    .game-copy-item { background:linear-gradient(135deg,rgba(103,79,111,.78),rgba(61,57,78,.82)); }
+    .link { background:rgba(255,255,255,.045); }
+    .nfc-card-item { background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025)); }
+    .section { margin-top:25px; }
+    .settings-backbar { background:linear-gradient(180deg,rgba(35,34,45,.97) 72%,transparent); }
+    footer { color:#8e8998; padding:10px 0; }
+    :focus-visible { outline:2px solid #d6a5c2; outline-offset:3px; }
+    @media(max-width:700px) {
+      .wrap { width:calc(100% - 22px); padding-top:12px; }
+      header { padding:12px 14px; margin-bottom:15px; }
+      .panel { border-radius:18px; }
+      .profile-banner { min-height:205px; }
+      .tabbar { overflow-x:auto; justify-content:flex-start; flex-wrap:nowrap; padding-bottom:12px; }
+      .tab-button { flex:0 0 auto; }
+      .actions button { min-height:42px; }
+    }
+    @media(max-width:420px) {
+      .brand { font-size:1.28rem; }
+      .tagline { font-size:.78rem; }
+      .panel { padding:15px; }
+      .nfc-list { grid-template-columns:1fr; }
+    }
   </style>
 </head>
 <body>
@@ -428,7 +503,7 @@
         <div id="personalTab" class="tab-content">
           <h1>Personal information ♡</h1>
           <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
-          <p class="privacy-note muted small">For each profile detail, choose <strong>Public</strong> or <strong>Private</strong>. Private details are stored separately and can only be read by your signed-in account. Existing details remain public until you save your profile with your preferred visibility.</p>
+          <p class="privacy-note muted small">Your name, bio, profile photo and background photo are part of your public identity. You can choose who sees your contact details, social accounts and game IDs below. Private details are stored separately and can only be read by your signed-in account.</p>
           <div class="grid section">
             <div>
               <label for="displayName">Name / nickname</label>
@@ -687,7 +762,10 @@
       $("themePanel").classList.toggle("hidden", !open);
       $("themeToggle").setAttribute("aria-expanded", String(open));
     }
-    const profileVisibilityFields = fields.slice();
+    // Name, bio, profile photo and cover image are always public identity basics.
+    // Privacy selectors remain available for contact, social and game details only.
+    const alwaysPublicProfileFields = ["displayName", "photoURL", "backgroundURL", "bioText"];
+    const profileVisibilityFields = fields.filter(id => !alwaysPublicProfileFields.includes(id));
     function addPrivacyControls() {
       for (const fieldId of profileVisibilityFields) {
         const inputId = fieldId === "photoURL" ? "profileImageFile" : fieldId === "backgroundURL" ? "backgroundImageFile" : fieldId;
@@ -722,6 +800,7 @@
     }
     function buildPublicProfileData(allData, visibility = readProfileVisibility()) {
       const publicData = {};
+      for (const fieldId of alwaysPublicProfileFields) publicData[fieldId] = clean(allData[fieldId]);
       for (const fieldId of profileVisibilityFields) {
         if (visibility[fieldId] !== "private") publicData[fieldId] = clean(allData[fieldId]);
       }
