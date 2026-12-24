@@ -363,7 +363,14 @@
       .tabbar { gap:8px; }
       .tab-button { flex:1 1 100%; max-width:none; }
     }
-  </style>
+  
+    /* Login recovery link and normal-flow YOYI header. */
+    header { position:relative !important; top:auto !important; z-index:5 !important; }
+    .auth-recovery-row { display:flex; justify-content:center; margin-top:10px; }
+    .text-button { padding:7px 10px; border:0; background:transparent !important; color:#d9a5bd !important; box-shadow:none !important; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+    .text-button:hover { color:#f0c8d9 !important; background:rgba(217,165,189,.07) !important; }
+    .text-button:disabled { opacity:.55; cursor:wait; }
+</style>
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
@@ -530,7 +537,8 @@
           <button id="loginBtn">Log in</button>
           <button id="registerBtn" class="secondary">Create account</button>
         </div>
-        <div id="authMessage" class="message" role="status"></div>
+        <div class="auth-recovery-row"><button id="forgotPasswordBtn" class="text-button" type="button">Forgot password?</button></div>
+        <div id="authMessage" class="message" role="status" aria-live="polite"></div>
       </section>
       <section id="editorPanel" class="panel hidden">
         <div id="editorProfileBanner" class="profile-banner">
@@ -1194,6 +1202,25 @@
       try { await signInWithEmailAndPassword(auth, email, password); recordSecurityActivity("Signed in on this device"); }
       catch (e) { message("authMessage", e.message, "error"); }
       finally { $("loginBtn").disabled = false; }
+    });
+
+    $("forgotPasswordBtn").addEventListener("click", async () => {
+      const email = clean($("authEmail").value);
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return message("authMessage", "Enter your account email address above first, then tap Forgot password?", "error");
+      }
+      const button = $("forgotPasswordBtn");
+      button.disabled = true;
+      try {
+        await sendPasswordResetEmail(auth, email);
+        message("authMessage", "If a YOYI account uses this email, Firebase will send a password-reset link. Check your inbox and spam folder.", "success");
+      } catch (e) {
+        const code = e?.code || "";
+        const friendly = code === "auth/invalid-email" ? "Please check the email address and try again."
+          : code === "auth/too-many-requests" ? "Too many attempts. Please wait a while before trying again."
+          : "We couldn't send the reset email right now. Please check your connection and try again.";
+        message("authMessage", friendly, "error");
+      } finally { button.disabled = false; }
     });
 
     $("saveBtn").addEventListener("click", async () => {
