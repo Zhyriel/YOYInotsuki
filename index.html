@@ -421,7 +421,7 @@
     #editorPanel .module-inline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
     #editorPanel .module-inline-head h3{margin:0}
     #editorPanel .module-inline-head button{white-space:nowrap}
-    #editorPanel .module-inline-head .game-add-capital{font-size:1.22em;font-weight:800;line-height:0.9;display:inline-block;vertical-align:-0.04em}
+    #editorPanel .module-inline-head .game-add-capital{font-size:1.22em;font-weight:800;line-height:.9;display:inline-block;vertical-align:-.04em}
     @media(max-width:420px){#editorPanel .module-menu{grid-template-columns:1fr}#editorPanel .module-screen{padding:12px}}
 
   </style>
@@ -713,7 +713,7 @@
             <button type="button" data-qr-module="payments"><span class="module-icon">▧</span><span>Bank &amp; E-wallet QR Codes<small>Manage your payment QR codes</small></span></button>
           </div>
           <div id="profileQrModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-qr-back>← Back to QR Code</button><section class="panel section" style="padding:18px;text-align:center"><h2>YOYI Personal Profile QR Code ♡</h2><p class="muted small">Scan this QR code to open your YOYI public profile. Share it or save it to your device.</p><canvas id="personalProfileQrCanvas" aria-label="Your YOYI personal profile QR code" style="display:block;width:240px;height:240px;max-width:100%;margin:16px auto;background:#fff;border-radius:12px;padding:10px"></canvas><div class="actions" style="justify-content:center"><button id="downloadProfileQrBtn" type="button">Download QR Code</button></div><div id="profileQrMessage" class="message" role="status"></div></section></div>
-          <div id="paymentQrModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-qr-back>← Back to QR Code</button><h2>Bank &amp; e-wallet QR codes ♡</h2><p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p><div class="actions"><button id="openAddQrBtn" type="button">＋ Add QR Code</button></div><div id="qrAddFormModule" class="panel section hidden" style="padding:16px"><h3>Add / Edit QR Code</h3><div class="grid"><div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div><div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div><div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div><div><label for="qrImage">QR code image <span class="muted small">(required when adding; optional when editing)</span></label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp"/><p id="qrImageHelp" class="muted small">When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.</p></div></div><div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel</button></div><div id="qrMessage" class="message" role="status" aria-live="polite"></div></div><h3 class="section">Your saved QR codes</h3><div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div></div>
+          <div id="paymentQrModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-qr-back>← Back to QR Code</button><h2>Bank &amp; e-wallet QR codes ♡</h2><p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p><div class="actions"><button id="openAddQrBtn" type="button">＋ Add QR Code</button></div><div id="qrAddFormModule" class="panel section hidden" style="padding:16px"><h3>Add / Edit QR Code</h3><div class="grid"><div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div><div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div><div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div><div><label for="qrImage">QR code image <span class="muted small">(required when adding; optional when editing)</span></label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp"/><p id="qrImageHelp" class="muted small">When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.</p></div></div><div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden" aria-label="Cancel adding or editing QR code">Cancel</button></div><div id="qrMessage" class="message" role="status" aria-live="polite"></div></div><h3 class="section">Your saved QR codes</h3><div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div></div>
         </div>
 
         <div id="nfcCardsTab" class="tab-content hidden">
@@ -1481,8 +1481,7 @@
     }
     document.querySelectorAll("[data-qr-module]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(btn.dataset.qrModule)));
     document.querySelectorAll("[data-qr-back]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(null)));
-    $("openAddQrBtn").addEventListener("click",()=>{ resetQrForm(); $("qrAddFormModule").classList.remove("hidden"); show("cancelQrEditBtn"); $("qrName").focus(); });
-    $("cancelQrEditBtn").addEventListener("click", () => { resetQrForm(); $("qrAddFormModule").classList.add("hidden"); message("qrMessage", "QR code changes cancelled."); });
+    $("openAddQrBtn").addEventListener("click",()=>{ resetQrForm(); show("cancelQrEditBtn"); $("qrAddFormModule").classList.remove("hidden"); $("qrName").focus(); });
     $("refreshNfcCardsBtn").addEventListener("click", () => loadNfcCards("nfcCardsList", "nfcCardsMessage"));
     $("refreshAdminNfcCardsBtn").addEventListener("click", () => loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
@@ -1552,6 +1551,11 @@
     });
 
     $("saveQrBtn").addEventListener("click", saveQr);
+    $("cancelQrEditBtn").addEventListener("click", () => {
+      resetQrForm();
+      $("qrAddFormModule").classList.add("hidden");
+      message("qrMessage", "QR code changes cancelled. Nothing was saved.");
+    });
 
     $("registerBtn").addEventListener("click", async () => {
       const email = clean($("authEmail").value), password = $("authPassword").value;
