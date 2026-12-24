@@ -321,6 +321,48 @@
       .panel { padding:15px; }
       .nfc-list { grid-template-columns:1fr; }
     }
+
+    /* Targeted alignment refinement: centered profile tabs and an uncompressed YOYI header. */
+    header {
+      min-height:78px;
+      align-items:center;
+      flex-wrap:nowrap;
+      gap:18px;
+      padding:15px 20px;
+    }
+    header > div:first-child { min-width:0; flex:1 1 auto; }
+    .brand { display:block; white-space:nowrap; line-height:1.25; }
+    .tagline { display:block; white-space:normal; margin-top:4px; }
+    #headerActions { flex:0 0 auto; display:flex; align-items:center; }
+    .tabbar {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:11px;
+      width:100%;
+      padding:8px 0 16px;
+    }
+    .tab-button {
+      flex:0 1 190px;
+      min-width:150px;
+      max-width:220px;
+      text-align:center;
+      margin:0;
+    }
+    @media(max-width:700px) {
+      header { min-height:72px; flex-direction:row; align-items:center; padding:12px 14px; }
+      header > div:first-child { flex:1 1 auto; }
+      .tabbar { justify-content:center; flex-wrap:wrap; overflow:visible; }
+      .tab-button { flex:1 1 145px; min-width:0; max-width:210px; }
+    }
+    @media(max-width:420px) {
+      header { gap:10px; }
+      .brand { font-size:1.28rem; }
+      .tagline { font-size:.74rem; }
+      .tabbar { gap:8px; }
+      .tab-button { flex:1 1 100%; max-width:none; }
+    }
   </style>
 </head>
 <body>
