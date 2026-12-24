@@ -178,13 +178,13 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
     .full { grid-column: 1 / -1; }
     label { display: block; color: #dce1e9; font-size: .88rem; font-weight: 700; margin: 0 0 8px; }
-    input, textarea {
+    input, textarea, select {
       width: 100%; border: 1px solid rgba(255,190,218,.2); border-radius: 13px; padding: 13px 14px;
       color: var(--text); background: rgba(9,11,15,.38); outline: none;
       transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
     }
     input::placeholder, textarea::placeholder { color: #7f8793; }
-    input:focus, textarea:focus { border-color: #f2a9cb; background: rgba(9,11,15,.52); box-shadow: 0 0 0 3px rgba(242,169,203,.15); }
+    input:focus, textarea:focus, select:focus { border-color: #f2a9cb; background: rgba(9,11,15,.52); box-shadow: 0 0 0 3px rgba(242,169,203,.15); }
     textarea { min-height: 92px; resize: vertical; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .message { min-height: 24px; margin-top: 13px; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
@@ -223,7 +223,8 @@
     @media (max-width:520px) { .links, #publicChips { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     .small { font-size: .84rem; }
     .nfc-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
-    .nfc-card-item { border:1px solid var(--line); border-radius:15px; padding:15px; background:rgba(255,255,255,.045); min-width:0; }
+    .stat-card { min-width:0; padding:13px; border:1px solid var(--line); border-radius:14px; background:var(--theme-panel); }
+    .stat-value { font-size:1.65rem; font-weight:800; color:var(--accent); padding:8px 0; }\n    .nfc-card-item { border:1px solid var(--line); border-radius:15px; padding:15px; background:rgba(255,255,255,.045); min-width:0; }
     .nfc-card-item h3 { margin:0 0 8px; font-size:1.05rem; overflow-wrap:anywhere; }
     .nfc-card-item p { margin:5px 0; font-size:.84rem; color:var(--muted); overflow-wrap:anywhere; }
     .nfc-status { display:inline-flex; margin:3px 0 8px; padding:5px 9px; border-radius:999px; font-size:.75rem; font-weight:750; border:1px solid var(--line); }
@@ -414,6 +415,9 @@
       <p class="menu-section-title">Account</p>
       <button id="adminToggle" class="menu-action hidden" type="button"><span aria-hidden="true">♙</span><span>Admin</span><span style="margin-left:auto">›</span></button>
       <button id="settingsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">⚙</span><span>Settings</span><span style="margin-left:auto">›</span></button>
+      <p class="menu-section-title" style="margin-top:18px">YOYI</p>
+      <button id="announcementsToggle" class="menu-action" type="button"><span aria-hidden="true">▤</span><span>Announcements</span><span style="margin-left:auto">›</span></button>
+      <button id="supportToggle" class="menu-action" type="button"><span aria-hidden="true">✉</span><span>Customer Support</span><span style="margin-left:auto">›</span></button>
       <p class="menu-section-title" style="margin-top:18px">Appearance</p>
       <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
       <div id="themePanel" class="theme-panel hidden">
@@ -517,7 +521,38 @@
       <section id="adminPanel" class="panel hidden" aria-labelledby="adminTitle">
         <div class="settings-backbar"><button id="adminBackBtn" class="secondary" type="button">← Back to profile</button></div>
         <h1 id="adminTitle">YOYI Admin ♡</h1>
-        <p class="muted">Manage NFC registration permissions and registered YOYI cards.</p>
+        <p class="muted">Manage YOYI users, NFC cards, support requests, announcements, and registration access.</p>
+        <section class="section">
+          <h2>Admin Dashboard</h2>
+          <p class="muted small">Overview of YOYI accounts and NFC card records.</p>
+          <div class="grid">
+            <div class="stat-card"><label>Registered users</label><div id="adminUserCount" class="stat-value">—</div></div>
+            <div class="stat-card"><label>Total NFC cards</label><div id="adminCardCount" class="stat-value">—</div></div>
+            <div class="stat-card"><label>Active cards</label><div id="adminActiveCardCount" class="stat-value">—</div></div>
+            <div class="stat-card"><label>Unassigned cards</label><div id="adminBlankCardCount" class="stat-value">—</div></div>
+            <div class="stat-card"><label>Lost / revoked / inactive</label><div id="adminInactiveCardCount" class="stat-value">—</div></div>
+            <div class="stat-card"><label>Support reports</label><div id="adminSupportCount" class="stat-value">—</div></div>
+          </div>
+          <div class="actions"><button id="refreshAdminDashboardBtn" class="secondary" type="button">Refresh dashboard</button></div>
+          <div id="adminDashboardMessage" class="message" role="status"></div>
+        </section>
+        <section class="section">
+          <h2>Customer Support Reports</h2>
+          <p class="muted small">Review customer-submitted problems and update their status.</p>
+          <button id="refreshAdminReportsBtn" class="secondary" type="button">Refresh reports</button>
+          <div id="adminReportsMessage" class="message" role="status"></div>
+          <div id="adminReportsList" class="nfc-list"><p class="muted small">Open Admin to load reports.</p></div>
+        </section>
+        <section class="section">
+          <h2>Publish an Announcement</h2>
+          <p class="muted small">Published announcements are visible to visitors and signed-in users.</p>
+          <label for="announcementTitleInput">Announcement title</label>
+          <input id="announcementTitleInput" maxlength="100" placeholder="e.g. YOYI maintenance notice" />
+          <label for="announcementBodyInput">Message</label>
+          <textarea id="announcementBodyInput" rows="4" maxlength="2000" placeholder="Write your announcement..."></textarea>
+          <div class="actions"><button id="publishAnnouncementBtn" type="button">Publish announcement</button></div>
+          <div id="announcementAdminMessage" class="message" role="status"></div>
+        </section>
         <section class="section">
           <h2>Registration access management</h2>
           <p class="muted small">Enter the user's YOYI Account ID (UID), available in their Settings. This grants permission to register and write new blank NFC cards only. It does not make them an Admin.</p>
@@ -542,6 +577,36 @@
           <div id="adminNfcCardsMessage" class="message" role="status"></div>
           <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open Admin to load registered cards.</p></div>
         </section>
+      </section>
+      <section id="announcementsPanel" class="panel hidden" aria-labelledby="announcementsTitle">
+        <div class="settings-backbar"><button id="announcementsBackBtn" class="secondary" type="button">← Back</button></div>
+        <h1 id="announcementsTitle">YOYI Announcements ♡</h1>
+        <p class="muted">Updates, maintenance notices, and important news from YOYI.</p>
+        <div id="announcementsList" class="nfc-list"><p class="muted small">Loading announcements...</p></div>
+        <div id="announcementsMessage" class="message" role="status"></div>
+      </section>
+      <section id="supportPanel" class="panel hidden" aria-labelledby="supportTitle">
+        <div class="settings-backbar"><button id="supportBackBtn" class="secondary" type="button">← Back</button></div>
+        <h1 id="supportTitle">Customer Support ♡</h1>
+        <p class="muted">Tell us about a problem with your YOYI account, NFC card, QR code, or profile.</p>
+        <div id="supportLoginNotice" class="message">Please log in to submit a support request.</div>
+        <div id="supportFormWrap" class="section hidden">
+          <label for="supportCategory">What do you need help with?</label>
+          <select id="supportCategory">
+            <option value="Account / Login">Account / Login</option>
+            <option value="NFC Card">NFC Card</option>
+            <option value="QR Code">QR Code</option>
+            <option value="Profile / Theme">Profile / Theme</option>
+            <option value="Bug / Technical issue">Bug / Technical issue</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="supportSubject">Subject</label>
+          <input id="supportSubject" maxlength="120" placeholder="Briefly describe the issue" />
+          <label for="supportDescription">Details</label>
+          <textarea id="supportDescription" rows="5" maxlength="3000" placeholder="Explain what happened and what you expected..."></textarea>
+          <div class="actions"><button id="submitSupportBtn" type="button">Send report</button></div>
+          <div id="supportMessage" class="message" role="status"></div>
+        </div>
       </section>
       <section id="authPanel" class="panel">
         <h1>Welcome to YOYI</h1>
@@ -1105,12 +1170,134 @@
     function openAdminPanel() {
       if (!currentUser || currentUser.uid !== ADMIN_UID) return;
       setMenuOpen(false);
-      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("settingsPanel");
+      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("settingsPanel"); hide("supportPanel"); hide("announcementsPanel");
       show("adminPanel");
       loadRegistrationAccessList();
       loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
+      loadAdminDashboard();
+      loadAdminReports();
     }
     $("adminToggle").addEventListener("click", openAdminPanel);
+
+    function openAnnouncements() {
+      setMenuOpen(false);
+      ["authPanel","editorPanel","publicPanel","settingsPanel","adminPanel","supportPanel"].forEach(hide);
+      show("announcementsPanel");
+      loadAnnouncements();
+    }
+    function openSupport() {
+      setMenuOpen(false);
+      ["authPanel","editorPanel","publicPanel","settingsPanel","adminPanel","announcementsPanel"].forEach(hide);
+      show("supportPanel");
+      $("supportFormWrap").classList.toggle("hidden", !currentUser);
+      $("supportLoginNotice").classList.toggle("hidden", !!currentUser);
+      if (currentUser) $("supportLoginNotice").textContent = "Signed in as " + (currentUser.email || "YOYI member") + ".";
+    }
+    $("announcementsToggle").addEventListener("click", openAnnouncements);
+    $("supportToggle").addEventListener("click", openSupport);
+    $("announcementsBackBtn").addEventListener("click", () => { hide("announcementsPanel"); if (currentUser) loadEditor(currentUser); else show("authPanel"); });
+    $("supportBackBtn").addEventListener("click", () => { hide("supportPanel"); if (currentUser) loadEditor(currentUser); else show("authPanel"); });
+
+    function addTextLine(parent, text, className="muted small") {
+      const el = document.createElement("p"); el.className = className; el.textContent = text; parent.append(el); return el;
+    }
+    async function loadAnnouncements() {
+      const list = $("announcementsList"); list.replaceChildren();
+      $("announcementsMessage").textContent = "Loading announcements...";
+      try {
+        const snap = await getDocs(collection(db, "announcements"));
+        const rows = snap.docs.map(d => ({id:d.id, ...d.data()})).filter(x => x.published === true)
+          .sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        if (!rows.length) addTextLine(list, "There are no announcements yet.");
+        for (const row of rows) {
+          const card = document.createElement("article"); card.className = "nfc-card-item";
+          const h = document.createElement("h3"); h.textContent = row.title || "YOYI Update"; card.append(h);
+          addTextLine(card, row.body || "", "small");
+          addTextLine(card, row.createdAt?.toDate ? row.createdAt.toDate().toLocaleString() : "Recently published", "muted small");
+          list.append(card);
+        }
+        $("announcementsMessage").textContent = "";
+      } catch (e) { $("announcementsMessage").textContent = "Unable to load announcements. Check your Firestore rules and internet connection."; }
+    }
+    async function publishAnnouncement() {
+      if (currentUser?.uid !== ADMIN_UID) return message("announcementAdminMessage", "Only YOYI Admin can publish announcements.", "error");
+      const title = clean($("announcementTitleInput").value), body = clean($("announcementBodyInput").value);
+      if (!title || !body) return message("announcementAdminMessage", "Enter both a title and announcement message.", "error");
+      try {
+        await addDoc(collection(db, "announcements"), {title, body, published:true, createdAt:serverTimestamp(), createdBy:currentUser.uid});
+        $("announcementTitleInput").value = ""; $("announcementBodyInput").value = "";
+        message("announcementAdminMessage", "Announcement published. It is now visible to visitors and users.", "success");
+      } catch(e) { message("announcementAdminMessage", "Could not publish. Update Firestore rules for announcements, then try again.", "error"); }
+    }
+    $("publishAnnouncementBtn").addEventListener("click", publishAnnouncement);
+
+    async function submitSupportReport() {
+      if (!currentUser) return message("supportMessage", "Please log in before sending a report.", "error");
+      const subject = clean($("supportSubject").value), description = clean($("supportDescription").value);
+      if (!subject || !description) return message("supportMessage", "Please enter a subject and describe the problem.", "error");
+      const btn = $("submitSupportBtn"); btn.disabled = true;
+      try {
+        await addDoc(collection(db, "supportReports"), {
+          uid:currentUser.uid, email:currentUser.email || "", category:$("supportCategory").value,
+          subject, description, status:"open", createdAt:serverTimestamp()
+        });
+        $("supportSubject").value = ""; $("supportDescription").value = "";
+        message("supportMessage", "Your report has been sent to YOYI Support. Thank you!", "success");
+      } catch(e) { message("supportMessage", "Could not send your report. Please try again later.", "error"); }
+      finally { btn.disabled = false; }
+    }
+    $("submitSupportBtn").addEventListener("click", submitSupportReport);
+
+    async function loadAdminDashboard() {
+      if (currentUser?.uid !== ADMIN_UID) return;
+      message("adminDashboardMessage", "Refreshing dashboard...");
+      try {
+        const [profiles, cards, reports] = await Promise.all([
+          getDocs(collection(db,"profiles")), getDocs(collection(db,"nfcCards")), getDocs(collection(db,"supportReports"))
+        ]);
+        const cardRows = cards.docs.map(d => d.data());
+        $("adminUserCount").textContent = profiles.size;
+        $("adminCardCount").textContent = cardRows.filter(c => c.status !== "deleted").length;
+        $("adminActiveCardCount").textContent = cardRows.filter(c => c.status === "active").length;
+        $("adminBlankCardCount").textContent = cardRows.filter(c => c.status === "blank").length;
+        $("adminInactiveCardCount").textContent = cardRows.filter(c => ["lost","revoked","inactive","deleted"].includes(c.status)).length;
+        $("adminSupportCount").textContent = reports.size;
+        message("adminDashboardMessage", "Dashboard updated.", "success");
+      } catch(e) {
+        message("adminDashboardMessage", "Some totals could not load. Confirm that the admin has read access to profiles, nfcCards, and supportReports.", "error");
+      }
+    }
+    $("refreshAdminDashboardBtn").addEventListener("click", loadAdminDashboard);
+
+    async function loadAdminReports() {
+      if (currentUser?.uid !== ADMIN_UID) return;
+      const list = $("adminReportsList"); list.replaceChildren();
+      message("adminReportsMessage", "Loading support reports...");
+      try {
+        const snap = await getDocs(collection(db,"supportReports"));
+        const rows = snap.docs.map(d => ({id:d.id,...d.data()})).sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        if (!rows.length) addTextLine(list, "No support reports yet.");
+        for (const row of rows) {
+          const card = document.createElement("article"); card.className = "nfc-card-item";
+          const h = document.createElement("h3"); h.textContent = row.subject || "Support request"; card.append(h);
+          addTextLine(card, `${row.category || "Other"} · ${row.email || row.uid || "Unknown user"}`);
+          addTextLine(card, row.description || "", "small");
+          addTextLine(card, `Status: ${row.status || "open"}`);
+          const select = document.createElement("select");
+          for (const state of ["open","in progress","resolved"]) { const o=document.createElement("option"); o.value=state; o.textContent=state; select.append(o); }
+          select.value = ["open","in progress","resolved"].includes(row.status) ? row.status : "open";
+          const save = document.createElement("button"); save.type="button"; save.className="secondary"; save.textContent="Update status";
+          save.addEventListener("click", async () => {
+            try { await updateDoc(doc(db,"supportReports",row.id), {status:select.value, updatedAt:serverTimestamp()}); message("adminReportsMessage","Report status updated.","success"); }
+            catch(e) { message("adminReportsMessage","Unable to update report. Check Firestore rules.","error"); }
+          });
+          card.append(select, save); list.append(card);
+        }
+        message("adminReportsMessage", "");
+      } catch(e) { message("adminReportsMessage","Unable to load reports. Update Firestore rules for supportReports.","error"); }
+    }
+    $("refreshAdminReportsBtn").addEventListener("click", loadAdminReports);
+
     $("adminBackBtn").addEventListener("click", () => {
       hide("adminPanel");
       if (currentUser?.uid === ADMIN_UID) loadEditor(currentUser);
