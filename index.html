@@ -1746,9 +1746,11 @@
           history.replaceState({}, "", profileUrl(link.profileUid));
           await loadPublicProfile(link.profileUid);
           finishNfcLoading();
-          message("publicMessage", link.profileUid === user.uid
-            ? "This NFC card is already linked to your account. Welcome back! ❤️"
-            : "This YOYI NFC card is already linked. Here is its public profile. ❤️", "success");
+          if (link.profileUid !== user.uid) {
+            message("publicMessage", "This YOYI NFC card is already linked. Here is its public profile. ❤️", "success");
+          } else {
+            message("publicMessage", "", "success");
+          }
           return true;
         }
         if (link.status !== "blank" || link.profileUid) throw new Error("This NFC card has already been claimed or is unavailable. Please contact YOYI support.");
