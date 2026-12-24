@@ -409,7 +409,21 @@
     }
     body.theme-image .panel { background:linear-gradient(145deg,rgba(35,35,45,.88),rgba(22,23,31,.88)); backdrop-filter:blur(18px); }
     body.theme-image .side-menu { background:linear-gradient(160deg,rgba(38,37,48,.97),rgba(19,21,28,.98)); }
-</style>
+
+    /* Personal Info and QR Code module navigation (editor only) */
+    #editorPanel .module-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+    #editorPanel .module-menu button{display:flex;align-items:center;justify-content:flex-start;gap:11px;text-align:left;min-height:58px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(104,78,105,.34),rgba(48,46,59,.58));color:var(--text)}
+    #editorPanel .module-menu button .module-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:rgba(226,166,196,.13);font-size:1.12rem}
+    #editorPanel .module-menu button small{display:block;color:var(--muted);font-size:.72rem;font-weight:400;margin-top:2px}
+    #editorPanel .module-screen{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(30,29,39,.28);margin:12px 0}
+    #editorPanel .module-screen.hidden,#editorPanel .module-menu.hidden{display:none!important}
+    #editorPanel .module-back{margin-bottom:14px}
+    #editorPanel .module-inline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    #editorPanel .module-inline-head h3{margin:0}
+    #editorPanel .module-inline-head button{white-space:nowrap}
+    @media(max-width:420px){#editorPanel .module-menu{grid-template-columns:1fr}#editorPanel .module-screen{padding:12px}}
+
+  </style>
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
@@ -668,85 +682,37 @@
 
         <div id="personalTab" class="tab-content">
           <h1>Personal information ♡</h1>
-          <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
+          <p class="muted">Manage the details that appear on your YOYI profile.</p>
           <p class="privacy-note muted small">Your name, bio, profile photo and background photo are part of your public identity. You can choose who sees your contact details, social accounts and game IDs below. Private details are stored separately and can only be read by your signed-in account.</p>
           <div class="grid section">
-            <div>
-              <label for="displayName">Name / nickname</label>
-              <input id="displayName" maxlength="60" placeholder="Your name" />
-            </div>
-            <div>
-              <label for="profileImageFile">Profile picture</label>
-              <input id="profileImageFile" type="file" accept="image/*" />
-              <input id="photoURL" type="hidden" />
-              <p class="muted small">Choose a photo from your phone gallery. It will appear in the hexagon frame.</p>
-            </div>
-            <div>
-              <label for="backgroundImageFile">Background profile picture</label>
-              <input id="backgroundImageFile" type="file" accept="image/*" />
-              <input id="backgroundURL" type="hidden" />
-              <p class="muted small">Choose a background image from your gallery.</p>
-            </div>
-            <div class="full">
-              <label for="bioText">Bio</label>
-              <textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea>
-            </div>
-            <div><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..." /></div>
-            <div class="full"><h3 class="section">Digital Presence</h3><p class="muted small">Add your public profile or account links.</p></div>
-            <div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div>
-            <div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div>
-            <div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div>
-            <div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div>
-            <div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div>
-            <div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div>
-            <div class="full"><h3 class="section">Gaming Identity</h3><p class="muted small">Add your gaming usernames, player IDs, or device-related IDs.</p></div>
-            <div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div>
-            <div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div>
-            <div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div>
-            <div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div>
+            <div><label for="displayName">Name / nickname</label><input id="displayName" maxlength="60" placeholder="Your name" /></div>
+            <div><label for="profileImageFile">Profile picture</label><input id="profileImageFile" type="file" accept="image/*" /><input id="photoURL" type="hidden" /><p class="muted small">Choose a photo from your phone gallery. It will appear in the hexagon frame.</p></div>
+            <div class="full"><label for="backgroundImageFile">Background profile picture</label><input id="backgroundImageFile" type="file" accept="image/*" /><input id="backgroundURL" type="hidden" /><p class="muted small">Choose a background image from your gallery.</p></div>
           </div>
-          <div class="actions">
-            <button id="saveBtn">Save profile</button>
-            <button id="previewBtn" class="secondary">View my public profile</button>
+          <div id="personalModuleMenu" class="module-menu">
+            <button type="button" data-editor-module="bio"><span class="module-icon">✎</span><span>Bio<small>Edit your profile introduction</small></span></button>
+            <button type="button" data-editor-module="contact"><span class="module-icon">☎</span><span>Contact Number<small>Manage your contact details</small></span></button>
+            <button type="button" data-editor-module="social"><span class="module-icon">◎</span><span>Digital Presence<small>Social media accounts</small></span></button>
+            <button type="button" data-editor-module="games"><span class="module-icon">♜</span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
+            <button type="button" data-editor-module="nfc"><span class="module-icon">▣</span><span>NFC Card Access<small>Registration permissions</small></span></button>
           </div>
+          <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add social media account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">＋ Add game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
-          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
-            <h2>Your YOYI NFC card ♡</h2>
-            <p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p>
-            <div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div>
-            <section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
-              <h2>NFC card registration access ♡</h2>
-              <p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p>
-              <button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
-              <div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div>
-            </section>
-          </div>
+          <div id="nfcAccessModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Your YOYI NFC card ♡</h2><p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p><div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div><section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px"><h2>NFC card registration access ♡</h2><p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p><button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button><div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div></section></div>
         </div>
 
         <div id="qrTab" class="tab-content hidden">
-          <section class="panel section" style="padding:18px;text-align:center">
-            <h2>YOYI Personal Profile QR Code ♡</h2>
-            <p class="muted small">Scan this QR code to open your YOYI public profile. Share it or save it to your device.</p>
-            <canvas id="personalProfileQrCanvas" aria-label="Your YOYI personal profile QR code" style="display:block;width:240px;height:240px;max-width:100%;margin:16px auto;background:#fff;border-radius:12px;padding:10px"></canvas>
-            <div class="actions" style="justify-content:center">
-              <button id="downloadProfileQrBtn" type="button">Download QR Code</button>
-            </div>
-            <div id="profileQrMessage" class="message" role="status"></div>
-          </section>
-          <h1>Bank & e-wallet QR codes ♡</h1>
-          <p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p>
-          <div class="section">
-            <div class="grid">
-              <div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div>
-              <div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div>
-              <div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>
-              <div><label for="qrImage">QR code image <span class="muted small">(required when adding; optional when editing)</span></label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /><p id="qrImageHelp" class="muted small">When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.</p></div>
-            </div>
-            <div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div>
-            <div id="qrMessage" class="message" role="status" aria-live="polite"></div>
-            <h3 class="section">Your saved QR codes</h3>
-            <div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div>
+          <h1>QR Code ♡</h1><p class="muted">Choose which QR code module you want to manage.</p>
+          <div id="qrModuleMenu" class="module-menu">
+            <button type="button" data-qr-module="profile"><span class="module-icon">▦</span><span>Personal Profile QR<small>Share your YOYI profile</small></span></button>
+            <button type="button" data-qr-module="payments"><span class="module-icon">▧</span><span>Bank &amp; E-wallet QR Codes<small>Manage your payment QR codes</small></span></button>
           </div>
+          <div id="profileQrModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-qr-back>← Back to QR Code</button><section class="panel section" style="padding:18px;text-align:center"><h2>YOYI Personal Profile QR Code ♡</h2><p class="muted small">Scan this QR code to open your YOYI public profile. Share it or save it to your device.</p><canvas id="personalProfileQrCanvas" aria-label="Your YOYI personal profile QR code" style="display:block;width:240px;height:240px;max-width:100%;margin:16px auto;background:#fff;border-radius:12px;padding:10px"></canvas><div class="actions" style="justify-content:center"><button id="downloadProfileQrBtn" type="button">Download QR Code</button></div><div id="profileQrMessage" class="message" role="status"></div></section></div>
+          <div id="paymentQrModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-qr-back>← Back to QR Code</button><h2>Bank &amp; e-wallet QR codes ♡</h2><p class="muted">Add your payment QR codes here. Choose Public or Private separately for every code.</p><div class="actions"><button id="openAddQrBtn" type="button">＋ Add QR Code</button></div><div id="qrAddFormModule" class="panel section hidden" style="padding:16px"><h3>Add / Edit QR Code</h3><div class="grid"><div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div><div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div><div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div><div><label for="qrImage">QR code image <span class="muted small">(required when adding; optional when editing)</span></label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp"/><p id="qrImageHelp" class="muted small">When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.</p></div></div><div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div><div id="qrMessage" class="message" role="status" aria-live="polite"></div></div><h3 class="section">Your saved QR codes</h3><div id="ownerQrList" class="grid"><p class="muted small">Loading your QR codes...</p></div></div>
         </div>
 
         <div id="nfcCardsTab" class="tab-content hidden">
@@ -1478,6 +1444,8 @@
         button.setAttribute("aria-selected", String(active));
       }
       if (cards) loadNfcCards("nfcCardsList", "nfcCardsMessage");
+      if (personal) showEditorModule(null);
+      if (qr) showQrModule(null);
     }
     function setPublicTab(tab) {
       const personal = tab === "personal";
@@ -1494,6 +1462,26 @@
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
     $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
+    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",nfc:"nfcAccessModule"};
+    function showEditorModule(name){
+      $("personalModuleMenu").classList.toggle("hidden", !!name);
+      for(const id of Object.values(editorModules)) $(id).classList.add("hidden");
+      if(name && editorModules[name]) $(editorModules[name]).classList.remove("hidden");
+    }
+    document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(btn.dataset.editorModule)));
+    document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(null)));
+    document.querySelectorAll(".editor-save-proxy").forEach(btn=>btn.addEventListener("click",()=>$("saveBtn").click()));
+    $("addSocialAccountBtn").addEventListener("click",()=>{ const ids=["facebook","instagram","tiktok","youtube","spotify","discord"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); (target||$("facebook")).focus(); });
+    $("addGameAccountBtn").addEventListener("click",()=>{ const ids=["mlbb","codm","roblox","minecraft"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); (target||$("mlbb")).focus(); });
+    function showQrModule(name){
+      $("qrModuleMenu").classList.toggle("hidden",!!name);
+      $("profileQrModule").classList.toggle("hidden",name!=="profile");
+      $("paymentQrModule").classList.toggle("hidden",name!=="payments");
+    }
+    document.querySelectorAll("[data-qr-module]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(btn.dataset.qrModule)));
+    document.querySelectorAll("[data-qr-back]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(null)));
+    $("openAddQrBtn").addEventListener("click",()=>{ resetQrForm(); $("qrAddFormModule").classList.remove("hidden"); $("qrName").focus(); });
+    $("cancelQrEditBtn").addEventListener("click",()=>$("qrAddFormModule").classList.add("hidden"));
     $("refreshNfcCardsBtn").addEventListener("click", () => loadNfcCards("nfcCardsList", "nfcCardsMessage"));
     $("refreshAdminNfcCardsBtn").addEventListener("click", () => loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
@@ -2169,6 +2157,8 @@
           show("cancelQrEditBtn");
           message("qrMessage", "Editing " + clean(qr.name) + ". Choose a new image only if you want to replace it.");
           setEditorTab("qr");
+          showQrModule("payments");
+          $("qrAddFormModule").classList.remove("hidden");
           $("qrName").scrollIntoView({behavior:"smooth", block:"center"});
         });
         const remove = document.createElement("button");
