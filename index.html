@@ -433,12 +433,14 @@
           <div><label for="themeTextColor">Text / letters</label><input id="themeTextColor" type="color" value="#f4f6f9" /></div>
         </div>
         <button id="applyCustomTheme" class="menu-action" type="button">Apply custom colors</button>
-        <h3>Photo theme</h3>
-        <p class="muted small">Use a favorite photo as your YOYI background. A dark overlay keeps the text and buttons easy to read. When signed in, this photo is saved to your public profile so visitors can see it too.</p>
-        <label for="themeImageFile">Choose a theme photo</label>
-        <input id="themeImageFile" type="file" accept="image/png,image/jpeg,image/webp" />
-        <div class="actions"><button id="removeThemeImageBtn" class="secondary" type="button">Remove photo theme</button></div>
-        <div id="themeImageMessage" class="message" role="status" aria-live="polite"></div>
+        <div id="photoThemeControls" class="hidden">
+          <h3>Photo theme</h3>
+          <p class="muted small">Use a favorite photo as your YOYI background. A dark overlay keeps the text and buttons easy to read. Visitors can see your saved photo theme too.</p>
+          <label for="themeImageFile">Choose a theme photo</label>
+          <input id="themeImageFile" type="file" accept="image/png,image/jpeg,image/webp" />
+          <div class="actions"><button id="removeThemeImageBtn" class="secondary" type="button">Remove photo theme</button></div>
+          <div id="themeImageMessage" class="message" role="status" aria-live="polite"></div>
+        </div>
         <h3>Profile design</h3>
         <div class="theme-options">
           <button class="theme-choice" type="button" data-design="classic">Classic</button>
@@ -765,15 +767,25 @@
     }
     function show(id) { $(id).classList.remove("hidden"); }
     function hide(id) { $(id).classList.add("hidden"); }
+    let yoyiLoaderFinishing = false;
     function finishNfcLoading() {
       const loader = $("nfcLoadingScreen");
-      if (loader) {
-        loader.style.opacity = "0";
-        loader.style.visibility = "hidden";
+      if (!loader) {
+        document.documentElement.classList.remove("nfc-pending", "profile-pending");
+        return;
       }
-      document.documentElement.classList.remove("nfc-pending", "profile-pending");
-      // Remove the overlay after its fade transition completes.
-      if (loader) window.setTimeout(() => { loader.style.display = "none"; }, 500);
+      const root = document.documentElement;
+      if (!root.classList.contains("nfc-pending") && !root.classList.contains("profile-pending")) return;
+      if (yoyiLoaderFinishing || loader.style.display === "none") return;
+      yoyiLoaderFinishing = true;
+      // Keep the page content covered while the loader itself fades away.
+      loader.style.opacity = "0";
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("nfc-pending", "profile-pending");
+        loader.style.display = "none";
+        loader.style.opacity = "";
+        yoyiLoaderFinishing = false;
+      }, 480);
     }
     // Avoid showing the login panel while Firebase checks an NFC card link.
     // Claimed cards will open the public profile directly; blank cards will
@@ -833,6 +845,7 @@
       $("drawerLogout").classList.toggle("hidden", !user);
       $("settingsToggle").classList.toggle("hidden", !user);
       $("adminToggle").classList.toggle("hidden", !(user && user.uid === ADMIN_UID));
+      $("photoThemeControls").classList.toggle("hidden", !user);
     }
     function showThemePanel(open) {
       $("themePanel").classList.toggle("hidden", !open);
@@ -911,7 +924,7 @@
       if (save) { try { localStorage.setItem("yoyi-theme-settings", JSON.stringify({bg,text,accent:accent || colors.accent,palette:colors,design:getProfileDesign()})); } catch {} }
       document.querySelectorAll("[data-preset]").forEach(b=>b.classList.toggle("active", themePresets[b.dataset.preset]?.bg===bg));
     }
-    function getProfileDesign() { return ["box","rounded","circle"].find(x=>document.body.classList.contains("design-"+x)) || "classic"; }
+    function getProfileDesign() { return ["box","rounded","circle"].find(x=>document.body.classList.contains("design-"+x)) || "circle"; }
     function setProfileDesign(design, save=true) {
       document.body.classList.remove("design-box","design-rounded","design-circle");
       if (design !== "classic") document.body.classList.add("design-"+design);
