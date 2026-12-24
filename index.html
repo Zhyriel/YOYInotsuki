@@ -227,6 +227,13 @@
     .nfc-status { display:inline-flex; margin:3px 0 8px; padding:5px 9px; border-radius:999px; font-size:.75rem; font-weight:750; border:1px solid var(--line); }
     .nfc-status.active { color:var(--ok); }
     .nfc-status.blank { color:#f4d6a0; }
+    .nfc-status.written { color:var(--ok); }
+    .nfc-status.pending { color:#f4d6a0; }
+    .nfc-status.failed { color:var(--danger); }
+    .privacy-control { margin-top:9px; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.035); }
+    .privacy-control label { margin:0 0 6px; font-size:.76rem; color:var(--muted); }
+    .privacy-control select { width:100%; padding:8px 10px; color:var(--text); background:rgba(9,11,15,.38); border:1px solid var(--line); border-radius:9px; }
+    .privacy-note { padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.035); }
     .nfc-card-item .actions { margin-top:12px; }
     footer { text-align: center; color: #858d99; margin-top: 26px; font-size: .82rem; letter-spacing: .03em; }
     @media (max-width: 620px) {
@@ -421,6 +428,7 @@
         <div id="personalTab" class="tab-content">
           <h1>Personal information ♡</h1>
           <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
+          <p class="privacy-note muted small">For each profile detail, choose <strong>Public</strong> or <strong>Private</strong>. Private details are stored separately and can only be read by your signed-in account. Existing details remain public until you save your profile with your preferred visibility.</p>
           <div class="grid section">
             <div>
               <label for="displayName">Name / nickname</label>
@@ -556,7 +564,7 @@
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp,
-      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, runTransaction
+      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, runTransaction, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -585,6 +593,8 @@
     let currentProfile = null;
     let editingQrId = null;
     let canRegisterNfc = false;
+    let currentPrivateProfile = {};
+    let registrationPermissionUnsubscribe = null;
     const pageParams = new URLSearchParams(window.location.search);
     const isRegisterMode = pageParams.has("register");
     const pendingCardToken = pageParams.get("card");
@@ -660,6 +670,7 @@
     const sideMenu = $("yoyiSideMenu");
     const menuOverlay = $("menuOverlay");
     function setMenuOpen(open) {
+      if (!open) showThemePanel(false);
       sideMenu.classList.toggle("open", open);
       menuOverlay.classList.toggle("open", open);
       sideMenu.setAttribute("aria-hidden", String(!open));
@@ -676,6 +687,47 @@
       $("themePanel").classList.toggle("hidden", !open);
       $("themeToggle").setAttribute("aria-expanded", String(open));
     }
+    const profileVisibilityFields = fields.slice();
+    function addPrivacyControls() {
+      for (const fieldId of profileVisibilityFields) {
+        const inputId = fieldId === "photoURL" ? "profileImageFile" : fieldId === "backgroundURL" ? "backgroundImageFile" : fieldId;
+        const input = $(inputId);
+        if (!input || !input.parentElement || input.parentElement.querySelector(`[data-visibility-for="${fieldId}"]`)) continue;
+        const wrap = document.createElement("div");
+        wrap.className = "privacy-control";
+        const label = document.createElement("label");
+        label.textContent = "Who can see this?";
+        label.htmlFor = `visibility-${fieldId}`;
+        const select = document.createElement("select");
+        select.id = `visibility-${fieldId}`;
+        select.dataset.visibilityFor = fieldId;
+        select.innerHTML = '<option value="public">Public</option><option value="private">Private</option>';
+        wrap.append(label, select);
+        input.parentElement.append(wrap);
+      }
+    }
+    function readProfileVisibility() {
+      const visibility = {};
+      for (const fieldId of profileVisibilityFields) {
+        const control = document.querySelector(`[data-visibility-for="${fieldId}"]`);
+        visibility[fieldId] = control?.value === "private" ? "private" : "public";
+      }
+      return visibility;
+    }
+    function applyProfileVisibility(visibility = {}) {
+      for (const fieldId of profileVisibilityFields) {
+        const control = document.querySelector(`[data-visibility-for="${fieldId}"]`);
+        if (control) control.value = visibility[fieldId] === "private" ? "private" : "public";
+      }
+    }
+    function buildPublicProfileData(allData, visibility = readProfileVisibility()) {
+      const publicData = {};
+      for (const fieldId of profileVisibilityFields) {
+        if (visibility[fieldId] !== "private") publicData[fieldId] = clean(allData[fieldId]);
+      }
+      return publicData;
+    }
+    addPrivacyControls();
     const themePresets = {
       graphite: { bg:"#202329", text:"#e2e5e9", accent:"#8995a5", accent2:"#687383", muted:"#a6adb7", line:"rgba(145,157,174,.22)", panel:"linear-gradient(145deg,rgba(111,124,143,.19),rgba(35,40,48,.62))", menu:"linear-gradient(160deg,#303640,#20242b)", button:"linear-gradient(135deg,#414955,#303741)", choice:"rgba(145,157,174,.12)", page:"linear-gradient(145deg,#202329 0%,#303640 52%,#191c21 100%)" },
       rosewood: { bg:"#30232b", text:"#eee3e8", accent:"#b77b96", accent2:"#89566d", muted:"#c0aab4", line:"rgba(183,123,150,.23)", panel:"linear-gradient(145deg,rgba(151,91,119,.22),rgba(57,39,49,.62))", menu:"linear-gradient(160deg,#49313e,#2a2027)", button:"linear-gradient(135deg,#674557,#503443)", choice:"rgba(183,123,150,.13)", page:"linear-gradient(145deg,#30232b 0%,#49313e 52%,#211a20 100%)" },
@@ -780,10 +832,11 @@
       try {
         const uid=currentUser.uid;
         const profileSnap=await getDoc(doc(db,"profiles",uid));
+        const privateProfileSnap=await getDoc(doc(db,"profiles",uid,"private","profile"));
         const qrSnap=await getDocs(collection(db,"profiles",uid,"qrs"));
         const cardsSnap=await getDocs(query(collection(db,"nfcCards"),where("ownerUid","==",uid)));
         const cards=cardsSnap.docs.map(d=>{ const v=d.data(); return { recordId:d.id, cardId:v.cardId||null, status:v.status||null, createdAt:v.createdAt?.toDate?.()?.toISOString?.()||null }; });
-        const payload={ exportedAt:new Date().toISOString(), account:{ email:currentUser.email||null, uid, createdAt:currentUser.metadata?.creationTime||null }, profile:profileSnap.exists()?profileSnap.data():null, qrCodes:qrSnap.docs.map(d=>({id:d.id,...d.data()})), nfcCards:cards };
+        const payload={ exportedAt:new Date().toISOString(), account:{ email:currentUser.email||null, uid, createdAt:currentUser.metadata?.creationTime||null }, profile:profileSnap.exists()?profileSnap.data():null, privateProfile:privateProfileSnap.exists()?privateProfileSnap.data():null, qrCodes:qrSnap.docs.map(d=>({id:d.id,...d.data()})), nfcCards:cards };
         const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
         const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="YOYI-account-data.json"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
         message("dataExportMessage", "Your YOYI data export has been downloaded.", "success"); recordSecurityActivity("Account data downloaded");
@@ -1024,21 +1077,42 @@
 
     $("saveBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const data = {};
-      for (const id of fields) data[id] = clean($(id).value);
+      const allData = {};
+      for (const id of fields) allData[id] = clean($(id).value);
       for (const id of ["facebook","instagram","tiktok","youtube","spotify"]) {
-        if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
+        if (allData[id] && !safeUrl(allData[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
       }
-      const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
+      const imagePayloadSize = (allData.photoURL || "").length + (allData.backgroundURL || "").length;
       if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
+      const visibility = readProfileVisibility();
+      const publicData = buildPublicProfileData(allData, visibility);
+      const privateData = {};
+      for (const id of fields) if (visibility[id] === "private") privateData[id] = allData[id];
       $("saveBtn").disabled = true;
       try {
-        await setDoc(doc(db, "profiles", currentUser.uid), {
-          ...data, updatedAt: serverTimestamp()
-        }, { merge: true });
-        currentProfile = data;
-        message("saveMessage", "Profile saved successfully! ❤️", "success");
-        renderProfile(data, currentUser.uid);
+        const profileRef = doc(db, "profiles", currentUser.uid);
+        const privateRef = doc(db, "profiles", currentUser.uid, "private", "profile");
+        await runTransaction(db, async (tx) => {
+          const existing = await tx.get(profileRef);
+          const profileDoc = {
+            ...publicData,
+            visibility,
+            updatedAt: serverTimestamp()
+          };
+          if (existing.exists() && existing.data().createdAt) profileDoc.createdAt = existing.data().createdAt;
+          else profileDoc.createdAt = serverTimestamp();
+          // Replace the public document so fields moved to Private are no longer publicly readable.
+          tx.set(profileRef, profileDoc);
+          if (Object.keys(privateData).length) {
+            tx.set(privateRef, { ...privateData, updatedAt: serverTimestamp() });
+          } else {
+            tx.delete(privateRef);
+          }
+        });
+        currentPrivateProfile = privateData;
+        currentProfile = { ...publicData, ...privateData, visibility };
+        message("saveMessage", "Profile saved successfully! Your private details are stored separately. ❤️", "success");
+        renderProfile(publicData, currentUser.uid);
       } catch (e) { message("saveMessage", e.message, "error"); }
       finally { $("saveBtn").disabled = false; }
     });
@@ -1046,7 +1120,8 @@
     $("previewBtn").addEventListener("click", () => {
       if (!currentUser) return;
       history.pushState({}, "", profileUrl(currentUser.uid));
-      renderProfile(currentProfile || {}, currentUser.uid);
+      const visibility = readProfileVisibility();
+      renderProfile(buildPublicProfileData(currentProfile || {}, visibility), currentUser.uid);
       hide("editorPanel"); hide("authPanel"); show("publicPanel");
       addBackButton();
     });
@@ -1057,28 +1132,71 @@
       return url.href;
     }
 
-    async function writeCardActivationLink(token) {
-      if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
-      if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
-      const ndef = new NDEFReader();
-      await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
+    async function setNfcWriteStatus(token, status, errorText = "") {
+      const cardRef = doc(db, "nfcCards", token);
+      await updateDoc(cardRef, {
+        writeStatus: status,
+        writtenAt: status === "written" ? serverTimestamp() : null,
+        writeError: errorText ? String(errorText).slice(0, 240) : ""
+      });
+    }
+    async function writeCardActivationLink(token, options = {}) {
+      try {
+        if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
+        if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
+        const ndef = new NDEFReader();
+        await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
+        if (options.updateStatus !== false) await setNfcWriteStatus(token, "written");
+      } catch (error) {
+        if (options.updateStatus !== false) {
+          try { await setNfcWriteStatus(token, "failed", error.message || error.name || "NFC write failed"); } catch (statusError) { console.warn("Could not save NFC write failure status:", statusError); }
+        }
+        throw error;
+      }
     }
 
-    async function refreshNfcRegistrationPermission() {
-      canRegisterNfc = false;
-      if (currentUser && currentUser.uid === ADMIN_UID) canRegisterNfc = true;
-      else if (currentUser) {
-        try {
-          const accessSnap = await getDoc(doc(db, "nfcRegistrationAccess", currentUser.uid));
-          canRegisterNfc = accessSnap.exists() && accessSnap.data().canRegister === true;
-        } catch (e) {
-          console.warn("Unable to check NFC registration permission:", e);
-          canRegisterNfc = false;
-        }
-      }
+    function updateRegistrationPermissionUI(allowed) {
+      canRegisterNfc = Boolean(allowed);
       const section = $("delegatedRegisterSection");
       if (section) section.classList.toggle("hidden", !canRegisterNfc || currentUser?.uid === ADMIN_UID);
-      return canRegisterNfc;
+      if (!canRegisterNfc && currentUser?.uid !== ADMIN_UID) {
+        const btn = $("delegatedWriteRegisterNfcBtn");
+        if (btn) btn.disabled = true;
+      } else {
+        const btn = $("delegatedWriteRegisterNfcBtn");
+        if (btn) btn.disabled = false;
+      }
+    }
+    function watchNfcRegistrationPermission(user) {
+      if (registrationPermissionUnsubscribe) {
+        registrationPermissionUnsubscribe();
+        registrationPermissionUnsubscribe = null;
+      }
+      if (!user) { updateRegistrationPermissionUI(false); return; }
+      if (user.uid === ADMIN_UID) { updateRegistrationPermissionUI(true); return; }
+      updateRegistrationPermissionUI(false);
+      registrationPermissionUnsubscribe = onSnapshot(
+        doc(db, "nfcRegistrationAccess", user.uid),
+        (snap) => updateRegistrationPermissionUI(snap.exists() && snap.data().canRegister === true),
+        (error) => {
+          console.warn("Unable to watch NFC registration permission:", error);
+          updateRegistrationPermissionUI(false);
+        }
+      );
+    }
+    async function refreshNfcRegistrationPermission() {
+      if (!currentUser) { updateRegistrationPermissionUI(false); return false; }
+      if (currentUser.uid === ADMIN_UID) { updateRegistrationPermissionUI(true); return true; }
+      try {
+        const accessSnap = await getDoc(doc(db, "nfcRegistrationAccess", currentUser.uid));
+        const allowed = accessSnap.exists() && accessSnap.data().canRegister === true;
+        updateRegistrationPermissionUI(allowed);
+        return allowed;
+      } catch (e) {
+        console.warn("Unable to check NFC registration permission:", e);
+        updateRegistrationPermissionUI(false);
+        return false;
+      }
     }
 
     async function loadRegistrationAccessList() {
@@ -1158,13 +1276,13 @@
           const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
           const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
           tx.set(counterRef, { lastNumber: next, lastToken: token, updatedAt: serverTimestamp() }, { merge: true });
-          tx.set(cardRef, { cardId: nextCardId, status: "blank", ownerUid: null, createdAt: serverTimestamp(), createdBy: currentUser.uid, assignedAt: null, linkVersion: 1 });
+          tx.set(cardRef, { cardId: nextCardId, status: "blank", ownerUid: null, createdAt: serverTimestamp(), createdBy: currentUser.uid, assignedAt: null, linkVersion: 1, writeStatus: "pending", writtenAt: null, writeError: "" });
           tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
           return nextCardId;
         });
-        message(messageId, `${cardId} created. Hold the blank NFC card near your phone to write its unique link...`);
+        message(messageId, `${cardId} registered · NFC writing pending. Hold the blank card near your phone...`);
         await writeCardActivationLink(token);
-        message(messageId, `Success! ${cardId} is registered as Blank / Unassigned. Its unique activation link is now on the NFC card. ❤️`, "success");
+        message(messageId, `Success! ${cardId} is registered and its NFC link was written successfully. Status: Written · Blank / Unassigned. ❤️`, "success");
         if (currentUser.uid === ADMIN_UID) await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
       } catch (e) {
         let explanation = e.message || "The card registration or NFC write did not complete.";
@@ -1172,7 +1290,7 @@
         else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
         else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
         else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use the Admin card list to retry writing the NFC link.";
-        const retryHint = token ? (currentUser.uid === ADMIN_UID ? " If a card record was created, use the Admin card list to retry writing. Do not reuse this token for another card." : " If a card record was created but writing failed, ask YOYI Admin to retry it from the Admin card list. Do not reuse this token for another card.") : "";
+        const retryHint = token ? (currentUser.uid === ADMIN_UID ? " The card record is marked Failed/Pending; use Write / retry NFC link in the Admin card list. Do not register another card for this same physical tag." : " The card record is marked Failed/Pending. Ask YOYI Admin to retry writing from the Admin card list. Do not register another card for this same physical tag.") : "";
         message(messageId, explanation + retryHint, "error");
       } finally { button.disabled = false; }
     }
@@ -1237,6 +1355,17 @@
           status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : card.status === "lost" ? "Lost / Replaced" : card.status === "deleted" ? "Deleted" : (card.status || "Unknown");
           item.append(heading, status);
           const created = document.createElement("p"); created.textContent = `Registered: ${timestampLabel(card.createdAt)}`; item.append(created);
+          if (card.status === "blank") {
+            const writeState = clean(card.writeStatus || "pending").toLowerCase();
+            const writeLabel = writeState === "written" ? "Written" : writeState === "failed" ? "Failed · Retry needed" : "Pending · Not confirmed";
+            const writeStatus = document.createElement("span");
+            writeStatus.className = "nfc-status " + (writeState === "written" ? "written" : writeState === "failed" ? "failed" : "pending");
+            writeStatus.textContent = "NFC writing: " + writeLabel;
+            item.append(writeStatus);
+            if (card.writeError && writeState === "failed") {
+              const writeError = document.createElement("p"); writeError.textContent = "Last error: " + clean(card.writeError); item.append(writeError);
+            }
+          }
           if (card.assignedAt) {
             const assigned = document.createElement("p"); assigned.textContent = `Linked: ${timestampLabel(card.assignedAt)}`; item.append(assigned);
           }
@@ -1259,7 +1388,7 @@
                 if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
                 const newToken = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
                 message(messageId, `Hold your NEW blank NFC card near your phone to write the replacement link for ${card.cardId}...`);
-                await writeCardActivationLink(newToken);
+                await writeCardActivationLink(newToken, { updateStatus: false });
                 const oldCardRef = doc(db, "nfcCards", cardDoc.id);
                 const oldLinkRef = doc(db, "nfcCardLinks", cardDoc.id);
                 const newCardRef = doc(db, "nfcCards", newToken);
@@ -1279,7 +1408,7 @@
                     cardId: oldData.cardId, status: "active", ownerUid: currentUser.uid,
                     createdAt: serverTimestamp(), createdBy: currentUser.uid,
                     assignedAt: serverTimestamp(), linkVersion: Number(oldData.linkVersion || 1) + 1,
-                    replacementOf: cardDoc.id
+                    writeStatus: "written", writtenAt: serverTimestamp(), writeError: "", replacementOf: cardDoc.id
                   });
                   tx.set(newLinkRef, { status: "active", profileUid: currentUser.uid, createdAt: serverTimestamp() });
                 });
@@ -1323,14 +1452,15 @@
           }
           if (showAll && card.status === "blank") {
             const actions = document.createElement("div"); actions.className = "actions";
-            const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = "Write / retry NFC link";
+            const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = card.writeStatus === "failed" ? "Retry NFC writing" : "Write / retry NFC link";
             writeButton.addEventListener("click", async () => {
               writeButton.disabled = true;
               try {
                 await writeCardActivationLink(cardDoc.id);
-                message(messageId, `${card.cardId} activation link written successfully.`, "success");
+                message(messageId, `${card.cardId} NFC link written successfully. Status: Written.`, "success");
+                await loadNfcCards(containerId, messageId, true);
               } catch (e) {
-                message(messageId, e.message || "Unable to write this NFC card.", "error");
+                message(messageId, (e.message || "Unable to write this NFC card.") + " Status saved as Failed when the card record was accessible. You can retry.", "error");
               } finally { writeButton.disabled = false; }
             });
             actions.append(writeButton); item.append(actions);
@@ -1736,10 +1866,17 @@
       currentUser = user;
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       try {
-        const snap = await getDoc(doc(db, "profiles", user.uid));
-        currentProfile = snap.exists() ? snap.data() : {};
+        const profileRef = doc(db, "profiles", user.uid);
+        const privateRef = doc(db, "profiles", user.uid, "private", "profile");
+        const [snap, privateSnap] = await Promise.all([getDoc(profileRef), getDoc(privateRef)]);
+        const publicData = snap.exists() ? snap.data() : {};
+        currentPrivateProfile = privateSnap.exists() ? privateSnap.data() : {};
+        const visibility = publicData.visibility && typeof publicData.visibility === "object" ? publicData.visibility : {};
+        currentProfile = { ...publicData, ...currentPrivateProfile, visibility };
         for (const id of fields) $(id).value = currentProfile[id] || "";
+        applyProfileVisibility(visibility);
         setEditorTab("personal");
+        watchNfcRegistrationPermission(user);
         await refreshNfcRegistrationPermission();
         await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
@@ -1762,7 +1899,12 @@
       await loadPublicProfile(requestedUid);
     }
     onAuthStateChanged(auth, async (user) => {
+      if (registrationPermissionUnsubscribe) {
+        registrationPermissionUnsubscribe();
+        registrationPermissionUnsubscribe = null;
+      }
       currentUser = user;
+      if (!user) updateRegistrationPermissionUI(false);
       syncDrawerAuth(user);
       if (!user || user.uid !== ADMIN_UID) hide("adminPanel");
       if (!user) hide("settingsPanel");
