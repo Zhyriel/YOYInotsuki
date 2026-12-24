@@ -2147,6 +2147,7 @@
         watchNfcRegistrationPermission(user);
         await refreshNfcRegistrationPermission();
         await renderPersonalProfileQr();
+        await loadOwnerQrs();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
         if (photo.startsWith("data:image/") || safeUrl(photo)) {
