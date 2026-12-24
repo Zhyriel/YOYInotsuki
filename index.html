@@ -648,7 +648,7 @@
               <div><label for="qrName">Bank / e-wallet name</label><input id="qrName" maxlength="40" placeholder="e.g. GCash, Maya, BPI" /></div>
               <div><label for="qrHolder">Account holder (optional)</label><input id="qrHolder" maxlength="60" placeholder="Name on the account" /></div>
               <div><label for="qrVisibility">Visibility</label><select id="qrVisibility"><option value="public">Public</option><option value="private">Private</option></select></div>
-              <div><label for="qrImage">QR code image</label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /></div>
+              <div><label for="qrImage">QR code image <span class="muted small">(required when adding; optional when editing)</span></label><input id="qrImage" type="file" accept="image/png,image/jpeg,image/webp" /><p id="qrImageHelp" class="muted small">When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.</p></div>
             </div>
             <div class="actions"><button id="saveQrBtn" type="button">＋ Add QR code</button><button id="cancelQrEditBtn" type="button" class="secondary hidden">Cancel edit</button></div>
             <div id="qrMessage" class="message" role="status" aria-live="polite"></div>
@@ -1883,6 +1883,7 @@
           $("qrHolder").value = clean(qr.holder);
           $("qrVisibility").value = qr.visibility === "public" ? "public" : "private";
           $("qrImage").value = "";
+          $("qrImageHelp").textContent = "Optional: choose a new image to replace the current QR code. Leave it empty to keep the existing image.";
           $("saveQrBtn").textContent = "Save QR changes";
           show("cancelQrEditBtn");
           message("qrMessage", "Editing " + clean(qr.name) + ". Choose a new image only if you want to replace it.");
@@ -1937,6 +1938,7 @@
       $("qrHolder").value = "";
       $("qrVisibility").value = "public";
       $("qrImage").value = "";
+      $("qrImageHelp").textContent = "When editing, choose a new image here to replace your current QR code. Leave it empty to keep the existing image.";
       $("saveQrBtn").textContent = "＋ Add QR code";
       hide("cancelQrEditBtn");
     }
