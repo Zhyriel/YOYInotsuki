@@ -416,8 +416,7 @@
       <button id="adminToggle" class="menu-action hidden" type="button"><span aria-hidden="true">♙</span><span>Admin</span><span style="margin-left:auto">›</span></button>
       <button id="settingsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">⚙</span><span>Settings</span><span style="margin-left:auto">›</span></button>
       <p class="menu-section-title" style="margin-top:18px">YOYI</p>
-      <button id="announcementsToggle" class="menu-action" type="button"><span aria-hidden="true">▤</span><span>Announcements</span><span style="margin-left:auto">›</span></button>
-      <button id="supportToggle" class="menu-action" type="button"><span aria-hidden="true">✉</span><span>Customer Support</span><span style="margin-left:auto">›</span></button>
+      <button id="announcementsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">▤</span><span>Announcements</span><span style="margin-left:auto">›</span></button>
       <p class="menu-section-title" style="margin-top:18px">Appearance</p>
       <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
       <div id="themePanel" class="theme-panel hidden">
@@ -463,6 +462,11 @@
         <div class="settings-backbar"><button id="settingsBackBtn" class="secondary" type="button">← Back to profile</button></div>
         <h1 id="settingsTitle">Settings ♡</h1>
         <p class="muted">Manage your YOYI account, password, and security preferences.</p>
+        <section class="section">
+          <h2>Customer Support</h2>
+          <p class="muted small">Need help with your account, NFC card, QR code, or profile?</p>
+          <div class="actions"><button id="settingsSupportBtn" class="secondary" type="button">Report a problem</button></div>
+        </section>
         <section class="section">
           <h2>Account information</h2>
           <div class="grid">
@@ -909,6 +913,7 @@
       $("drawerLogin").classList.toggle("hidden", !!user);
       $("drawerLogout").classList.toggle("hidden", !user);
       $("settingsToggle").classList.toggle("hidden", !user);
+      $("announcementsToggle").classList.toggle("hidden", !user);
       $("adminToggle").classList.toggle("hidden", !(user && user.uid === ADMIN_UID));
       $("photoThemeControls").classList.toggle("hidden", !user);
     }
@@ -1180,6 +1185,7 @@
     $("adminToggle").addEventListener("click", openAdminPanel);
 
     function openAnnouncements() {
+      if (!currentUser) return;
       setMenuOpen(false);
       ["authPanel","editorPanel","publicPanel","settingsPanel","adminPanel","supportPanel"].forEach(hide);
       show("announcementsPanel");
@@ -1194,9 +1200,9 @@
       if (currentUser) $("supportLoginNotice").textContent = "Signed in as " + (currentUser.email || "YOYI member") + ".";
     }
     $("announcementsToggle").addEventListener("click", openAnnouncements);
-    $("supportToggle").addEventListener("click", openSupport);
+    $("settingsSupportBtn").addEventListener("click", openSupport);
     $("announcementsBackBtn").addEventListener("click", () => { hide("announcementsPanel"); if (currentUser) loadEditor(currentUser); else show("authPanel"); });
-    $("supportBackBtn").addEventListener("click", () => { hide("supportPanel"); if (currentUser) loadEditor(currentUser); else show("authPanel"); });
+    $("supportBackBtn").addEventListener("click", () => { hide("supportPanel"); if (currentUser) { show("settingsPanel"); populateSettings(); } else show("authPanel"); });
 
     function addTextLine(parent, text, className="muted small") {
       const el = document.createElement("p"); el.className = className; el.textContent = text; parent.append(el); return el;
