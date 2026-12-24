@@ -30,6 +30,16 @@
       --theme-choice: color-mix(in srgb,#ffb7d5 13%,transparent);
     }
     * { box-sizing: border-box; }
+    /* Separate module launcher buttons for Settings and Admin only. */
+    .module-navigation { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:18px 0 8px; }
+    .module-nav-button { width:100%; min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; padding:14px 16px; border:1px solid var(--line); border-radius:15px; background:var(--theme-panel); color:var(--text); cursor:pointer; font:inherit; transition:transform .16s ease,border-color .16s ease,background .16s ease; }
+    .module-nav-button:hover { transform:translateY(-1px); border-color:var(--accent); background:var(--theme-choice); }
+    .module-nav-button .module-nav-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:10px; color:var(--accent); background:var(--theme-choice); font-size:18px; }
+    .module-nav-button .module-nav-title { flex:1; }
+    .module-nav-button .module-nav-arrow { color:var(--accent); font-size:22px; }
+    .module-back-button { margin:4px 0 16px; }
+    @media(max-width:520px) { .module-navigation { grid-template-columns:1fr; } }
+
     #nfcLoadingScreen { display:none; opacity:0; visibility:hidden; }
     html.nfc-pending #nfcLoadingScreen, html.profile-pending #nfcLoadingScreen {
       position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
@@ -105,9 +115,21 @@
     .theme-panel { margin:10px 0 16px; padding:14px; border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.045); }
     .theme-panel h3 { margin:14px 0 9px; font-size:.92rem; }
     .theme-panel h3:first-child { margin-top:0; }
-    .theme-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .theme-choice { min-height:43px; padding:8px 9px; border-radius:11px; color:var(--text) !important; background:var(--theme-choice) !important; border:1px solid var(--line) !important; box-shadow:none !important; font-size:.82rem; }
-    .theme-choice.active { border-color:var(--accent) !important; box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent) !important; }
+    .theme-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .theme-choice { min-height:43px; padding:9px; border-radius:13px; color:var(--text) !important; background:var(--theme-choice) !important; border:1px solid var(--line) !important; box-shadow:none !important; font-size:.82rem; }
+    .theme-choice.active { border-color:var(--accent) !important; box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent),0 0 22px color-mix(in srgb, var(--accent) 24%, transparent) !important; }
+    .theme-options.presets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .theme-card { display:flex; flex-direction:column; align-items:stretch; gap:8px; text-align:left; min-height:130px; overflow:hidden; }
+    .theme-preview { height:76px; display:block; position:relative; overflow:hidden; border-radius:9px; border:1px solid rgba(255,255,255,.22); background:var(--preview); box-shadow:inset 0 1px rgba(255,255,255,.16); }
+    .theme-preview::before { content:""; position:absolute; width:64px; height:64px; border-radius:50%; right:13px; top:7px; background:var(--glow); filter:blur(1px); box-shadow:0 0 24px var(--glow); }
+    .theme-preview::after { content:""; position:absolute; left:10px; right:10px; bottom:9px; height:19px; border-radius:6px; background:linear-gradient(90deg,rgba(255,255,255,.22) 0 34%,rgba(255,255,255,.10) 34% 68%,rgba(255,255,255,.17) 68%); border:1px solid rgba(255,255,255,.18); }
+    .theme-card-label { display:flex; align-items:center; gap:7px; font-weight:800; }
+    .theme-card-label .theme-symbol { font-size:1rem; color:var(--accent); }
+    .theme-card .theme-check { margin-left:auto; opacity:0; color:var(--accent); }
+    .theme-card.active .theme-check { opacity:1; }
+    .design-choice { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; }
+    .design-choice .design-icon { font-size:1.05rem; color:var(--accent); }
+    @media(max-width:390px){.theme-options.presets{grid-template-columns:1fr 1fr}.theme-card{min-height:120px}.theme-preview{height:64px}}
     .theme-colors { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .theme-colors label { font-size:.78rem; }
     .theme-colors input[type=color] { width:100%; height:42px; padding:4px; cursor:pointer; }
@@ -422,13 +444,14 @@
       <div id="themePanel" class="theme-panel hidden">
         <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
         <h3>Preset themes</h3>
-        <div class="theme-options">
-          <button class="theme-choice" type="button" data-preset="graphite">Graphite</button>
-          <button class="theme-choice" type="button" data-preset="rosewood">Rosewood</button>
-          <button class="theme-choice" type="button" data-preset="ocean">Deep Ocean</button>
-          <button class="theme-choice" type="button" data-preset="plum">Plum Dusk</button>
-          <button class="theme-choice" type="button" data-preset="forest">Dark Forest</button>
-          <button class="theme-choice" type="button" data-preset="burgundy">Burgundy</button>
+        <p class="muted small">Choose a visual style. Your selection is previewed here and applied to your public profile.</p>
+        <div class="theme-options presets">
+          <button class="theme-choice theme-card" type="button" data-preset="graphite" aria-label="Apply Graphite theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#171b22,#4b5665 55%,#20242b);--glow:#aab8ca"></span><span class="theme-card-label"><span class="theme-symbol">◈</span>Graphite<span class="theme-check">✓</span></span></button>
+          <button class="theme-choice theme-card" type="button" data-preset="rosewood" aria-label="Apply Rosewood theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#241820,#80516a 55%,#35232d);--glow:#e69abb"></span><span class="theme-card-label"><span class="theme-symbol">♡</span>Rosewood<span class="theme-check">✓</span></span></button>
+          <button class="theme-choice theme-card" type="button" data-preset="ocean" aria-label="Apply Deep Ocean theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#101e29,#32647a 55%,#182c37);--glow:#75c6e5"></span><span class="theme-card-label"><span class="theme-symbol">✧</span>Deep Ocean<span class="theme-check">✓</span></span></button>
+          <button class="theme-choice theme-card" type="button" data-preset="plum" aria-label="Apply Plum Dusk theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#201b2b,#675176 55%,#2d2538);--glow:#c4a0e5"></span><span class="theme-card-label"><span class="theme-symbol">✦</span>Plum Dusk<span class="theme-check">✓</span></span></button>
+          <button class="theme-choice theme-card" type="button" data-preset="forest" aria-label="Apply Dark Forest theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#15231b,#41664d 55%,#1c3024);--glow:#9ac8a5"></span><span class="theme-card-label"><span class="theme-symbol">❧</span>Dark Forest<span class="theme-check">✓</span></span></button>
+          <button class="theme-choice theme-card" type="button" data-preset="burgundy" aria-label="Apply Burgundy theme"><span class="theme-preview" style="--preview:linear-gradient(135deg,#24171b,#75444b 55%,#352126);--glow:#d88b92"></span><span class="theme-card-label"><span class="theme-symbol">❀</span>Burgundy<span class="theme-check">✓</span></span></button>
         </div>
         <h3>Customize theme</h3>
         <div class="theme-colors">
@@ -446,10 +469,10 @@
         </div>
         <h3>Profile design</h3>
         <div class="theme-options">
-          <button class="theme-choice" type="button" data-design="classic">Classic</button>
-          <button class="theme-choice" type="button" data-design="box">Box</button>
-          <button class="theme-choice" type="button" data-design="rounded">Rounded</button>
-          <button class="theme-choice" type="button" data-design="circle">Circle</button>
+          <button class="theme-choice design-choice" type="button" data-design="classic"><span class="design-icon">▤</span>Classic</button>
+          <button class="theme-choice design-choice" type="button" data-design="box"><span class="design-icon">▣</span>Box</button>
+          <button class="theme-choice design-choice" type="button" data-design="rounded"><span class="design-icon">▢</span>Rounded</button>
+          <button class="theme-choice design-choice" type="button" data-design="circle"><span class="design-icon">◉</span>Circle</button>
         </div>
       </div>
       <div style="height:1px;background:var(--line);margin:22px 0"></div>
@@ -549,7 +572,7 @@
         </section>
         <section class="section">
           <h2>Publish an Announcement</h2>
-          <p class="muted small">Published announcements are visible to visitors and signed-in users.</p>
+          <p class="muted small">Published announcements are visible to signed-in YOYI users only.</p>
           <label for="announcementTitleInput">Announcement title</label>
           <input id="announcementTitleInput" maxlength="100" placeholder="e.g. YOYI maintenance notice" />
           <label for="announcementBodyInput">Message</label>
@@ -1164,8 +1187,69 @@
       finally { input.disabled=false; }
     });
     $("removeThemeImageBtn").addEventListener("click", removeThemeImage);
+    function setupModuleNavigation(panelId, prefix, specialAction) {
+      const panel = $(panelId);
+      if (panel.dataset.modulesReady === "1") return;
+      const sections = Array.from(panel.querySelectorAll(":scope > .section"));
+      const nav = document.createElement("div");
+      nav.className = "module-navigation";
+      nav.id = prefix + "ModuleNavigation";
+      const back = document.createElement("button");
+      back.type = "button"; back.className = "secondary module-back-button hidden";
+      back.textContent = "← Back to " + (prefix === "settings" ? "Settings" : "Admin modules");
+      back.addEventListener("click", () => {
+        sections.forEach(section => section.classList.add("hidden"));
+        nav.classList.remove("hidden"); back.classList.add("hidden");
+      });
+      const intro = panel.querySelector("p.muted");
+      if (intro) intro.insertAdjacentElement("afterend", nav);
+      else panel.insertBefore(nav, sections[0] || null);
+      if (intro) intro.insertAdjacentElement("afterend", back);
+      else panel.insertBefore(back, nav);
+      sections.forEach((section, index) => {
+        const heading = section.querySelector("h2");
+        const label = heading ? heading.textContent.trim() : (prefix === "settings" ? "Settings module " : "Admin module ") + (index + 1);
+        section.dataset.moduleIndex = String(index);
+        section.classList.add("hidden");
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "module-nav-button";
+        const iconMap = {
+          "Account information":"♙", "Change password":"🔒", "Where you're logged in":"▣",
+          "Login & security":"🛡", "Recent security activity":"◷", "Appearance":"🎨",
+          "Download your data":"⇩", "Delete account":"⚠", "Customer Support":"🎧",
+          "Admin Dashboard":"▦", "Customer Support Reports":"🎧", "Publish an Announcement":"📣",
+          "Registration access management":"♙", "Blank NFC card registration":"▤", "All registered NFC cards":"▣"
+        };
+        const icon = document.createElement("span"); icon.className = "module-nav-icon"; icon.setAttribute("aria-hidden","true"); icon.textContent = iconMap[label] || "✧";
+        const title = document.createElement("span"); title.className = "module-nav-title"; title.textContent = label;
+        const arrow = document.createElement("span"); arrow.className = "module-nav-arrow"; arrow.textContent = "›";
+        button.append(icon, title, arrow);
+        button.addEventListener("click", () => {
+          if (specialAction && specialAction(label, section)) return;
+          sections.forEach(item => item.classList.add("hidden"));
+          nav.classList.add("hidden"); back.classList.remove("hidden");
+          section.classList.remove("hidden");
+        });
+        nav.append(button);
+      });
+      panel.dataset.modulesReady = "1";
+    }
+    function showModuleHome(panelId, prefix) {
+      const panel = $(panelId);
+      const nav = $(prefix + "ModuleNavigation");
+      if (!nav) return;
+      panel.querySelectorAll(":scope > .section").forEach(section => section.classList.add("hidden"));
+      nav.classList.remove("hidden");
+      const back = panel.querySelector(".module-back-button");
+      if (back) back.classList.add("hidden");
+    }
     function openSettings() {
       if (!currentUser) return;
+      setupModuleNavigation("settingsPanel", "settings", (label) => {
+        if (label === "Customer Support") { openSupport(); return true; }
+        return false;
+      });
+      showModuleHome("settingsPanel", "settings");
       setMenuOpen(false);
       hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("adminPanel");
       show("settingsPanel");
@@ -1174,6 +1258,8 @@
     $("settingsToggle").addEventListener("click", openSettings);
     function openAdminPanel() {
       if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      setupModuleNavigation("adminPanel", "admin");
+      showModuleHome("adminPanel", "admin");
       setMenuOpen(false);
       hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("settingsPanel"); hide("supportPanel"); hide("announcementsPanel");
       show("adminPanel");
