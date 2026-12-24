@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#24272d" />
   <title>YOYI — Your Digital Identity</title>
-  <script>
-    // Set this before the page paints so NFC visitors never see the login screen flash.
-    if (new URLSearchParams(location.search).has("card")) document.documentElement.classList.add("nfc-pending");
-  </script>
   <style>
     :root {
       --bg: #17171c;
@@ -28,32 +24,6 @@
       --theme-choice: color-mix(in srgb,#ffb7d5 13%,transparent);
     }
     * { box-sizing: border-box; }
-    #nfcLoadingScreen { display:none; opacity:0; visibility:hidden; }
-    html.nfc-pending #nfcLoadingScreen {
-      position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center;
-      padding:28px; overflow:hidden; color:#eee5e9; opacity:1; visibility:visible;
-      background:radial-gradient(ellipse at 50% 38%,rgba(132,78,103,.24),transparent 42%),
-                 radial-gradient(ellipse at 12% 90%,rgba(84,65,82,.25),transparent 38%),
-                 linear-gradient(145deg,#17191e 0%,#29232b 52%,#19191f 100%);
-      transition:opacity .45s ease, visibility .45s ease;
-    }
-    html.nfc-pending body > :not(#nfcLoadingScreen) { visibility:hidden; }
-    .nfc-loader-content { width:min(360px,100%); display:flex; flex-direction:column; align-items:center; text-align:center; }
-    .nfc-loader-mark { width:82px; height:82px; display:grid; place-items:center; margin-bottom:27px;
-      border:1px solid rgba(183,123,150,.42); border-radius:26px;
-      background:linear-gradient(145deg,rgba(151,91,119,.25),rgba(57,39,49,.55));
-      box-shadow:0 0 42px rgba(151,91,119,.18),inset 0 1px rgba(255,255,255,.08);
-      animation:yoyiFloat 3.2s ease-in-out infinite; }
-    .nfc-loader-heart { font-size:38px; line-height:1; color:#c18aa2; text-shadow:0 0 22px rgba(193,138,162,.55); animation:yoyiHeart 2.2s ease-in-out infinite; }
-    .nfc-loader-wordmark { margin:0; font-size:1.55rem; font-weight:850; letter-spacing:.28em; padding-left:.28em; color:#f0e7eb; }
-    .nfc-loader-welcome { margin:12px 0 27px; color:#c4aeb9; font-size:.96rem; letter-spacing:.025em; }
-    .nfc-loader-track { width:132px; height:3px; overflow:hidden; border-radius:9px; background:rgba(193,138,162,.18); }
-    .nfc-loader-track::after { content:""; display:block; width:42%; height:100%; border-radius:9px; background:linear-gradient(90deg,#80576b,#c18aa2); animation:yoyiLoad 1.35s ease-in-out infinite; }
-    .nfc-loader-caption { margin:12px 0 0; color:#827780; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; }
-    @keyframes yoyiFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
-    @keyframes yoyiHeart { 0%,100%{transform:scale(1);opacity:.86} 50%{transform:scale(1.09);opacity:1} }
-    @keyframes yoyiLoad { 0%{transform:translateX(-130%)} 100%{transform:translateX(330%)} }
-    @media(prefers-reduced-motion:reduce){.nfc-loader-mark,.nfc-loader-heart,.nfc-loader-track::after{animation:none}}
     body {
       margin: 0; min-height: 100vh; color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -130,15 +100,6 @@
       padding: clamp(16px, 3vw, 25px); backdrop-filter: blur(20px);
       box-shadow: var(--shadow);
     }
-    /* Keep the Settings back control visible while the page scrolls. */
-    #settingsPanel, #adminPanel { overflow: visible; }
-    .settings-backbar {
-      position: sticky; top: 0; z-index: 30; display: flex; justify-content: flex-start;
-      margin: -8px 0 16px; padding: 8px 0 12px;
-      background: linear-gradient(180deg, var(--theme-panel) 72%, transparent);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    }
-    .settings-backbar button { min-width: 132px; }
     .profile-banner {
       min-height: 235px; display: flex; align-items: center; justify-content: center;
       position: relative; margin: -2px -2px 0; padding: 24px; text-align:center;
@@ -227,13 +188,6 @@
     .nfc-status { display:inline-flex; margin:3px 0 8px; padding:5px 9px; border-radius:999px; font-size:.75rem; font-weight:750; border:1px solid var(--line); }
     .nfc-status.active { color:var(--ok); }
     .nfc-status.blank { color:#f4d6a0; }
-    .nfc-status.written { color:var(--ok); }
-    .nfc-status.pending { color:#f4d6a0; }
-    .nfc-status.failed { color:var(--danger); }
-    .privacy-control { margin-top:9px; padding:9px 10px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.035); }
-    .privacy-control label { margin:0 0 6px; font-size:.76rem; color:var(--muted); }
-    .privacy-control select { width:100%; padding:8px 10px; color:var(--text); background:rgba(9,11,15,.38); border:1px solid var(--line); border-radius:9px; }
-    .privacy-note { padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.035); }
     .nfc-card-item .actions { margin-top:12px; }
     footer { text-align: center; color: #858d99; margin-top: 26px; font-size: .82rem; letter-spacing: .03em; }
     @media (max-width: 620px) {
@@ -247,155 +201,79 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 
-    /* YOYI Professional UI refresh — visual-only layer; existing workflows and IDs are preserved. */
-    :root {
-      --bg:#111319; --panel:rgba(29,31,40,.78); --line:rgba(202,164,190,.19);
-      --accent:#d69ab8; --accent2:#98718f; --text:#f1edf2; --muted:#aaa6b3;
-      --shadow:0 18px 54px rgba(0,0,0,.30);
-      --theme-page:linear-gradient(145deg,#111319 0%,#1d1b25 52%,#12141b 100%);
-      --theme-panel:linear-gradient(145deg,rgba(43,42,54,.88),rgba(25,26,34,.88));
-      --theme-menu:linear-gradient(160deg,rgba(37,35,47,.99),rgba(20,22,29,.99));
-      --theme-button:linear-gradient(135deg,#59465b,#40374d);
-      --theme-choice:rgba(190,145,177,.13);
+    /* Shared premium loading screen used only while opening a public profile. */
+    #profileLoadingOverlay {
+      position:fixed; inset:0; z-index:5000; display:grid; place-items:center;
+      padding:24px; background:
+        radial-gradient(ellipse at 18% 18%,rgba(190,116,151,.16),transparent 42%),
+        radial-gradient(ellipse at 82% 82%,rgba(112,76,105,.18),transparent 45%),
+        linear-gradient(145deg,#17171c 0%,#26212a 54%,#17171d 100%);
+      opacity:1; visibility:visible; transition:opacity .38s ease,visibility .38s ease;
     }
-    body {
-      background:radial-gradient(ellipse at 8% 2%,rgba(169,112,151,.13),transparent 33%),
-                 radial-gradient(ellipse at 95% 92%,rgba(91,99,139,.13),transparent 35%),
-                 linear-gradient(145deg,#111319 0%,#1d1b25 52%,#12141b 100%);
-      background-attachment:fixed;
-      letter-spacing:.005em;
+    #profileLoadingOverlay.hidden {
+      display:grid !important; opacity:0; visibility:hidden; pointer-events:none;
     }
-    .wrap { width:min(1120px,calc(100% - 40px)); padding:26px 0 54px; }
-    header { position:sticky; top:0; z-index:50; margin:0 0 22px; padding:14px 17px;
-      border:1px solid rgba(202,164,190,.16); border-radius:18px;
-      background:rgba(19,20,28,.78); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
-      box-shadow:0 12px 35px rgba(0,0,0,.18); }
-    .brand { font-size:1.48rem; letter-spacing:.23em; color:#f4eaf1; }
-    .brand span { color:#d69ab8; }
-    .tagline { font-size:.84rem; letter-spacing:.025em; }
-    .menu-toggle { width:46px;height:44px;border-radius:14px;background:linear-gradient(145deg,#69516a,#45394f);color:#f7edf4; }
-    .menu-toggle span { background:#f7edf4; }
-    .side-menu { width:min(340px,88vw); padding:25px 21px; border-right-color:rgba(202,164,190,.2); }
-    .menu-brand { color:#f3e7ef; }
-    .menu-action { min-height:48px; border-radius:14px; background:rgba(255,255,255,.045)!important; }
-    .menu-action:hover { background:rgba(190,145,177,.13)!important; }
-    .panel { border-radius:22px; border-color:rgba(202,164,190,.17); background:linear-gradient(145deg,rgba(38,38,49,.91),rgba(24,25,33,.91)); box-shadow:0 16px 48px rgba(0,0,0,.25); }
-    .profile-banner { min-height:250px; border-radius:19px; background:linear-gradient(145deg,rgba(95,72,101,.48),rgba(37,38,49,.76)),radial-gradient(ellipse at 50% 0%,rgba(214,154,184,.17),transparent 70%); }
-    .hex-avatar,.avatar { background:linear-gradient(145deg,#d6b3ca,#8f6c91 58%,#373746); }
-    h1 { font-size:clamp(1.8rem,4vw,2.45rem); letter-spacing:-.04em; }
-    h2 { font-size:1.16rem; letter-spacing:-.02em; }
-    p { line-height:1.65; }
-    label { color:#e4dce5; font-size:.84rem; letter-spacing:.01em; }
-    input,textarea { border-radius:12px; border-color:rgba(202,164,190,.19); background:rgba(12,14,20,.42); }
-    input:focus,textarea:focus { border-color:#bd8cae; box-shadow:0 0 0 3px rgba(189,140,174,.14); }
-    button { border-radius:12px; font-weight:700; box-shadow:0 5px 15px rgba(0,0,0,.14); }
-    button:not(.secondary):not(.danger) { color:#f8f0f6; border-color:rgba(220,184,208,.22); background:linear-gradient(135deg,#745875,#57475f); }
-    button.secondary { background:rgba(255,255,255,.055); border-color:rgba(202,164,190,.2); }
-    button:hover { filter:brightness(1.09); }
-    .tabbar { justify-content:flex-start; gap:9px; padding:5px 0 13px; border-bottom:1px solid var(--line); }
-    .tab-button { min-height:42px; min-width:130px; border-radius:12px; }
-    .tab-button.active { background:linear-gradient(135deg,#765a78,#57465f)!important; color:#fff!important; }
-    .privacy-note { border-radius:13px; border-color:rgba(202,164,190,.15); background:rgba(255,255,255,.035); }
-    .privacy-control { border-radius:12px; background:rgba(255,255,255,.025); }
-    .profile-item,.copy-chip,.link,.nfc-card-item { border-radius:14px; border-color:rgba(202,164,190,.16); }
-    .profile-item { background:linear-gradient(135deg,rgba(103,79,111,.78),rgba(61,57,78,.82)); }
-    .game-copy-item { background:linear-gradient(135deg,rgba(103,79,111,.78),rgba(61,57,78,.82)); }
-    .link { background:rgba(255,255,255,.045); }
-    .nfc-card-item { background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025)); }
-    .section { margin-top:25px; }
-    .settings-backbar { background:linear-gradient(180deg,rgba(35,34,45,.97) 72%,transparent); }
-    footer { color:#8e8998; padding:10px 0; }
-    :focus-visible { outline:2px solid #d6a5c2; outline-offset:3px; }
-    @media(max-width:700px) {
-      .wrap { width:calc(100% - 22px); padding-top:12px; }
-      header { padding:12px 14px; margin-bottom:15px; }
-      .panel { border-radius:18px; }
-      .profile-banner { min-height:205px; }
-      .tabbar { overflow-x:auto; justify-content:flex-start; flex-wrap:nowrap; padding-bottom:12px; }
-      .tab-button { flex:0 0 auto; }
-      .actions button { min-height:42px; }
+    .profile-loading-card {
+      width:min(390px,100%); padding:38px 28px 32px; text-align:center;
+      border:1px solid rgba(225,164,193,.2); border-radius:26px;
+      background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+      box-shadow:0 24px 75px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08);
+      backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
     }
-    @media(max-width:420px) {
-      .brand { font-size:1.28rem; }
-      .tagline { font-size:.78rem; }
-      .panel { padding:15px; }
-      .nfc-list { grid-template-columns:1fr; }
+    .profile-loading-logo {
+      color:#f1d5e2; font-size:1.8rem; font-weight:950; letter-spacing:.28em;
+      text-indent:.28em; text-shadow:0 0 24px rgba(221,151,184,.22);
+    }
+    .profile-loading-heart {
+      width:76px; height:76px; margin:25px auto 20px; display:grid; place-items:center;
+      border-radius:50%; color:#e8a8c4; font-size:2.25rem;
+      background:radial-gradient(circle,rgba(220,151,184,.17),rgba(220,151,184,.025) 68%);
+      animation:yoyi-heart-pulse 1.65s ease-in-out infinite;
+    }
+    .profile-loading-title {
+      margin:0 0 23px; color:#f4eaf0; font-size:.98rem; font-weight:550;
+      letter-spacing:.035em;
+    }
+    .profile-loading-track {
+      width:min(210px,100%); height:3px; margin:0 auto; overflow:hidden;
+      border-radius:99px; background:rgba(255,255,255,.12);
+    }
+    .profile-loading-track::after {
+      content:""; display:block; width:42%; height:100%; border-radius:inherit;
+      background:linear-gradient(90deg,#a87998,#e8b4cb,#a87998);
+      box-shadow:0 0 14px rgba(221,151,184,.45);
+      animation:yoyi-loading-slide 1.25s ease-in-out infinite;
+    }
+    .profile-loading-caption {
+      margin:14px 0 0; color:#a9a0aa; font-size:.72rem; letter-spacing:.12em;
+      text-transform:uppercase;
+    }
+    @keyframes yoyi-heart-pulse {
+      0%,100% { transform:scale(.94); opacity:.78; }
+      50% { transform:scale(1.08); opacity:1; }
+    }
+    @keyframes yoyi-loading-slide {
+      0% { transform:translateX(-110%); }
+      100% { transform:translateX(250%); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .profile-loading-heart,.profile-loading-track::after { animation:none; }
     }
 
-    /* Targeted alignment refinement: centered profile tabs and an uncompressed YOYI header. */
-    header {
-      min-height:78px;
-      align-items:center;
-      flex-wrap:nowrap;
-      gap:18px;
-      padding:15px 20px;
-    }
-    header > div:first-child { min-width:0; flex:1 1 auto; }
-    .brand { display:block; white-space:nowrap; line-height:1.25; }
-    .tagline { display:block; white-space:normal; margin-top:4px; }
-    #headerActions { flex:0 0 auto; display:flex; align-items:center; }
-    .tabbar {
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:11px;
-      width:100%;
-      padding:8px 0 16px;
-    }
-    .tab-button {
-      flex:0 1 190px;
-      min-width:150px;
-      max-width:220px;
-      text-align:center;
-      margin:0;
-    }
-    @media(max-width:700px) {
-      header { min-height:72px; flex-direction:row; align-items:center; padding:12px 14px; }
-      header > div:first-child { flex:1 1 auto; }
-      .tabbar { justify-content:center; flex-wrap:wrap; overflow:visible; }
-      .tab-button { flex:1 1 145px; min-width:0; max-width:210px; }
-    }
-    @media(max-width:420px) {
-      header { gap:10px; }
-      .brand { font-size:1.28rem; }
-      .tagline { font-size:.74rem; }
-      .tabbar { gap:8px; }
-      .tab-button { flex:1 1 100%; max-width:none; }
-    }
-  
-    /* Login recovery link and normal-flow YOYI header. */
-    header { position:relative !important; top:auto !important; z-index:5 !important; }
-    .auth-recovery-row { display:flex; justify-content:center; margin-top:10px; }
-    .text-button { padding:7px 10px; border:0; background:transparent !important; color:#d9a5bd !important; box-shadow:none !important; text-decoration:underline; text-underline-offset:3px; font-weight:600; }
-    .text-button:hover { color:#f0c8d9 !important; background:rgba(217,165,189,.07) !important; }
-    .text-button:disabled { opacity:.55; cursor:wait; }
-
-    /* Compact, evenly aligned profile navigation tabs. */
-    #editorPanel .tabbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch; }
-    #editorPanel .tab-button { width:100%; min-width:0; max-width:none; min-height:42px; padding:8px 6px; font-size:clamp(.72rem,2.2vw,.9rem); white-space:nowrap; }
-    #publicPanel .tabbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    #publicPanel .tab-button { width:100%; min-width:0; max-width:none; padding:8px 8px; font-size:.86rem; }
-    @media(max-width:360px) { #editorPanel .tab-button { font-size:.68rem; letter-spacing:-.02em; padding-inline:3px; } }
-    /* Optional user-selected photo theme with a readability overlay. */
-    body.theme-image {
-      background-image:linear-gradient(145deg,rgba(12,14,19,.78),rgba(18,16,23,.76)),var(--theme-image) !important;
-      background-size:cover !important; background-position:center center !important; background-repeat:no-repeat !important; background-attachment:fixed !important;
-    }
-    body.theme-image .panel { background:linear-gradient(145deg,rgba(35,35,45,.88),rgba(22,23,31,.88)); backdrop-filter:blur(18px); }
-    body.theme-image .side-menu { background:linear-gradient(160deg,rgba(38,37,48,.97),rgba(19,21,28,.98)); }
-</style>
+  </style>
 </head>
 <body>
-  <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
-    <div class="nfc-loader-content">
-      <div class="nfc-loader-mark"><span class="nfc-loader-heart">♡</span></div>
-      <p class="nfc-loader-wordmark">YOYI</p>
-      <p class="nfc-loader-welcome">welcome to my digital space</p>
-      <div class="nfc-loader-track"></div>
-      <p class="nfc-loader-caption">Preparing your space</p>
+
+  <div id="profileLoadingOverlay" class="hidden" role="status" aria-live="polite" aria-label="Loading public profile">
+    <div class="profile-loading-card">
+      <div class="profile-loading-logo">YOYI</div>
+      <div class="profile-loading-heart" aria-hidden="true">♡</div>
+      <p class="profile-loading-title">welcome to my digital space</p>
+      <div class="profile-loading-track" aria-hidden="true"></div>
+      <p class="profile-loading-caption">Loading profile</p>
     </div>
   </div>
+
   <div class="wrap">
     <header>
       <div>
@@ -409,10 +287,7 @@
     <div id="menuOverlay" class="menu-overlay"></div>
     <aside id="yoyiSideMenu" class="side-menu" aria-label="YOYI menu" aria-hidden="true">
       <div class="menu-top"><div class="menu-brand">YOYI <span aria-hidden="true">♡</span></div><button id="menuClose" class="secondary menu-close" type="button" aria-label="Close menu">×</button></div>
-      <p class="menu-section-title">Account</p>
-      <button id="adminToggle" class="menu-action hidden" type="button"><span aria-hidden="true">♙</span><span>Admin</span><span style="margin-left:auto">›</span></button>
-      <button id="settingsToggle" class="menu-action hidden" type="button"><span aria-hidden="true">⚙</span><span>Settings</span><span style="margin-left:auto">›</span></button>
-      <p class="menu-section-title" style="margin-top:18px">Appearance</p>
+      <p class="menu-section-title">Settings</p>
       <button id="themeToggle" class="menu-action" type="button" aria-expanded="false" aria-controls="themePanel"><span aria-hidden="true">◐</span><span>Theme</span><span style="margin-left:auto">›</span></button>
       <div id="themePanel" class="theme-panel hidden">
         <button id="themeBack" class="menu-action theme-back" type="button">← Back to menu</button>
@@ -431,12 +306,6 @@
           <div><label for="themeTextColor">Text / letters</label><input id="themeTextColor" type="color" value="#f4f6f9" /></div>
         </div>
         <button id="applyCustomTheme" class="menu-action" type="button">Apply custom colors</button>
-        <h3>Photo theme</h3>
-        <p class="muted small">Use a favorite photo as your YOYI background. A dark overlay keeps the text and buttons easy to read. When signed in, this photo is saved to your public profile so visitors can see it too.</p>
-        <label for="themeImageFile">Choose a theme photo</label>
-        <input id="themeImageFile" type="file" accept="image/png,image/jpeg,image/webp" />
-        <div class="actions"><button id="removeThemeImageBtn" class="secondary" type="button">Remove photo theme</button></div>
-        <div id="themeImageMessage" class="message" role="status" aria-live="polite"></div>
         <h3>Profile design</h3>
         <div class="theme-options">
           <button class="theme-choice" type="button" data-design="classic">Classic</button>
@@ -451,94 +320,6 @@
     </aside>
 
     <main>
-      <section id="settingsPanel" class="panel hidden" aria-labelledby="settingsTitle">
-        <div class="settings-backbar"><button id="settingsBackBtn" class="secondary" type="button">← Back to profile</button></div>
-        <h1 id="settingsTitle">Settings ♡</h1>
-        <p class="muted">Manage your YOYI account, password, and security preferences.</p>
-        <section class="section">
-          <h2>Account information</h2>
-          <div class="grid">
-            <div><label>Email address</label><input id="settingsEmail" type="text" readonly /></div>
-            <div><label>YOYI Account ID</label><input id="settingsUid" type="text" readonly /></div>
-            <div class="full"><p id="accountCreatedInfo" class="muted small">Account details are loaded from your signed-in session.</p></div>
-          </div>
-        </section>
-        <section class="section">
-          <h2>Change password</h2>
-          <p class="muted small">For security, confirm your current password before choosing a new one.</p>
-          <div class="grid">
-            <div class="full"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" /></div>
-            <div><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Create a strong password" />
-              <p id="newPasswordHint" class="muted small">At least 8 characters, uppercase and lowercase letters, a number, and a special character.</p></div>
-            <div><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" placeholder="Repeat new password" /></div>
-          </div>
-          <div class="actions"><button id="changePasswordBtn" type="button">Update password</button><button id="resetPasswordBtn" class="secondary" type="button">Send password reset email</button></div>
-          <div id="passwordSettingsMessage" class="message" role="status"></div>
-        </section>
-        <section class="section">
-          <h2>Where you're logged in</h2>
-          <div class="nfc-card-item"><strong id="currentDeviceName">This device</strong><p id="currentDeviceDetails" class="muted small"></p><p class="muted small">This page can identify this browser only. Firebase's client SDK does not provide a reliable list of every active device session.</p></div>
-          <div class="actions"><button id="settingsSignOutBtn" class="secondary" type="button">Sign out on this device</button><button id="signOutOtherBtn" class="secondary" type="button">Sign out other devices</button></div>
-          <div id="sessionSettingsMessage" class="message" role="status"></div>
-        </section>
-        <section class="section">
-          <h2>Login &amp; security</h2>
-          <p class="muted small">Use a unique password and keep your email account secure. You can request a password reset email at any time.</p>
-          <div class="actions"><button id="securityResetBtn" class="secondary" type="button">Email me a password reset link</button></div>
-        </section>
-        <section class="section">
-          <h2>Recent security activity</h2>
-          <p class="muted small">A local activity log for this browser only. It is not a complete or tamper-proof account security history.</p>
-          <div id="securityActivityList" class="nfc-list"><p class="muted small">No activity recorded on this browser yet.</p></div>
-        </section>
-        <section class="section">
-          <h2>Appearance</h2>
-          <p class="muted small">Your theme and profile design can still be changed using Theme in the menu.</p>
-          <button id="settingsThemeBtn" class="secondary" type="button">Open Theme settings</button>
-        </section>
-        <section class="section">
-          <h2>Download your data</h2>
-          <p class="muted small">Download a JSON copy of your profile, saved QR entries, and basic NFC card records available to your account.</p>
-          <button id="downloadAccountDataBtn" type="button">Download my YOYI data</button>
-          <div id="dataExportMessage" class="message" role="status"></div>
-        </section>
-        <section class="section">
-          <h2>Delete account</h2>
-          <p class="muted small">Account deletion is not enabled here yet. On the current Firebase client-only setup, deleting the sign-in account alone would leave profile, QR, and NFC records behind. We won't delete anything partially or leave your data orphaned.</p>
-          <p class="muted small">A complete deletion flow needs a secure, coordinated cleanup process before this option can safely be activated.</p>
-          <button id="deleteAccountInfoBtn" class="danger" type="button">Account deletion information</button>
-          <div id="deleteAccountMessage" class="message" role="status"></div>
-        </section>
-      </section>
-      <section id="adminPanel" class="panel hidden" aria-labelledby="adminTitle">
-        <div class="settings-backbar"><button id="adminBackBtn" class="secondary" type="button">← Back to profile</button></div>
-        <h1 id="adminTitle">YOYI Admin ♡</h1>
-        <p class="muted">Manage NFC registration permissions and registered YOYI cards.</p>
-        <section class="section">
-          <h2>Registration access management</h2>
-          <p class="muted small">Enter the user's YOYI Account ID (UID), available in their Settings. This grants permission to register and write new blank NFC cards only. It does not make them an Admin.</p>
-          <div class="grid">
-            <div class="full"><label for="adminAccessUidInput">User YOYI Account ID</label><input id="adminAccessUidInput" autocomplete="off" placeholder="Paste the user's Account ID / UID" /></div>
-          </div>
-          <div class="actions"><button id="grantRegistrationAccessBtn" type="button">Grant registration access</button><button id="refreshRegistrationAccessBtn" class="secondary" type="button">Refresh users</button></div>
-          <div id="adminAccessMessage" class="message" role="status"></div>
-          <h3 class="section">Users with registration access</h3>
-          <div id="adminAccessList" class="nfc-list"><p class="muted small">Loading access list...</p></div>
-        </section>
-        <section class="section" style="border-top:1px solid var(--line);padding-top:18px">
-          <h2>Blank NFC card registration</h2>
-          <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
-          <button id="adminWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
-          <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
-        </section>
-        <section class="section" style="border-top:1px solid var(--line);padding-top:18px">
-          <h2>All registered NFC cards</h2>
-          <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
-          <div class="actions"><button id="refreshAdminNfcCardsBtn" class="secondary" type="button">Refresh all cards</button></div>
-          <div id="adminNfcCardsMessage" class="message" role="status"></div>
-          <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open Admin to load registered cards.</p></div>
-        </section>
-      </section>
       <section id="authPanel" class="panel">
         <h1>Welcome to YOYI</h1>
         <p class="muted">Create an account or log in to personalize your YOYI profile.</p>
@@ -549,16 +330,14 @@
           </div>
           <div class="full">
             <label for="authPassword">Password</label>
-            <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Enter your password" />
-            <p id="authPasswordHint" class="muted small">For new accounts: 8+ characters with uppercase, lowercase, a number, and a special character.</p>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
           </div>
         </div>
         <div class="actions">
           <button id="loginBtn">Log in</button>
           <button id="registerBtn" class="secondary">Create account</button>
         </div>
-        <div class="auth-recovery-row"><button id="forgotPasswordBtn" class="text-button" type="button">Forgot password?</button></div>
-        <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+        <div id="authMessage" class="message" role="status"></div>
       </section>
       <section id="editorPanel" class="panel hidden">
         <div id="editorProfileBanner" class="profile-banner">
@@ -573,7 +352,6 @@
         <div id="personalTab" class="tab-content">
           <h1>Personal information ♡</h1>
           <p class="muted">Add the details you want people to see when they tap your YOYI NFC card.</p>
-          <p class="privacy-note muted small">Your name, bio, profile photo and background photo are part of your public identity. You can choose who sees your contact details, social accounts and game IDs below. Private details are stored separately and can only be read by your signed-in account.</p>
           <div class="grid section">
             <div>
               <label for="displayName">Name / nickname</label>
@@ -618,12 +396,6 @@
             <h2>Your YOYI NFC card ♡</h2>
             <p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p>
             <div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div>
-            <section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px">
-              <h2>NFC card registration access ♡</h2>
-              <p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p>
-              <button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
-              <div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div>
-            </section>
           </div>
         </div>
 
@@ -675,6 +447,7 @@
         <div class="tabbar" role="tablist" aria-label="Public profile sections">
           <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
+          <button id="publicAdminTabBtn" class="tab-button secondary hidden" type="button" role="tab" aria-selected="false">Admin</button>
         </div>
         <div id="publicPersonalTab" class="tab-content">
           <section id="publicWebsiteGroup" class="section">
@@ -692,6 +465,23 @@
           <div id="publicQrList" class="grid"></div>
           <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
         </section>
+        <section id="publicAdminSection" class="tab-content hidden">
+          <h2>YOYI Admin ♡</h2>
+          <p class="muted small">Developer-only controls for your YOYI account.</p>
+          <div id="developerPanel" class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h3>Blank NFC card registration</h3>
+            <p class="muted small">Create a unique card record, then write its private activation link to the blank NFC card. The customer creates their own account when they tap it.</p>
+            <button id="writeRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button>
+            <div id="registerNfcMessage" class="message" role="status" aria-live="polite"></div>
+          </div>
+          <div class="section" style="border-top:1px solid var(--line);padding-top:18px">
+            <h3>All registered NFC cards</h3>
+            <p class="muted small">Admin-only overview of registered cards and their assignment status.</p>
+            <div class="actions"><button id="refreshAdminNfcCardsBtn" class="secondary" type="button">Refresh all cards</button></div>
+            <div id="adminNfcCardsMessage" class="message" role="status"></div>
+            <div id="adminNfcCardsList" class="nfc-list"><p class="muted small">Open this tab to load registered cards.</p></div>
+          </div>
+        </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
       </section>
@@ -704,12 +494,11 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      onAuthStateChanged, signOut, updatePassword, reauthenticateWithCredential,
-      EmailAuthProvider, sendPasswordResetEmail
+      onAuthStateChanged, signOut
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, serverTimestamp,
-      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, runTransaction, onSnapshot
+      collection, addDoc, getDocs, query, where, updateDoc, deleteDoc, runTransaction
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -737,9 +526,6 @@
     let currentUser = null;
     let currentProfile = null;
     let editingQrId = null;
-    let canRegisterNfc = false;
-    let currentPrivateProfile = {};
-    let registrationPermissionUnsubscribe = null;
     const pageParams = new URLSearchParams(window.location.search);
     const isRegisterMode = pageParams.has("register");
     const pendingCardToken = pageParams.get("card");
@@ -763,16 +549,18 @@
     }
     function show(id) { $(id).classList.remove("hidden"); }
     function hide(id) { $(id).classList.add("hidden"); }
-    function finishNfcLoading() {
-      const loader = $("nfcLoadingScreen");
-      document.documentElement.classList.remove("nfc-pending");
-      // Let the Loading Profile screen fade away before removing it from layout.
-      if (loader) window.setTimeout(() => { loader.style.display = "none"; }, 500);
+    function showProfileLoading() {
+      const overlay = $("profileLoadingOverlay");
+      if (overlay) overlay.classList.remove("hidden");
+    }
+    function hideProfileLoading() {
+      const overlay = $("profileLoadingOverlay");
+      if (overlay) overlay.classList.add("hidden");
     }
     // Avoid showing the login panel while Firebase checks an NFC card link.
     // Claimed cards will open the public profile directly; blank cards will
     // reveal the login/create-account panel after the card status is checked.
-    if (pendingCardToken) hide("authPanel");
+    if (pendingCardToken) { hide("authPanel"); showProfileLoading(); }
     function safeUrl(value) {
       try { const u = new URL(value); return ["http:","https:"].includes(u.protocol) ? u.href : ""; }
       catch { return ""; }
@@ -783,39 +571,10 @@
       return url.href;
     }
     function clean(value) { return String(value || "").trim(); }
-    function passwordRequirements(password) {
-      const value = String(password || "");
-      return [
-        { label: "At least 8 characters", ok: value.length >= 8 },
-        { label: "One uppercase letter (A–Z)", ok: /[A-Z]/.test(value) },
-        { label: "One lowercase letter (a–z)", ok: /[a-z]/.test(value) },
-        { label: "One number (0–9)", ok: /[0-9]/.test(value) },
-        { label: "One special character (e.g. @, #, !)", ok: /[^A-Za-z0-9]/.test(value) }
-      ];
-    }
-    function isStrongPassword(password) {
-      return passwordRequirements(password).every(rule => rule.ok);
-    }
-    function passwordRequirementsMessage(password) {
-      return passwordRequirements(password).filter(rule => !rule.ok).map(rule => rule.label).join(", ");
-    }
-    function updatePasswordHint(inputId, hintId) {
-      const input = $(inputId), hint = $(hintId);
-      if (!input || !hint) return;
-      if (!input.value) {
-        hint.textContent = "At least 8 characters, uppercase and lowercase letters, a number, and a special character.";
-        hint.classList.remove("success-text");
-        return;
-      }
-      const missing = passwordRequirementsMessage(input.value);
-      hint.textContent = missing ? "Still needed: " + missing + "." : "Strong password — all requirements met.";
-      hint.classList.toggle("success-text", !missing);
-    }
 
     const sideMenu = $("yoyiSideMenu");
     const menuOverlay = $("menuOverlay");
     function setMenuOpen(open) {
-      if (!open) showThemePanel(false);
       sideMenu.classList.toggle("open", open);
       menuOverlay.classList.toggle("open", open);
       sideMenu.setAttribute("aria-hidden", String(!open));
@@ -825,58 +584,11 @@
     function syncDrawerAuth(user) {
       $("drawerLogin").classList.toggle("hidden", !!user);
       $("drawerLogout").classList.toggle("hidden", !user);
-      $("settingsToggle").classList.toggle("hidden", !user);
-      $("adminToggle").classList.toggle("hidden", !(user && user.uid === ADMIN_UID));
     }
     function showThemePanel(open) {
       $("themePanel").classList.toggle("hidden", !open);
       $("themeToggle").setAttribute("aria-expanded", String(open));
     }
-    // Name, bio, profile photo and cover image are always public identity basics.
-    // Privacy selectors remain available for contact, social and game details only.
-    const alwaysPublicProfileFields = ["displayName", "photoURL", "backgroundURL", "bioText"];
-    const profileVisibilityFields = fields.filter(id => !alwaysPublicProfileFields.includes(id));
-    function addPrivacyControls() {
-      for (const fieldId of profileVisibilityFields) {
-        const inputId = fieldId === "photoURL" ? "profileImageFile" : fieldId === "backgroundURL" ? "backgroundImageFile" : fieldId;
-        const input = $(inputId);
-        if (!input || !input.parentElement || input.parentElement.querySelector(`[data-visibility-for="${fieldId}"]`)) continue;
-        const wrap = document.createElement("div");
-        wrap.className = "privacy-control";
-        const label = document.createElement("label");
-        label.textContent = "Who can see this?";
-        label.htmlFor = `visibility-${fieldId}`;
-        const select = document.createElement("select");
-        select.id = `visibility-${fieldId}`;
-        select.dataset.visibilityFor = fieldId;
-        select.innerHTML = '<option value="public">Public</option><option value="private">Private</option>';
-        wrap.append(label, select);
-        input.parentElement.append(wrap);
-      }
-    }
-    function readProfileVisibility() {
-      const visibility = {};
-      for (const fieldId of profileVisibilityFields) {
-        const control = document.querySelector(`[data-visibility-for="${fieldId}"]`);
-        visibility[fieldId] = control?.value === "private" ? "private" : "public";
-      }
-      return visibility;
-    }
-    function applyProfileVisibility(visibility = {}) {
-      for (const fieldId of profileVisibilityFields) {
-        const control = document.querySelector(`[data-visibility-for="${fieldId}"]`);
-        if (control) control.value = visibility[fieldId] === "private" ? "private" : "public";
-      }
-    }
-    function buildPublicProfileData(allData, visibility = readProfileVisibility()) {
-      const publicData = {};
-      for (const fieldId of alwaysPublicProfileFields) publicData[fieldId] = clean(allData[fieldId]);
-      for (const fieldId of profileVisibilityFields) {
-        if (visibility[fieldId] !== "private") publicData[fieldId] = clean(allData[fieldId]);
-      }
-      return publicData;
-    }
-    addPrivacyControls();
     const themePresets = {
       graphite: { bg:"#202329", text:"#e2e5e9", accent:"#8995a5", accent2:"#687383", muted:"#a6adb7", line:"rgba(145,157,174,.22)", panel:"linear-gradient(145deg,rgba(111,124,143,.19),rgba(35,40,48,.62))", menu:"linear-gradient(160deg,#303640,#20242b)", button:"linear-gradient(135deg,#414955,#303741)", choice:"rgba(145,157,174,.12)", page:"linear-gradient(145deg,#202329 0%,#303640 52%,#191c21 100%)" },
       rosewood: { bg:"#30232b", text:"#eee3e8", accent:"#b77b96", accent2:"#89566d", muted:"#c0aab4", line:"rgba(183,123,150,.23)", panel:"linear-gradient(145deg,rgba(151,91,119,.22),rgba(57,39,49,.62))", menu:"linear-gradient(160deg,#49313e,#2a2027)", button:"linear-gradient(135deg,#674557,#503443)", choice:"rgba(183,123,150,.13)", page:"linear-gradient(145deg,#30232b 0%,#49313e 52%,#211a20 100%)" },
@@ -912,142 +624,11 @@
       document.querySelectorAll("[data-design]").forEach(b=>b.classList.toggle("active", b.dataset.design===design));
       if (save) { try { const old=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"{}"); localStorage.setItem("yoyi-theme-settings", JSON.stringify({...old,design})); } catch {} }
     }
-    function recordSecurityActivity(action) {
-      if (!currentUser) return;
-      try {
-        const key = "yoyi-security-activity-" + currentUser.uid;
-        const items = JSON.parse(localStorage.getItem(key) || "[]");
-        items.unshift({ action, at: new Date().toISOString(), device: navigator.userAgent });
-        localStorage.setItem(key, JSON.stringify(items.slice(0, 12)));
-      } catch {}
-      renderSecurityActivity();
-    }
-    function renderSecurityActivity() {
-      const box = $("securityActivityList");
-      if (!box || !currentUser) return;
-      box.replaceChildren();
-      let items = [];
-      try { items = JSON.parse(localStorage.getItem("yoyi-security-activity-" + currentUser.uid) || "[]"); } catch {}
-      if (!items.length) { const p=document.createElement("p"); p.className="muted small"; p.textContent="No activity recorded on this browser yet."; box.append(p); return; }
-      for (const item of items) {
-        const card=document.createElement("div"); card.className="nfc-card-item";
-        const title=document.createElement("strong"); title.textContent=item.action;
-        const detail=document.createElement("p"); detail.className="muted small";
-        const date=new Date(item.at); detail.textContent=Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString();
-        card.append(title,detail); box.append(card);
-      }
-    }
-    function populateSettings() {
-      if (!currentUser) return;
-      $("settingsEmail").value = currentUser.email || "Not available";
-      $("settingsUid").value = currentUser.uid;
-      const created = currentUser.metadata?.creationTime;
-      $("accountCreatedInfo").textContent = created ? "Account created: " + new Date(created).toLocaleString() : "Account creation date is unavailable.";
-      const ua=navigator.userAgent || "Browser details unavailable";
-      let device="Browser session";
-      if (/Android/i.test(ua)) device="Android device";
-      else if (/iPhone|iPad|iPod/i.test(ua)) device="Apple mobile device";
-      else if (/Windows/i.test(ua)) device="Windows computer";
-      else if (/Macintosh|Mac OS/i.test(ua)) device="Mac computer";
-      $("currentDeviceName").textContent=device+" · Current session";
-      $("currentDeviceDetails").textContent=ua;
-      renderSecurityActivity();
-    }
-    async function sendSettingsPasswordReset() {
-      if (!currentUser?.email) return message("passwordSettingsMessage", "Your account does not have an email address for password reset.", "error");
-      try { await sendPasswordResetEmail(auth, currentUser.email); message("passwordSettingsMessage", "Password reset email sent to " + currentUser.email + ". Check your inbox and spam folder.", "success"); recordSecurityActivity("Password reset email requested"); }
-      catch (e) { message("passwordSettingsMessage", e.message, "error"); }
-    }
-    async function changeSettingsPassword() {
-      const oldPass=$("currentPassword").value, next=$("newPassword").value, confirmNext=$("confirmNewPassword").value;
-      if (!currentUser?.email) return message("passwordSettingsMessage", "Please sign in again before changing your password.", "error");
-      if (!oldPass || !next) return message("passwordSettingsMessage", "Enter your current and new passwords.", "error");
-      if (!isStrongPassword(next)) return message("passwordSettingsMessage", "Your new password is not strong enough. Please use at least 8 characters, uppercase and lowercase letters, a number, and a special character. Missing: " + passwordRequirementsMessage(next) + ".", "error");
-      if (next !== confirmNext) return message("passwordSettingsMessage", "The new passwords do not match.", "error");
-      const btn=$("changePasswordBtn"); btn.disabled=true;
-      try {
-        const credential=EmailAuthProvider.credential(currentUser.email,oldPass);
-        await reauthenticateWithCredential(currentUser,credential);
-        await updatePassword(currentUser,next);
-        $("currentPassword").value=""; $("newPassword").value=""; $("confirmNewPassword").value="";
-        message("passwordSettingsMessage", "Your password has been updated successfully.", "success");
-        recordSecurityActivity("Password changed on this device");
-      } catch(e) { message("passwordSettingsMessage", e.code==="auth/wrong-password" || e.code==="auth/invalid-credential" ? "Your current password is incorrect. Please try again." : e.message, "error"); }
-      finally { btn.disabled=false; }
-    }
-    async function downloadAccountData() {
-      if (!currentUser) return;
-      const btn=$("downloadAccountDataBtn"); btn.disabled=true;
-      try {
-        const uid=currentUser.uid;
-        const profileSnap=await getDoc(doc(db,"profiles",uid));
-        const privateProfileSnap=await getDoc(doc(db,"profiles",uid,"private","profile"));
-        const qrSnap=await getDocs(collection(db,"profiles",uid,"qrs"));
-        const cardsSnap=await getDocs(query(collection(db,"nfcCards"),where("ownerUid","==",uid)));
-        const cards=cardsSnap.docs.map(d=>{ const v=d.data(); return { recordId:d.id, cardId:v.cardId||null, status:v.status||null, createdAt:v.createdAt?.toDate?.()?.toISOString?.()||null }; });
-        const payload={ exportedAt:new Date().toISOString(), account:{ email:currentUser.email||null, uid, createdAt:currentUser.metadata?.creationTime||null }, profile:profileSnap.exists()?profileSnap.data():null, privateProfile:privateProfileSnap.exists()?privateProfileSnap.data():null, qrCodes:qrSnap.docs.map(d=>({id:d.id,...d.data()})), nfcCards:cards };
-        const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-        const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="YOYI-account-data.json"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        message("dataExportMessage", "Your YOYI data export has been downloaded.", "success"); recordSecurityActivity("Account data downloaded");
-      } catch(e) { message("dataExportMessage", "Unable to export all account data: "+e.message, "error"); }
-      finally { btn.disabled=false; }
-    }
-
-    function applyThemeImage(dataUrl, save=true) {
-      if (!dataUrl || !dataUrl.startsWith("data:image/")) return;
-      document.body.style.setProperty("--theme-image", `url("${dataUrl}")`);
-      document.body.classList.add("theme-image");
-      if (save) {
-        try { localStorage.setItem("yoyi-theme-image", dataUrl); }
-        catch { message("themeImageMessage", "This photo is too large for this browser's local storage. Choose a smaller photo.", "error"); }
-      }
-    }
-    function clearThemeImageDisplay() {
-      document.body.classList.remove("theme-image");
-      document.body.style.removeProperty("--theme-image");
-    }
-    async function syncThemeImageToProfile(dataUrl) {
-      if (!currentUser) return;
-      if (dataUrl && dataUrl.length > 500000) throw new Error("This photo is too large to sync safely. Please choose a smaller image.");
-      const profileRef = doc(db, "profiles", currentUser.uid);
-      const existingSnap = await getDoc(profileRef);
-      const existingData = existingSnap.exists() ? existingSnap.data() : {};
-      const estimatedSize = JSON.stringify({ ...existingData, themeImage: dataUrl || null }).length;
-      if (estimatedSize > 900000) throw new Error("Your profile already contains large images or information. Choose a smaller theme photo to stay within the free Firestore limit.");
-      await setDoc(profileRef, {
-        themeImage: dataUrl || null,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-    async function removeThemeImage() {
-      clearThemeImageDisplay();
-      try { localStorage.removeItem("yoyi-theme-image"); } catch {}
-      if ($("themeImageFile")) $("themeImageFile").value = "";
-      try {
-        if (currentUser) await syncThemeImageToProfile(null);
-        message("themeImageMessage", currentUser ? "Photo theme removed from your public profile. Visitors will now see your regular YOYI theme." : "Photo theme removed from this device.", "success");
-      } catch (error) {
-        message("themeImageMessage", "The photo was removed on this device, but we couldn't update your public profile: " + error.message, "error");
-      }
-    }
-    async function createCompressedThemeImage(file) {
-      if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error("Choose a JPG, PNG, or WEBP image.");
-      const source = await new Promise((resolve,reject) => { const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error("Unable to read this photo.")); reader.readAsDataURL(file); });
-      const img = await new Promise((resolve,reject) => { const image=new Image(); image.onload=()=>resolve(image); image.onerror=()=>reject(new Error("Unable to open this photo.")); image.src=source; });
-      const scale=Math.min(1,1400/Math.max(img.width,img.height));
-      const canvas=document.createElement("canvas"); canvas.width=Math.max(1,Math.round(img.width*scale)); canvas.height=Math.max(1,Math.round(img.height*scale));
-      const ctx=canvas.getContext("2d"); if(!ctx) throw new Error("Photo processing is unavailable in this browser.");
-      ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      return canvas.toDataURL("image/jpeg",.72);
-    }
-
     function loadThemeSettings() {
       try {
         const saved=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"null");
         if (saved?.bg && saved?.text) applyThemeColors(saved.bg,saved.text,saved.accent,false,saved.palette || null);
         if (saved?.design) setProfileDesign(saved.design,false);
-        const savedImage = localStorage.getItem("yoyi-theme-image");
-        if (savedImage && savedImage.startsWith("data:image/")) applyThemeImage(savedImage, false);
       } catch {}
       setProfileDesign(getProfileDesign(),false);
     }
@@ -1057,66 +638,6 @@
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenuOpen(false); });
     $("themeToggle").addEventListener("click", () => showThemePanel($("themePanel").classList.contains("hidden")));
     $("themeBack").addEventListener("click", () => showThemePanel(false));
-    $("themeImageFile").addEventListener("change", async (event) => {
-      const file=event.target.files?.[0]; if(!file) return;
-      const input=event.target; input.disabled=true;
-      try {
-        const compressed=await createCompressedThemeImage(file);
-        if (compressed.length > 500000) throw new Error("This photo is still too large after compression. Please choose a smaller photo.");
-        applyThemeImage(compressed,true);
-        if (currentUser) {
-          await syncThemeImageToProfile(compressed);
-          message("themeImageMessage", "Photo theme saved to your public profile. Visitors can now see it too! ❤️", "success");
-        } else {
-          message("themeImageMessage", "Photo theme applied on this device. Sign in to publish it on your profile.", "success");
-        }
-      }
-      catch(error) { message("themeImageMessage", error.message || "Unable to apply this photo.", "error"); }
-      finally { input.disabled=false; }
-    });
-    $("removeThemeImageBtn").addEventListener("click", removeThemeImage);
-    function openSettings() {
-      if (!currentUser) return;
-      setMenuOpen(false);
-      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("adminPanel");
-      show("settingsPanel");
-      populateSettings();
-    }
-    $("settingsToggle").addEventListener("click", openSettings);
-    function openAdminPanel() {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
-      setMenuOpen(false);
-      hide("authPanel"); hide("editorPanel"); hide("publicPanel"); hide("settingsPanel");
-      show("adminPanel");
-      loadRegistrationAccessList();
-      loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
-    }
-    $("adminToggle").addEventListener("click", openAdminPanel);
-    $("adminBackBtn").addEventListener("click", () => {
-      hide("adminPanel");
-      if (currentUser?.uid === ADMIN_UID) loadEditor(currentUser);
-    });
-    $("settingsBackBtn").addEventListener("click", () => {
-      hide("settingsPanel");
-      if (currentUser) loadEditor(currentUser);
-    });
-    $("settingsThemeBtn").addEventListener("click", () => {
-      hide("settingsPanel");
-      setMenuOpen(true);
-      $("themePanel").classList.remove("hidden");
-      $("themeToggle").setAttribute("aria-expanded", "true");
-    });
-    $("settingsSignOutBtn").addEventListener("click", async () => {
-      try { await signOut(auth); } catch (e) { message("sessionSettingsMessage", e.message, "error"); }
-    });
-    $("signOutOtherBtn").addEventListener("click", () => message("sessionSettingsMessage", "This cannot be securely performed from the Firebase client-only setup. Only this device can be signed out here; other-device session revocation requires a trusted server-side process.", "error"));
-    $("resetPasswordBtn").addEventListener("click", sendSettingsPasswordReset);
-    $("securityResetBtn").addEventListener("click", sendSettingsPasswordReset);
-    $("changePasswordBtn").addEventListener("click", changeSettingsPassword);
-    $("authPassword").addEventListener("input", () => updatePasswordHint("authPassword", "authPasswordHint"));
-    $("newPassword").addEventListener("input", () => updatePasswordHint("newPassword", "newPasswordHint"));
-    $("downloadAccountDataBtn").addEventListener("click", downloadAccountData);
-    $("deleteAccountInfoBtn").addEventListener("click", () => message("deleteAccountMessage", "No data was deleted. A complete and safe delete-account workflow is not available in this client-only version.", "error"));
     document.querySelectorAll("[data-preset]").forEach(button => button.addEventListener("click", () => {
       const t=themePresets[button.dataset.preset];
       applyThemeColors(t.bg,t.text,t.accent,true,t);
@@ -1126,7 +647,7 @@
     document.querySelectorAll("[data-design]").forEach(button => button.addEventListener("click", () => setProfileDesign(button.dataset.design)));
     $("drawerLogin").addEventListener("click", () => {
       setMenuOpen(false);
-      hide("publicPanel"); hide("editorPanel"); hide("settingsPanel"); show("authPanel");
+      hide("publicPanel"); hide("editorPanel"); show("authPanel");
       if ($("authEmail")) $("authEmail").focus();
     });
     $("drawerLogout").addEventListener("click", async () => {
@@ -1184,9 +705,11 @@
     function setPublicTab(tab) {
       const personal = tab === "personal";
       const qr = tab === "qr";
+      const admin = tab === "admin";
       $("publicPersonalTab").classList.toggle("hidden", !personal);
       $("publicQrSection").classList.toggle("hidden", !qr);
-      for (const [id, active] of [["publicPersonalTabBtn", personal], ["publicQrTabBtn", qr]]) {
+      $("publicAdminSection").classList.toggle("hidden", !admin);
+      for (const [id, active] of [["publicPersonalTabBtn", personal], ["publicQrTabBtn", qr], ["publicAdminTabBtn", admin]]) {
         const button = $(id);
         button.classList.toggle("active", active);
         button.classList.toggle("secondary", !active);
@@ -1200,6 +723,7 @@
     $("refreshAdminNfcCardsBtn").addEventListener("click", () => loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true));
     $("publicPersonalTabBtn").addEventListener("click", () => setPublicTab("personal"));
     $("publicQrTabBtn").addEventListener("click", () => setPublicTab("qr"));
+    $("publicAdminTabBtn").addEventListener("click", () => { setPublicTab("admin"); loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true); });
     async function previewProfilePhoto(dataUrl) {
       $("editorHexAvatar").replaceChildren();
       if (dataUrl) {
@@ -1272,12 +796,10 @@
 
     $("registerBtn").addEventListener("click", async () => {
       const email = clean($("authEmail").value), password = $("authPassword").value;
-      if (!email) return message("authMessage", "Enter a valid email address.", "error");
-      if (!isStrongPassword(password)) return message("authMessage", "Please create a stronger password. Use at least 8 characters, uppercase and lowercase letters, a number, and a special character. Missing: " + passwordRequirementsMessage(password) + ".", "error");
+      if (!email || password.length < 6) return message("authMessage", "Enter a valid email and a password with at least 6 characters.", "error");
       $("registerBtn").disabled = true;
       try {
         await createUserWithEmailAndPassword(auth, email, password);
-        recordSecurityActivity("YOYI account created");
         message("authMessage", "Account created! You can now build your profile.", "success");
       } catch (e) { message("authMessage", e.message, "error"); }
       finally { $("registerBtn").disabled = false; }
@@ -1287,69 +809,28 @@
       const email = clean($("authEmail").value), password = $("authPassword").value;
       if (!email || !password) return message("authMessage", "Enter your email and password.", "error");
       $("loginBtn").disabled = true;
-      try { await signInWithEmailAndPassword(auth, email, password); recordSecurityActivity("Signed in on this device"); }
+      try { await signInWithEmailAndPassword(auth, email, password); }
       catch (e) { message("authMessage", e.message, "error"); }
       finally { $("loginBtn").disabled = false; }
     });
 
-    $("forgotPasswordBtn").addEventListener("click", async () => {
-      const email = clean($("authEmail").value);
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return message("authMessage", "Enter your account email address above first, then tap Forgot password?", "error");
-      }
-      const button = $("forgotPasswordBtn");
-      button.disabled = true;
-      try {
-        await sendPasswordResetEmail(auth, email);
-        message("authMessage", "If a YOYI account uses this email, Firebase will send a password-reset link. Check your inbox and spam folder.", "success");
-      } catch (e) {
-        const code = e?.code || "";
-        const friendly = code === "auth/invalid-email" ? "Please check the email address and try again."
-          : code === "auth/too-many-requests" ? "Too many attempts. Please wait a while before trying again."
-          : "We couldn't send the reset email right now. Please check your connection and try again.";
-        message("authMessage", friendly, "error");
-      } finally { button.disabled = false; }
-    });
-
     $("saveBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const allData = {};
-      for (const id of fields) allData[id] = clean($(id).value);
+      const data = {};
+      for (const id of fields) data[id] = clean($(id).value);
       for (const id of ["facebook","instagram","tiktok","youtube","spotify"]) {
-        if (allData[id] && !safeUrl(allData[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
+        if (data[id] && !safeUrl(data[id])) return message("saveMessage", `Please enter a valid https:// link for ${socialLabels[id]}.`, "error");
       }
-      const imagePayloadSize = (allData.photoURL || "").length + (allData.backgroundURL || "").length + (document.body.classList.contains("theme-image") ? (document.body.style.getPropertyValue("--theme-image").length || 0) : 0);
+      const imagePayloadSize = (data.photoURL || "").length + (data.backgroundURL || "").length;
       if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
-      const visibility = readProfileVisibility();
-      const publicData = buildPublicProfileData(allData, visibility);
-      const privateData = {};
-      for (const id of fields) if (visibility[id] === "private") privateData[id] = allData[id];
       $("saveBtn").disabled = true;
       try {
-        const profileRef = doc(db, "profiles", currentUser.uid);
-        const privateRef = doc(db, "profiles", currentUser.uid, "private", "profile");
-        await runTransaction(db, async (tx) => {
-          const existing = await tx.get(profileRef);
-          const profileDoc = {
-            ...publicData,
-            visibility,
-            themeImage: existing.exists() ? (existing.data().themeImage || null) : null,
-            updatedAt: serverTimestamp()
-          };
-          if (existing.exists() && existing.data().createdAt) profileDoc.createdAt = existing.data().createdAt;
-          else profileDoc.createdAt = serverTimestamp();
-          // Replace the public document so fields moved to Private are no longer publicly readable.
-          tx.set(profileRef, profileDoc);
-          if (Object.keys(privateData).length) {
-            tx.set(privateRef, { ...privateData, updatedAt: serverTimestamp() });
-          } else {
-            tx.delete(privateRef);
-          }
-        });
-        currentPrivateProfile = privateData;
-        currentProfile = { ...publicData, ...privateData, visibility };
-        message("saveMessage", "Profile saved successfully! Your private details are stored separately. ❤️", "success");
-        renderProfile(publicData, currentUser.uid);
+        await setDoc(doc(db, "profiles", currentUser.uid), {
+          ...data, updatedAt: serverTimestamp()
+        }, { merge: true });
+        currentProfile = data;
+        message("saveMessage", "Profile saved successfully! ❤️", "success");
+        renderProfile(data, currentUser.uid);
       } catch (e) { message("saveMessage", e.message, "error"); }
       finally { $("saveBtn").disabled = false; }
     });
@@ -1357,8 +838,7 @@
     $("previewBtn").addEventListener("click", () => {
       if (!currentUser) return;
       history.pushState({}, "", profileUrl(currentUser.uid));
-      const visibility = readProfileVisibility();
-      renderProfile(buildPublicProfileData(currentProfile || {}, visibility), currentUser.uid);
+      renderProfile(currentProfile || {}, currentUser.uid);
       hide("editorPanel"); hide("authPanel"); show("publicPanel");
       addBackButton();
     });
@@ -1369,170 +849,12 @@
       return url.href;
     }
 
-    async function setNfcWriteStatus(token, status, errorText = "") {
-      const cardRef = doc(db, "nfcCards", token);
-      await updateDoc(cardRef, {
-        writeStatus: status,
-        writtenAt: status === "written" ? serverTimestamp() : null,
-        writeError: errorText ? String(errorText).slice(0, 240) : ""
-      });
+    async function writeCardActivationLink(token) {
+      if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
+      if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
+      const ndef = new NDEFReader();
+      await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
     }
-    async function writeCardActivationLink(token, options = {}) {
-      try {
-        if (!window.isSecureContext) throw new Error("NFC writing needs the secure HTTPS YOYI website.");
-        if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
-        const ndef = new NDEFReader();
-        await ndef.write({ records: [{ recordType: "url", data: cardUrlForToken(token) }] });
-        if (options.updateStatus !== false) await setNfcWriteStatus(token, "written");
-      } catch (error) {
-        if (options.updateStatus !== false) {
-          try { await setNfcWriteStatus(token, "failed", error.message || error.name || "NFC write failed"); } catch (statusError) { console.warn("Could not save NFC write failure status:", statusError); }
-        }
-        throw error;
-      }
-    }
-
-    function updateRegistrationPermissionUI(allowed) {
-      canRegisterNfc = Boolean(allowed);
-      const section = $("delegatedRegisterSection");
-      if (section) section.classList.toggle("hidden", !canRegisterNfc || currentUser?.uid === ADMIN_UID);
-      if (!canRegisterNfc && currentUser?.uid !== ADMIN_UID) {
-        const btn = $("delegatedWriteRegisterNfcBtn");
-        if (btn) btn.disabled = true;
-      } else {
-        const btn = $("delegatedWriteRegisterNfcBtn");
-        if (btn) btn.disabled = false;
-      }
-    }
-    function watchNfcRegistrationPermission(user) {
-      if (registrationPermissionUnsubscribe) {
-        registrationPermissionUnsubscribe();
-        registrationPermissionUnsubscribe = null;
-      }
-      if (!user) { updateRegistrationPermissionUI(false); return; }
-      if (user.uid === ADMIN_UID) { updateRegistrationPermissionUI(true); return; }
-      updateRegistrationPermissionUI(false);
-      registrationPermissionUnsubscribe = onSnapshot(
-        doc(db, "nfcRegistrationAccess", user.uid),
-        (snap) => updateRegistrationPermissionUI(snap.exists() && snap.data().canRegister === true),
-        (error) => {
-          console.warn("Unable to watch NFC registration permission:", error);
-          updateRegistrationPermissionUI(false);
-        }
-      );
-    }
-    async function refreshNfcRegistrationPermission() {
-      if (!currentUser) { updateRegistrationPermissionUI(false); return false; }
-      if (currentUser.uid === ADMIN_UID) { updateRegistrationPermissionUI(true); return true; }
-      try {
-        const accessSnap = await getDoc(doc(db, "nfcRegistrationAccess", currentUser.uid));
-        const allowed = accessSnap.exists() && accessSnap.data().canRegister === true;
-        updateRegistrationPermissionUI(allowed);
-        return allowed;
-      } catch (e) {
-        console.warn("Unable to check NFC registration permission:", e);
-        updateRegistrationPermissionUI(false);
-        return false;
-      }
-    }
-
-    async function loadRegistrationAccessList() {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
-      const container = $("adminAccessList");
-      container.replaceChildren();
-      message("adminAccessMessage", "Loading users with registration access...");
-      try {
-        const snap = await getDocs(collection(db, "nfcRegistrationAccess"));
-        if (snap.empty) {
-          const empty = document.createElement("p"); empty.className = "muted small";
-          empty.textContent = "No users have been granted NFC registration access yet."; container.append(empty);
-        }
-        for (const accessDoc of snap.docs) {
-          const uid = accessDoc.id;
-          const data = accessDoc.data();
-          const profileSnap = await getDoc(doc(db, "profiles", uid)).catch(() => null);
-          const displayName = profileSnap?.exists() ? (clean(profileSnap.data().displayName) || "YOYI Member") : "YOYI Member";
-          const item = document.createElement("div"); item.className = "nfc-card-item";
-          const title = document.createElement("h3"); title.textContent = displayName; item.append(title);
-          const idLine = document.createElement("p"); idLine.textContent = `Account ID: ${uid}`; item.append(idLine);
-          const state = document.createElement("p"); state.textContent = data.canRegister === true ? "Registration access: Enabled" : "Registration access: Disabled"; item.append(state);
-          const revoke = document.createElement("button"); revoke.type = "button"; revoke.className = "danger"; revoke.textContent = "Revoke access";
-          revoke.addEventListener("click", async () => {
-            if (!window.confirm(`Revoke NFC registration access for ${displayName}? They will no longer be able to register new blank cards.`)) return;
-            revoke.disabled = true;
-            try {
-              await deleteDoc(doc(db, "nfcRegistrationAccess", uid));
-              message("adminAccessMessage", `Registration access revoked for ${displayName}.`, "success");
-              await loadRegistrationAccessList();
-            } catch (e) { message("adminAccessMessage", e.message || "Unable to revoke access.", "error"); }
-            finally { revoke.disabled = false; }
-          });
-          const actions = document.createElement("div"); actions.className = "actions"; actions.append(revoke); item.append(actions);
-          container.append(item);
-        }
-        message("adminAccessMessage", `${snap.size} user${snap.size === 1 ? "" : "s"} currently have registration access.`, "success");
-      } catch (e) {
-        message("adminAccessMessage", e.message || "Unable to load registration access. Check Firestore Rules.", "error");
-      }
-    }
-
-    $("grantRegistrationAccessBtn").addEventListener("click", async () => {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("adminAccessMessage", "Only the YOYI Admin can grant registration access.", "error");
-      const uid = clean($("adminAccessUidInput").value);
-      if (!uid || uid.length < 20) return message("adminAccessMessage", "Enter a valid user's YOYI Account ID (UID).", "error");
-      if (uid === ADMIN_UID) return message("adminAccessMessage", "The main Admin already has registration access.", "error");
-      const button = $("grantRegistrationAccessBtn"); button.disabled = true;
-      try {
-        const profileSnap = await getDoc(doc(db, "profiles", uid)).catch(() => null);
-        await setDoc(doc(db, "nfcRegistrationAccess", uid), {
-          canRegister: true, grantedAt: serverTimestamp(), grantedBy: currentUser.uid
-        });
-        $("adminAccessUidInput").value = "";
-        const targetName = profileSnap?.exists() ? (clean(profileSnap.data().displayName) || "this user") : "this account";
-        message("adminAccessMessage", `NFC registration access granted to ${targetName}.`, "success");
-        await loadRegistrationAccessList();
-      } catch (e) { message("adminAccessMessage", e.message || "Unable to grant registration access.", "error"); }
-      finally { button.disabled = false; }
-    });
-    $("refreshRegistrationAccessBtn").addEventListener("click", loadRegistrationAccessList);
-
-    async function registerAndWriteNfcCard(button, messageId) {
-      if (!currentUser) return message(messageId, "Please log in first.", "error");
-      if (currentUser.uid !== ADMIN_UID && !(await refreshNfcRegistrationPermission())) return message(messageId, "Your account does not have permission to register new NFC cards. Contact YOYI Admin.", "error");
-      if (!window.isSecureContext) return message(messageId, "NFC writing needs the secure HTTPS YOYI website.", "error");
-      if (!("NDEFReader" in window)) return message(messageId, "Web NFC is unavailable here. Use Chrome on a compatible Android phone.", "error");
-      button.disabled = true;
-      let token = "";
-      try {
-        token = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
-        const counterRef = doc(db, "nfcMeta", "cardCounter");
-        const cardRef = doc(db, "nfcCards", token);
-        const linkRef = doc(db, "nfcCardLinks", token);
-        const cardId = await runTransaction(db, async (tx) => {
-          const counterSnap = await tx.get(counterRef);
-          const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
-          const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
-          tx.set(counterRef, { lastNumber: next, lastToken: token, updatedAt: serverTimestamp() }, { merge: true });
-          tx.set(cardRef, { cardId: nextCardId, status: "blank", ownerUid: null, createdAt: serverTimestamp(), createdBy: currentUser.uid, assignedAt: null, linkVersion: 1, writeStatus: "pending", writtenAt: null, writeError: "" });
-          tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
-          return nextCardId;
-        });
-        message(messageId, `${cardId} registered · NFC writing pending. Hold the blank card near your phone...`);
-        await writeCardActivationLink(token);
-        message(messageId, `Success! ${cardId} is registered and its NFC link was written successfully. Status: Written · Blank / Unassigned. ❤️`, "success");
-        if (currentUser.uid === ADMIN_UID) await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
-      } catch (e) {
-        let explanation = e.message || "The card registration or NFC write did not complete.";
-        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
-        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
-        else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
-        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use the Admin card list to retry writing the NFC link.";
-        const retryHint = token ? (currentUser.uid === ADMIN_UID ? " The card record is marked Failed/Pending; use Write / retry NFC link in the Admin card list. Do not register another card for this same physical tag." : " The card record is marked Failed/Pending. Ask YOYI Admin to retry writing from the Admin card list. Do not register another card for this same physical tag.") : "";
-        message(messageId, explanation + retryHint, "error");
-      } finally { button.disabled = false; }
-    }
-    $("adminWriteRegisterNfcBtn").addEventListener("click", () => registerAndWriteNfcCard($("adminWriteRegisterNfcBtn"), "registerNfcMessage"));
-    $("delegatedWriteRegisterNfcBtn").addEventListener("click", () => registerAndWriteNfcCard($("delegatedWriteRegisterNfcBtn"), "delegatedRegisterNfcMessage"));
 
     function timestampLabel(value) {
       if (!value) return "Not yet";
@@ -1592,17 +914,6 @@
           status.textContent = card.status === "active" ? "Active" : card.status === "blank" ? "Blank / Unassigned" : card.status === "lost" ? "Lost / Replaced" : card.status === "deleted" ? "Deleted" : (card.status || "Unknown");
           item.append(heading, status);
           const created = document.createElement("p"); created.textContent = `Registered: ${timestampLabel(card.createdAt)}`; item.append(created);
-          if (card.status === "blank") {
-            const writeState = clean(card.writeStatus || "pending").toLowerCase();
-            const writeLabel = writeState === "written" ? "Written" : writeState === "failed" ? "Failed · Retry needed" : "Pending · Not confirmed";
-            const writeStatus = document.createElement("span");
-            writeStatus.className = "nfc-status " + (writeState === "written" ? "written" : writeState === "failed" ? "failed" : "pending");
-            writeStatus.textContent = "NFC writing: " + writeLabel;
-            item.append(writeStatus);
-            if (card.writeError && writeState === "failed") {
-              const writeError = document.createElement("p"); writeError.textContent = "Last error: " + clean(card.writeError); item.append(writeError);
-            }
-          }
           if (card.assignedAt) {
             const assigned = document.createElement("p"); assigned.textContent = `Linked: ${timestampLabel(card.assignedAt)}`; item.append(assigned);
           }
@@ -1625,7 +936,7 @@
                 if (!("NDEFReader" in window)) throw new Error("Web NFC is unavailable here. Use Chrome on a compatible Android phone.");
                 const newToken = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
                 message(messageId, `Hold your NEW blank NFC card near your phone to write the replacement link for ${card.cardId}...`);
-                await writeCardActivationLink(newToken, { updateStatus: false });
+                await writeCardActivationLink(newToken);
                 const oldCardRef = doc(db, "nfcCards", cardDoc.id);
                 const oldLinkRef = doc(db, "nfcCardLinks", cardDoc.id);
                 const newCardRef = doc(db, "nfcCards", newToken);
@@ -1645,7 +956,7 @@
                     cardId: oldData.cardId, status: "active", ownerUid: currentUser.uid,
                     createdAt: serverTimestamp(), createdBy: currentUser.uid,
                     assignedAt: serverTimestamp(), linkVersion: Number(oldData.linkVersion || 1) + 1,
-                    writeStatus: "written", writtenAt: serverTimestamp(), writeError: "", replacementOf: cardDoc.id
+                    replacementOf: cardDoc.id
                   });
                   tx.set(newLinkRef, { status: "active", profileUid: currentUser.uid, createdAt: serverTimestamp() });
                 });
@@ -1689,15 +1000,14 @@
           }
           if (showAll && card.status === "blank") {
             const actions = document.createElement("div"); actions.className = "actions";
-            const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = card.writeStatus === "failed" ? "Retry NFC writing" : "Write / retry NFC link";
+            const writeButton = document.createElement("button"); writeButton.type = "button"; writeButton.className = "secondary"; writeButton.textContent = "Write / retry NFC link";
             writeButton.addEventListener("click", async () => {
               writeButton.disabled = true;
               try {
                 await writeCardActivationLink(cardDoc.id);
-                message(messageId, `${card.cardId} NFC link written successfully. Status: Written.`, "success");
-                await loadNfcCards(containerId, messageId, true);
+                message(messageId, `${card.cardId} activation link written successfully.`, "success");
               } catch (e) {
-                message(messageId, (e.message || "Unable to write this NFC card.") + " Status saved as Failed when the card record was accessible. You can retry.", "error");
+                message(messageId, e.message || "Unable to write this NFC card.", "error");
               } finally { writeButton.disabled = false; }
             });
             actions.append(writeButton); item.append(actions);
@@ -1710,6 +1020,47 @@
         message(messageId, e.message || "Unable to load NFC cards. Check Firestore Rules.", "error");
       }
     }
+
+    $("writeRegisterNfcBtn").addEventListener("click", async () => {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return message("registerNfcMessage", "Only the YOYI admin can register blank cards.", "error");
+      if (!window.isSecureContext) return message("registerNfcMessage", "NFC writing needs the secure HTTPS YOYI website.", "error");
+      if (!("NDEFReader" in window)) return message("registerNfcMessage", "Web NFC is unavailable here. Use Chrome on a compatible Android phone.", "error");
+      const button = $("writeRegisterNfcBtn");
+      button.disabled = true;
+      let token = "";
+      try {
+        // The random URL token is the private card credential; the sequential Card ID is only an internal label.
+        token = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+        const counterRef = doc(db, "nfcMeta", "cardCounter");
+        const cardRef = doc(db, "nfcCards", token);
+        const linkRef = doc(db, "nfcCardLinks", token);
+        const cardId = await runTransaction(db, async (tx) => {
+          const counterSnap = await tx.get(counterRef);
+          const next = (counterSnap.exists() ? Number(counterSnap.data().lastNumber || 0) : 0) + 1;
+          const nextCardId = `YOYI-${String(next).padStart(4, "0")}`;
+          tx.set(counterRef, { lastNumber: next, updatedAt: serverTimestamp() }, { merge: true });
+          tx.set(cardRef, {
+            cardId: nextCardId, status: "blank", ownerUid: null,
+            createdAt: serverTimestamp(), createdBy: currentUser.uid,
+            assignedAt: null, linkVersion: 1
+          });
+          // This companion document has no Card ID, so it can safely be read during a claim without revealing private card metadata.
+          tx.set(linkRef, { status: "blank", profileUid: null, createdAt: serverTimestamp() });
+          return nextCardId;
+        });
+        message("registerNfcMessage", `${cardId} created. Hold the blank NFC card near your phone to write its unique link...`);
+        await writeCardActivationLink(token);
+        message("registerNfcMessage", `Success! ${cardId} is registered as Blank / Unassigned. Its unique activation link is now on the NFC card. ❤️`, "success");
+        await loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
+      } catch (e) {
+        let explanation = e.message || "The card registration or NFC write did not complete.";
+        if (e.name === "NotAllowedError") explanation = "NFC permission was denied. Allow NFC access and try again.";
+        else if (e.name === "NotSupportedError") explanation = "This phone, browser, or NFC tag does not support this writing method.";
+        else if (e.name === "NotReadableError") explanation = "Could not access the tag. Keep the card close to the back of the phone and try again.";
+        else if (e.name === "AbortError") explanation = "NFC writing was cancelled. The card record may already exist. Use Write / retry NFC link from the admin card list.";
+        message("registerNfcMessage", explanation + (token ? " If a card record was created, use the admin card list to retry writing. Do not reuse this token for another card." : ""), "error");
+      } finally { button.disabled = false; }
+    });
 
     async function claimPendingNfcCard(user) {
       if (!pendingCardToken || !user || cardClaimAttempted) return false;
@@ -1724,22 +1075,18 @@
         if (link.status === "active" && link.profileUid) {
           history.replaceState({}, "", profileUrl(link.profileUid));
           await loadPublicProfile(link.profileUid);
-          finishNfcLoading();
           message("publicMessage", link.profileUid === user.uid
             ? "This NFC card is already linked to your account. Welcome back! ❤️"
             : "This YOYI NFC card is already linked. Here is its public profile. ❤️", "success");
           return true;
         }
         if (link.status !== "blank" || link.profileUid) throw new Error("This NFC card has already been claimed or is unavailable. Please contact YOYI support.");
-        finishNfcLoading();
-        show("authPanel");
         const accepted = window.confirm("Claim this YOYI NFC card for your account? Once claimed, this card will belong to this account.");
         if (!accepted) {
           cardClaimAttempted = false;
           message("authMessage", "Card not claimed. You can log in or create an account when you're ready.");
           return true;
         }
-        hide("authPanel");
         await runTransaction(db, async (tx) => {
           const freshLink = await tx.get(linkRef);
           if (!freshLink.exists() || freshLink.data().status !== "blank" || freshLink.data().profileUid) {
@@ -1767,7 +1114,7 @@
         return true;
       } catch (e) {
         cardClaimAttempted = false;
-        finishNfcLoading();
+        hideProfileLoading();
         hide("editorPanel"); hide("publicPanel"); show("authPanel");
         message("authMessage", e.message || "Unable to claim this NFC card.", "error");
         return true;
@@ -1778,6 +1125,8 @@
       $("publicActions").replaceChildren();
       const uid = new URLSearchParams(location.search).get("u");
       const edit = $("publicEditBtn");
+      const isAdminOwner = Boolean(currentUser && currentUser.uid === ADMIN_UID && uid === ADMIN_UID);
+      $("publicAdminTabBtn").classList.toggle("hidden", !isAdminOwner);
       if (edit) {
         edit.classList.toggle("hidden", !(currentUser && uid === currentUser.uid));
         edit.onclick = async () => {
@@ -2079,12 +1428,12 @@
       addBackButton();
       setPublicTab("personal");
       show("publicPanel");
-      loadPublicQrs(uid);
     }
 
     async function loadPublicProfile(uid) {
+      showProfileLoading();
       hide("authPanel"); hide("editorPanel"); show("publicPanel");
-      message("publicMessage", "Loading profile...");
+      message("publicMessage", "");
       try {
         const snap = await getDoc(doc(db, "profiles", uid));
         if (!snap.exists()) {
@@ -2094,34 +1443,24 @@
           $("publicActions").replaceChildren(); message("publicMessage", "");
           return;
         }
-        const publicProfileData = snap.data();
-        renderProfile(publicProfileData, uid);
-        if (typeof publicProfileData.themeImage === "string" && publicProfileData.themeImage.startsWith("data:image/")) {
-          applyThemeImage(publicProfileData.themeImage, false);
-        } else {
-          clearThemeImageDisplay();
-        }
+        renderProfile(snap.data(), uid);
+        await loadPublicQrs(uid);
         message("publicMessage", "");
-      } catch (e) { message("publicMessage", e.message, "error"); }
+      } catch (e) {
+        message("publicMessage", e.message, "error");
+      } finally {
+        hideProfileLoading();
+      }
     }
 
     async function loadEditor(user) {
       currentUser = user;
       hide("authPanel"); hide("publicPanel"); show("editorPanel");
       try {
-        const profileRef = doc(db, "profiles", user.uid);
-        const privateRef = doc(db, "profiles", user.uid, "private", "profile");
-        const [snap, privateSnap] = await Promise.all([getDoc(profileRef), getDoc(privateRef)]);
-        const publicData = snap.exists() ? snap.data() : {};
-        if (typeof publicData.themeImage === "string" && publicData.themeImage.startsWith("data:image/")) applyThemeImage(publicData.themeImage, true);
-        currentPrivateProfile = privateSnap.exists() ? privateSnap.data() : {};
-        const visibility = publicData.visibility && typeof publicData.visibility === "object" ? publicData.visibility : {};
-        currentProfile = { ...publicData, ...currentPrivateProfile, visibility };
+        const snap = await getDoc(doc(db, "profiles", user.uid));
+        currentProfile = snap.exists() ? snap.data() : {};
         for (const id of fields) $(id).value = currentProfile[id] || "";
-        applyProfileVisibility(visibility);
         setEditorTab("personal");
-        watchNfcRegistrationPermission(user);
-        await refreshNfcRegistrationPermission();
         await renderPersonalProfileQr();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
@@ -2139,22 +1478,14 @@
 
     applyAuthMode();
     const requestedUid = new URLSearchParams(window.location.search).get("u");
-    if (requestedUid) {
-      await loadPublicProfile(requestedUid);
-    }
+    if (requestedUid) showProfileLoading();
     onAuthStateChanged(auth, async (user) => {
-      if (registrationPermissionUnsubscribe) {
-        registrationPermissionUnsubscribe();
-        registrationPermissionUnsubscribe = null;
-      }
       currentUser = user;
-      if (!user) updateRegistrationPermissionUI(false);
       syncDrawerAuth(user);
-      if (!user || user.uid !== ADMIN_UID) hide("adminPanel");
-      if (!user) hide("settingsPanel");
       if (pendingCardToken) {
         if (user) {
-          hide("publicPanel"); hide("editorPanel");
+          hideProfileLoading();
+          hide("publicPanel"); hide("editorPanel"); show("authPanel");
           await claimPendingNfcCard(user);
         } else {
           // Anyone can tap an already-claimed card and see its public profile,
@@ -2165,19 +1496,17 @@
             if (link && link.status === "active" && link.profileUid) {
               history.replaceState({}, "", profileUrl(link.profileUid));
               await loadPublicProfile(link.profileUid);
-              finishNfcLoading();
               return;
             }
             if (!link || link.status !== "blank" || link.profileUid) {
               throw new Error("This NFC card link is not recognized or is unavailable. Please contact YOYI support.");
             }
           } catch (e) {
-            finishNfcLoading();
             hide("publicPanel"); hide("editorPanel"); show("authPanel");
             message("authMessage", e.message || "Unable to check this NFC card.", "error");
             return;
           }
-          finishNfcLoading();
+          hideProfileLoading();
           hide("publicPanel"); hide("editorPanel"); show("authPanel");
           message("authMessage", "This NFC card is ready to activate. Create your YOYI account or log in, then confirm that you want to claim this card.", "success");
           $("registerBtn").textContent = "Create account & claim card";
@@ -2192,14 +1521,18 @@
         return;
       }
       if (user?.uid === ADMIN_UID) {
-        hide("publicPanel"); hide("editorPanel"); hide("authPanel");
-        await loadEditor(user);
+        show("developerPanel");
+        // Keep the admin's own profile ID in the URL so Edit and Admin tabs
+        // can correctly recognize that this is the signed-in owner's profile.
+        history.replaceState({}, "", profileUrl(ADMIN_UID));
+        hide("authPanel"); hide("editorPanel");
+        await loadPublicProfile(ADMIN_UID);
       } else if (user) {
-        hide("adminPanel");
+        hide("developerPanel");
         await loadEditor(user);
       } else {
         currentUser = null;
-        hide("adminPanel");
+        hide("developerPanel");
         hide("editorPanel");
         hide("publicPanel");
         show("authPanel");
