@@ -2025,16 +2025,29 @@
       }
     }
 
-    $("downloadProfileQrBtn").addEventListener("click", () => {
+    $("downloadProfileQrBtn").addEventListener("click", async () => {
       const canvas = $("personalProfileQrCanvas");
       if (!canvas || !canvas.width) {
         return message("profileQrMessage", "Your QR code is not ready yet. Please wait.", "error");
       }
-      const link = document.createElement("a");
-      link.download = "YOYI-Personal-Profile-QR.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      message("profileQrMessage", "Your YOYI profile QR code has been downloaded.", "success");
+      try {
+        // Export a fresh, high-resolution square QR image. CSS rounding/padding
+        // from the on-screen preview is intentionally not included in the PNG.
+        const exportCanvas = document.createElement("canvas");
+        await QRCode.toCanvas(exportCanvas, profileUrl(currentUser.uid), {
+          width: 1000,
+          margin: 4,
+          errorCorrectionLevel: "H",
+          color: { dark: "#17171c", light: "#ffffff" }
+        });
+        const link = document.createElement("a");
+        link.download = "YOYI-Personal-Profile-QR.png";
+        link.href = exportCanvas.toDataURL("image/png");
+        link.click();
+        message("profileQrMessage", "Your square, high-resolution YOYI profile QR image has been downloaded.", "success");
+      } catch (e) {
+        message("profileQrMessage", "Unable to download your QR code: " + e.message, "error");
+      }
     });
 
     $("saveQrBtn").addEventListener("click", saveQr);
