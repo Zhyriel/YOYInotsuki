@@ -469,6 +469,11 @@
     }
   
 
+    .gallery-bulk-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025)}
+    .gallery-select-all{display:flex;align-items:center;gap:7px;font-size:.88rem;font-weight:600}
+    .gallery-select-all input,.gallery-photo-select input{accent-color:var(--accent);width:17px;height:17px}
+    .gallery-photo-select{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:.82rem;font-weight:600}
+    .gallery-photo-select input{flex:0 0 auto}
     .gallery-set-create{display:flex;gap:8px;align-items:center}
     .gallery-set-create input{flex:1;min-width:0}
     .gallery-set-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
@@ -824,7 +829,13 @@
             <div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Selected Photos</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div>
             <div id="galleryOwnerMessage" class="message" role="status"></div>
             <h3 class="section">Your photo sets</h3><div id="gallerySetFilters" class="gallery-set-filters"></div>
-            <h3 class="section">Your photos</h3><div id="galleryOwnerGrid" class="gallery-grid"><p class="muted small">Loading your photos...</p></div>
+            <h3 class="section">Your photos</h3>
+            <div class="gallery-bulk-toolbar">
+              <label class="gallery-select-all"><input id="gallerySelectAll" type="checkbox" /> Select all in this set</label>
+              <span id="gallerySelectedCount" class="muted small">0 selected</span>
+              <button id="galleryDeleteSelectedBtn" type="button" class="secondary" disabled>Delete selected</button>
+            </div>
+            <div id="galleryOwnerGrid" class="gallery-grid"><p class="muted small">Loading your photos...</p></div>
           </div>
         </div>
 
@@ -2867,6 +2878,7 @@
     const GALLERY_MAX_DATA_CHARS = 620000;
     let ownerGalleryItems = [];
     let activeGalleryAlbumFilter = "All";
+    const selectedGalleryPhotoIds = new Set();
     let ownerGalleryConfig = { visibility: "public", coverPhotoId: null };
 
     async function compressGalleryImage(file) {
@@ -2955,6 +2967,10 @@
       visibleItems.forEach((item)=>{
         const index = ownerGalleryItems.findIndex(x => x.id === item.id);
         const card=document.createElement("div"); card.className="gallery-manage-card";
+        const selectLabel=document.createElement("label");selectLabel.className="gallery-photo-select";
+        const selectBox=document.createElement("input");selectBox.type="checkbox";selectBox.checked=selectedGalleryPhotoIds.has(item.id);
+        selectBox.addEventListener("change",()=>{if(selectBox.checked)selectedGalleryPhotoIds.add(item.id);else selectedGalleryPhotoIds.delete(item.id);updateGalleryBulkControls();});
+        const selectText=document.createElement("span");selectText.textContent="Select photo";selectLabel.append(selectBox,selectText);card.append(selectLabel);
         const img=document.createElement("img"); img.src=item.imageData; img.alt=item.caption||"Gallery photo"; card.append(img);
         const setLabel=document.createElement("p"); setLabel.className="muted small"; setLabel.textContent="Set: "+(item.album||"General"); card.append(setLabel);
         const cap=document.createElement("p"); cap.className="muted small"; cap.textContent=item.caption||"No caption"; card.append(cap);
@@ -2968,8 +2984,40 @@
         action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
         card.append(actions); grid.append(card);
       });
+      for(const id of [...selectedGalleryPhotoIds])if(!ownerGalleryItems.some(item=>item.id===id))selectedGalleryPhotoIds.delete(id);
+      updateGalleryBulkControls();
       if(ownerGalleryItems.length>=GALLERY_MAX_PHOTOS){$("galleryUploadBtn").disabled=true;message("galleryOwnerMessage","You have reached the 20-photo limit.");}else $("galleryUploadBtn").disabled=false;
     }
+    function updateGalleryBulkControls(){
+      const visibleItems=activeGalleryAlbumFilter==="All"?ownerGalleryItems:ownerGalleryItems.filter(item=>(item.album||"General")===activeGalleryAlbumFilter);
+      const visibleIds=visibleItems.map(item=>item.id);
+      const selectedVisible=visibleIds.filter(id=>selectedGalleryPhotoIds.has(id)).length;
+      $("gallerySelectedCount").textContent=`${selectedGalleryPhotoIds.size} selected`;
+      $("galleryDeleteSelectedBtn").disabled=selectedGalleryPhotoIds.size===0;
+      $("gallerySelectAll").checked=visibleIds.length>0&&selectedVisible===visibleIds.length;
+      $("gallerySelectAll").indeterminate=selectedVisible>0&&selectedVisible<visibleIds.length;
+    }
+    $("gallerySelectAll").addEventListener("change",()=>{
+      const visibleItems=activeGalleryAlbumFilter==="All"?ownerGalleryItems:ownerGalleryItems.filter(item=>(item.album||"General")===activeGalleryAlbumFilter);
+      visibleItems.forEach(item=>$("gallerySelectAll").checked?selectedGalleryPhotoIds.add(item.id):selectedGalleryPhotoIds.delete(item.id));
+      renderOwnerGallery();
+    });
+    $("galleryDeleteSelectedBtn").addEventListener("click",async()=>{
+      if(!currentUser||!selectedGalleryPhotoIds.size)return;
+      const ids=[...selectedGalleryPhotoIds];
+      if(!window.confirm(`Delete ${ids.length} selected photo(s) permanently? This cannot be undone.`))return;
+      const button=$("galleryDeleteSelectedBtn");button.disabled=true;
+      try{
+        const deletingCover=ids.includes(ownerGalleryConfig.coverPhotoId);
+        await Promise.all(ids.map(id=>deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",id))));
+        ids.forEach(id=>selectedGalleryPhotoIds.delete(id));
+        if(deletingCover)ownerGalleryConfig.coverPhotoId=null;
+        await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId||null,updatedAt:serverTimestamp()},{merge:true});
+        await loadOwnerGallery();
+        message("galleryOwnerMessage",`${ids.length} photo(s) deleted successfully.`,"success");
+      }catch(e){message("galleryOwnerMessage",e.message||"Unable to delete selected photos.","error");}
+      finally{button.disabled=false;updateGalleryBulkControls();}
+    });
     async function moveGalleryItem(index,delta){
       const target=index+delta;if(target<0||target>=ownerGalleryItems.length)return;
       const next=[...ownerGalleryItems];[next[index],next[target]]=[next[target],next[index]];
