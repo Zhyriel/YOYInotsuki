@@ -462,7 +462,9 @@
     }
   
     /* YOYI Gallery */
-    .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:14px}
+    .gallery-thumb{max-width:190px;width:100%;justify-self:center}
+    .gallery-manage-card{max-width:230px;width:100%;justify-self:center}
     .gallery-thumb{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);padding:0;min-width:0}
     .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
     .gallery-cover-tag{position:absolute;left:6px;bottom:6px;padding:3px 7px;border-radius:20px;background:rgba(25,22,30,.82);font-size:10px;color:#f3d8e7}
@@ -475,7 +477,7 @@
     .gallery-lightbox-inner{max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
     .gallery-lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
     .gallery-lightbox-caption{color:#f4eaf0;text-align:center}
-    @media(max-width:420px){.gallery-grid{gap:5px}.gallery-manage-actions button{font-size:11px;padding:6px 7px}}
+    @media(max-width:420px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-manage-actions button{font-size:11px;padding:6px 7px}}
 </style>
 </head>
 <body>
@@ -776,6 +778,7 @@
             <button type="button" data-editor-module="social"><span class="module-icon">◎</span><span>Digital Presence<small>Social media accounts</small></span></button>
             <button type="button" data-editor-module="games"><span class="module-icon">♜</span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
             <button type="button" data-editor-module="gallery"><span class="module-icon">▧</span><span>My Gallery<small>Manage your photos and memories</small></span></button>
+            <button type="button" data-editor-module="documents"><span class="module-icon">▤</span><span>My Documents<small>Private PDF files</small></span></button>
             <button type="button" data-editor-module="nfc"><span class="module-icon">▣</span><span>NFC Card Access<small>Registration permissions</small></span></button>
           </div>
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
@@ -783,6 +786,7 @@
           <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="galleryModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Gallery ♡</h2><p class="muted small">Share up to 20 compressed photos. Photos are stored in your YOYI Firestore database, not Firebase Storage.</p><div class="grid"><div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div><div class="full"><label for="galleryPhotoFile">Choose photo</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="muted small">Choose a photo saved on the device where YOYI is open. On a phone, open YOYI in your phone browser to select directly from Photos/Gallery; a PC browser cannot browse files stored only on your phone. Images are automatically resized and compressed. Maximum 20 photos per account.</p></div><div class="full"><label for="galleryPhotoCaption">Caption (optional)</label><input id="galleryPhotoCaption" maxlength="120" placeholder="Write a short caption..." /></div></div><div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Photo</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div><div id="galleryOwnerMessage" class="message" role="status"></div><h3 class="section">Your photos</h3><div id="galleryOwnerGrid" class="grid"><p class="muted small">Loading your photos...</p></div></div>
+          <div id="documentsModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Documents ♡</h2><p class="muted small">Upload PDF files for your personal records. These documents are private and are not shown on your public profile. Maximum file size: 700 KB per PDF.</p><div class="grid"><div class="full"><label for="privatePdfFile">Choose PDF file</label><input id="privatePdfFile" type="file" accept="application/pdf,.pdf" /><p class="muted small">PDF files only. Your document is saved automatically when you press Add PDF.</p></div><div class="full"><label for="privatePdfName">Document name (optional)</label><input id="privatePdfName" maxlength="80" placeholder="e.g. Certificate, Resume, Personal copy" /></div></div><div class="actions"><button id="addPdfBtn" type="button">＋ Add PDF</button></div><div id="pdfMessage" class="message" role="status"></div><h3 class="section">Your private PDFs</h3><div id="pdfOwnerList" class="grid"><p class="muted small">Loading your documents...</p></div></div>
           <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
           <div id="nfcAccessModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Your YOYI NFC card ♡</h2><p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p><div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div><section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px"><h2>NFC card registration access ♡</h2><p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p><button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button><div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div></section></div>
@@ -1875,7 +1879,7 @@
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
     $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
-    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",gallery:"galleryModule",nfc:"nfcAccessModule"};
+    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",gallery:"galleryModule",documents:"documentsModule",nfc:"nfcAccessModule"};
     function showEditorModule(name){
       $("personalModuleMenu").classList.toggle("hidden", !!name);
       for(const id of Object.values(editorModules)) $(id).classList.add("hidden");
@@ -1884,8 +1888,8 @@
     document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(btn.dataset.editorModule)));
     document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(null)));
     document.querySelectorAll(".editor-save-proxy").forEach(btn=>btn.addEventListener("click",()=>$("saveBtn").click()));
-    $("addSocialAccountBtn").addEventListener("click",()=>{ const ids=["facebook","instagram","tiktok","youtube","spotify","discord"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); (target||$("facebook")).focus(); });
-    $("addGameAccountBtn").addEventListener("click",()=>{ const ids=["mlbb","codm","roblox","minecraft"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); (target||$("mlbb")).focus(); });
+    $("addSocialAccountBtn").addEventListener("click",()=>{ const ids=["facebook","instagram","tiktok","youtube","spotify","discord"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); $("saveBtn").click(); (target||$("facebook")).focus(); });
+    $("addGameAccountBtn").addEventListener("click",()=>{ const ids=["mlbb","codm","roblox","minecraft"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); $("saveBtn").click(); (target||$("mlbb")).focus(); });
     function showQrModule(name){
       $("qrModuleMenu").classList.toggle("hidden",!!name);
       $("profileQrModule").classList.toggle("hidden",name!=="profile");
@@ -2798,7 +2802,7 @@
       $("publicWebsiteGroup").classList.toggle("hidden", !hasWebsiteAccounts);
       if (clean(data.phone)) {
         const phoneItem = document.createElement("div"); phoneItem.className = "profile-item";
-        const phoneLink = document.createElement("a"); phoneLink.href = "tel:" + clean(data.phone).replace(/[^\d+]/g,""); phoneLink.textContent = "Call / Contact";
+        const phoneLink = document.createElement("a"); phoneLink.href = "tel:" + clean(data.phone).replace(/[^\d+]/g,""); phoneLink.textContent = "Emergency Call";
         phoneItem.append(phoneLink); links.append(phoneItem); $("publicWebsiteGroup").classList.remove("hidden");
       }
       addBackButton();
@@ -2920,6 +2924,39 @@
       }catch(e){if(!refreshOnly)console.warn("Gallery could not be loaded",e);}
     }
 
+    // Private PDF documents are stored separately from the public profile.
+    const PDF_MAX_BYTES = 700 * 1024;
+    let ownerPdfItems = [];
+    async function loadOwnerPdfs(){
+      if(!currentUser) return;
+      const list=$("pdfOwnerList"); if(!list) return; list.replaceChildren();
+      try{
+        const snap=await getDocs(collection(db,"profiles",currentUser.uid,"documents"));
+        ownerPdfItems=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+        if(!ownerPdfItems.length){const p=document.createElement("p");p.className="muted small";p.textContent="No PDF documents yet.";list.append(p);return;}
+        ownerPdfItems.forEach(item=>{
+          const card=document.createElement("div");card.className="gallery-manage-card";
+          const title=document.createElement("strong");title.textContent=item.name||item.fileName||"PDF document";card.append(title);
+          const meta=document.createElement("p");meta.className="muted small";meta.textContent=`${Math.max(1,Math.round((item.size||0)/1024))} KB · Private`;card.append(meta);
+          const actions=document.createElement("div");actions.className="gallery-manage-actions";
+          const view=document.createElement("button");view.type="button";view.textContent="View PDF";view.addEventListener("click",()=>{try{const raw=atob((item.pdfData||"").split(",").pop());const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const blob=new Blob([bytes],{type:"application/pdf"});const url=URL.createObjectURL(blob);window.open(url,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){message("pdfMessage","Unable to open this PDF.","error");}});actions.append(view);
+          const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";del.addEventListener("click",async()=>{if(!confirm("Delete this PDF permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"documents",item.id));await loadOwnerPdfs();message("pdfMessage","PDF deleted.","success");}catch(e){message("pdfMessage",e.message,"error");}});actions.append(del);card.append(actions);list.append(card);
+        });
+      }catch(e){list.textContent="Unable to load documents. Check your Firestore Rules.";message("pdfMessage",e.message,"error");}
+    }
+    $("addPdfBtn").addEventListener("click",async()=>{
+      if(!currentUser)return;
+      const file=$("privatePdfFile").files?.[0];if(!file)return message("pdfMessage","Choose a PDF file first.","error");
+      if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return message("pdfMessage","PDF files only.","error");
+      if(file.size>PDF_MAX_BYTES)return message("pdfMessage","This PDF is larger than 700 KB. Please choose a smaller file.","error");
+      const btn=$("addPdfBtn");btn.disabled=true;message("pdfMessage","Saving your private PDF...");
+      try{
+        const pdfData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read this PDF file."));reader.readAsDataURL(file);});
+        await addDoc(collection(db,"profiles",currentUser.uid,"documents"),{name:clean($("privatePdfName").value).slice(0,80)||file.name,fileName:file.name,size:file.size,mimeType:"application/pdf",pdfData,createdAt:serverTimestamp()});
+        $("privatePdfFile").value="";$("privatePdfName").value="";await loadOwnerPdfs();message("pdfMessage","PDF added and saved privately. ❤️","success");
+      }catch(e){message("pdfMessage",e.message||"Unable to save PDF.","error");}finally{btn.disabled=false;}
+    });
+
     async function loadPublicProfile(uid) {
       hide("authPanel"); hide("editorPanel"); show("publicPanel");
       message("publicMessage", "Loading profile...");
@@ -2966,6 +3003,7 @@
         await renderPersonalProfileQr();
         await loadOwnerQrs();
         await loadOwnerGallery();
+        await loadOwnerPdfs();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
         if (photo.startsWith("data:image/") || safeUrl(photo)) {
