@@ -396,6 +396,12 @@
     .text-button:hover { color:#f0c8d9 !important; background:rgba(217,165,189,.07) !important; }
     .text-button:disabled { opacity:.55; cursor:wait; }
 
+
+    /* Header alignment: menu on the left, YOYI branding on the right. */
+    header { justify-content:space-between; }
+    header > div:first-child { order:2; text-align:right; }
+    #headerActions { order:1; }
+
     /* Compact, evenly aligned profile navigation tabs. */
     #editorPanel .tabbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch; }
     #editorPanel .tab-button { width:100%; min-width:0; max-width:none; min-height:42px; padding:8px 6px; font-size:clamp(.72rem,2.2vw,.9rem); white-space:nowrap; }
