@@ -424,6 +424,40 @@
     #editorPanel .module-inline-head .game-add-capital{font-size:1.22em;font-weight:800;line-height:.9;display:inline-block;vertical-align:-.04em}
     @media(max-width:420px){#editorPanel .module-menu{grid-template-columns:1fr}#editorPanel .module-screen{padding:12px}}
 
+    /* Firebase-style Admin User Management table */
+    .admin-users-toolbar { display:flex; align-items:center; gap:10px; margin:14px 0 8px; }
+    .admin-users-toolbar input { flex:1 1 auto; min-width:0; margin:0; }
+    .admin-users-toolbar-actions { display:flex; gap:8px; flex:0 0 auto; }
+    .admin-users-toolbar button { flex:0 0 auto; white-space:nowrap; }
+    .admin-users-summary { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; color:var(--muted); font-size:.78rem; }
+    .admin-users-summary span { padding:6px 9px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.035); }
+    .admin-users-table-wrap { width:100%; overflow-x:auto; border:1px solid var(--line); border-radius:13px; background:rgba(0,0,0,.12); }
+    .admin-users-table { width:100%; min-width:1040px; border-collapse:collapse; text-align:left; font-size:.84rem; }
+    .admin-users-table th, .admin-users-table td { padding:13px 12px; border-bottom:1px solid rgba(255,255,255,.09); vertical-align:middle; }
+    .admin-users-table th { position:sticky; top:0; background:rgba(35,32,40,.97); color:var(--muted); font-weight:750; white-space:nowrap; }
+    .admin-users-table tbody tr:last-child td { border-bottom:0; }
+    .admin-users-table tbody tr:hover { background:rgba(255,183,213,.055); }
+    .admin-provider-cell { display:flex; flex-wrap:wrap; gap:5px; }
+    .admin-provider-chip { display:inline-flex; align-items:center; padding:4px 8px; border:1px solid var(--line); border-radius:999px; color:var(--text); background:var(--theme-choice); font-size:.72rem; white-space:nowrap; }
+    .admin-uid-cell { max-width:200px; overflow-wrap:anywhere; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.72rem; }
+    .admin-user-name { display:block; font-weight:750; color:var(--text); }
+    .admin-user-sub { display:block; margin-top:3px; color:var(--muted); font-size:.74rem; overflow-wrap:anywhere; }
+    .admin-access-cell { min-width:125px; }
+    .admin-access-state { display:block; margin-bottom:6px; font-size:.74rem; font-weight:750; }
+    .admin-access-state.active { color:#a8d7bb; }
+    .admin-access-state.blocked { color:#f0a4b7; }
+    .admin-access-button { padding:6px 9px; font-size:.72rem; }
+    .admin-nfc-cell { min-width:110px; font-size:.76rem; }
+    .admin-users-empty { padding:25px 14px !important; text-align:center; color:var(--muted); }
+    .admin-users-pagination { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .admin-users-pagination label { margin:0; color:var(--muted); font-size:.78rem; }
+    .admin-users-pagination select { width:auto; min-width:68px; margin:0; padding:7px 9px; }
+    .admin-page-button { width:36px; height:34px; padding:0; font-size:1.25rem; line-height:1; }
+    @media(max-width:560px) {
+      .admin-users-toolbar { align-items:stretch; flex-direction:column; }
+      .admin-users-toolbar-actions { justify-content:flex-end; }
+      .admin-users-pagination { justify-content:space-between; }
+    }
   </style>
 </head>
 <body>
@@ -577,6 +611,34 @@
           </div>
           <div class="actions"><button id="refreshAdminDashboardBtn" class="secondary" type="button">Refresh dashboard</button></div>
           <div id="adminDashboardMessage" class="message" role="status"></div>
+        </section>
+        <section class="section">
+          <h2>User Management</h2>
+          <p class="muted small">Manage YOYI member records using Firestore on the free plan. Email and sign-in method are added when each member next signs in after this update.</p>
+          <div class="admin-users-toolbar">
+            <input id="adminUserSearch" type="search" autocomplete="off" placeholder="Search by name, email, phone number, or YOYI UID" aria-label="Search users by name, email, phone, or UID" />
+            <div class="admin-users-toolbar-actions">
+              <button id="refreshAdminUsersBtn" class="secondary" type="button">↻ Refresh</button>
+              <button id="exportAdminUsersBtn" class="secondary" type="button">⇩ Export CSV</button>
+            </div>
+          </div>
+          <div id="adminUsersSummary" class="admin-users-summary" aria-live="polite"></div>
+          <div id="adminUsersMessage" class="message" role="status" aria-live="polite">Open this module to load YOYI user records.</div>
+          <div class="admin-users-table-wrap">
+            <table class="admin-users-table" aria-label="YOYI user management">
+              <thead><tr><th>User / Email</th><th>Sign-in method</th><th>Joined YOYI</th><th>Last Active</th><th>NFC Cards</th><th>User UID</th><th>YOYI Access</th></tr></thead>
+              <tbody id="adminUsersTableBody"><tr><td colspan="7" class="admin-users-empty">User records will appear here after loading.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="admin-users-pagination">
+            <label for="adminUserRowsPerPage">Rows per page:</label>
+            <select id="adminUserRowsPerPage" aria-label="Rows per page">
+              <option value="10">10</option><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option>
+            </select>
+            <span id="adminUsersPageInfo" class="muted small">0 of 0</span>
+            <button id="adminUsersPrevBtn" class="secondary admin-page-button" type="button" aria-label="Previous page" disabled>‹</button>
+            <button id="adminUsersNextBtn" class="secondary admin-page-button" type="button" aria-label="Next page" disabled>›</button>
+          </div>
         </section>
         <section class="section">
           <h2>Customer Support Reports</h2>
@@ -788,7 +850,6 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
     const ADMIN_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
 
     const $ = (id) => document.getElementById(id);
@@ -1184,7 +1245,7 @@
           "Account information":"♙", "Change password":"🔒", "Where you're logged in":"▣",
           "Login & security":"🛡", "Recent security activity":"◷", "Appearance":"🎨",
           "Download your data":"⇩", "Delete account":"⚠", "Customer Support":"🎧",
-          "Admin Dashboard":"▦", "Customer Support Reports":"🎧", "Publish an Announcement":"📣",
+          "Admin Dashboard":"▦", "User Management":"♙", "Customer Support Reports":"🎧", "Publish an Announcement":"📣",
           "Registration access management":"♙", "Blank NFC card registration":"▤", "All registered NFC cards":"▣"
         };
         const icon = document.createElement("span"); icon.className = "module-nav-icon"; icon.setAttribute("aria-hidden","true"); icon.textContent = iconMap[label] || "✧";
@@ -1233,6 +1294,7 @@
       loadRegistrationAccessList();
       loadNfcCards("adminNfcCardsList", "adminNfcCardsMessage", true);
       loadAdminDashboard();
+      loadAdminUserDirectory();
       loadAdminReports();
     }
     $("adminToggle").addEventListener("click", openAdminPanel);
@@ -1285,7 +1347,7 @@
       try {
         await addDoc(collection(db, "announcements"), {title, body, published:true, createdAt:serverTimestamp(), createdBy:currentUser.uid});
         $("announcementTitleInput").value = ""; $("announcementBodyInput").value = "";
-        message("announcementAdminMessage", "Announcement published. It is now visible to visitors and users.", "success");
+        message("announcementAdminMessage", "Announcement published. It is now visible to signed-in YOYI users.", "success");
       } catch(e) { message("announcementAdminMessage", "Could not publish. Update Firestore rules for announcements, then try again.", "error"); }
     }
     $("publishAnnouncementBtn").addEventListener("click", publishAnnouncement);
@@ -1306,6 +1368,312 @@
       finally { btn.disabled = false; }
     }
     $("submitSupportBtn").addEventListener("click", submitSupportReport);
+
+    let adminDirectoryUsers = [];
+    let adminDirectoryCards = [];
+    let adminUsersPage = 1;
+    let adminUsersPageSize = 50;
+    let userAccessUnsubscribe = null;
+    let yoyiAccessDeniedOnSignIn = false;
+
+    function providerName(providerId) {
+      const names = {
+        password: "Email",
+        "google.com": "Google",
+        "phone": "Phone",
+        "facebook.com": "Facebook",
+        "apple.com": "Apple",
+        "microsoft.com": "Microsoft",
+        "github.com": "GitHub",
+        "twitter.com": "X / Twitter",
+        "yahoo.com": "Yahoo"
+      };
+      return names[providerId] || providerId || "Unknown";
+    }
+
+    function directoryDateValue(value) {
+      if (!value) return null;
+      try {
+        if (typeof value.toDate === "function") return value.toDate();
+        const date = value instanceof Date ? value : new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date;
+      } catch { return null; }
+    }
+
+    function directoryDateLabel(value) {
+      const date = directoryDateValue(value);
+      return date ? date.toLocaleDateString() : "—";
+    }
+
+    function directoryDateSortValue(value) {
+      const date = directoryDateValue(value);
+      return date ? date.getTime() : 0;
+    }
+
+    async function syncUserDirectoryRecord(user) {
+      if (!user) return { blocked: false };
+      const directoryRef = doc(db, "userDirectory", user.uid);
+      const [directorySnap, profileSnap] = await Promise.all([
+        getDoc(directoryRef),
+        getDoc(doc(db, "profiles", user.uid)).catch(() => null)
+      ]);
+      const existing = directorySnap.exists() ? directorySnap.data() : {};
+      if (existing.appAccessStatus === "blocked") return { blocked: true };
+      const profile = profileSnap?.exists() ? profileSnap.data() : {};
+      const record = {
+        uid: user.uid,
+        email: user.email || "",
+        phoneNumber: user.phoneNumber || "",
+        displayName: clean(profile.displayName || user.displayName || ""),
+        providerIds: [...new Set((user.providerData || []).map(item => item.providerId).filter(Boolean))],
+        authCreatedAt: user.metadata?.creationTime || "",
+        lastActiveAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (profile.createdAt) record.profileCreatedAt = profile.createdAt;
+      if (!directorySnap.exists()) record.appAccessStatus = "active";
+      await setDoc(directoryRef, record, { merge: true });
+      return { blocked: false };
+    }
+
+    function watchYoyiAppAccess(user) {
+      if (userAccessUnsubscribe) {
+        userAccessUnsubscribe();
+        userAccessUnsubscribe = null;
+      }
+      if (!user) return;
+      userAccessUnsubscribe = onSnapshot(doc(db, "userDirectory", user.uid), (snap) => {
+        if (snap.exists() && snap.data().appAccessStatus === "blocked" && currentUser?.uid === user.uid) {
+          yoyiAccessDeniedOnSignIn = true;
+          signOut(auth).catch(error => console.warn("Unable to sign out blocked YOYI account:", error));
+        }
+      }, error => console.warn("YOYI access status listener unavailable:", error));
+    }
+
+    function appendAdminCell(row, value, className = "") {
+      const cell = document.createElement("td");
+      if (className) cell.className = className;
+      cell.textContent = value == null || value === "" ? "—" : String(value);
+      row.append(cell);
+      return cell;
+    }
+
+    function getDirectoryCardSummary(uid) {
+      const cards = adminDirectoryCards.filter(card => card.ownerUid === uid && card.status !== "deleted");
+      const active = cards.filter(card => card.status === "active").length;
+      const inactive = cards.filter(card => ["lost", "revoked", "inactive"].includes(card.status)).length;
+      const other = cards.length - active - inactive;
+      const parts = [];
+      if (active) parts.push(`${active} active`);
+      if (inactive) parts.push(`${inactive} inactive`);
+      if (other) parts.push(`${other} other`);
+      return { count: cards.length, label: cards.length ? `${cards.length} linked · ${parts.join(" · ")}` : "No linked cards", tooltip: cards.map(card => `${card.cardId || "YOYI Card"}: ${card.status || "unknown"}`).join("\n") };
+    }
+
+    function renderAdminUserDirectory() {
+      const body = $("adminUsersTableBody");
+      if (!body) return;
+      body.replaceChildren();
+      const search = clean($("adminUserSearch")?.value || "").toLowerCase();
+      const filtered = adminDirectoryUsers.filter(user => {
+        const haystack = [user.displayName, user.email, user.phoneNumber, user.uid].filter(Boolean).join(" ").toLowerCase();
+        return !search || haystack.includes(search);
+      });
+      const activeCount = adminDirectoryUsers.filter(user => user.appAccessStatus !== "blocked").length;
+      const blockedCount = adminDirectoryUsers.length - activeCount;
+      $("adminUsersSummary").replaceChildren();
+      for (const label of [`${adminDirectoryUsers.length} users`, `${activeCount} active access`, `${blockedCount} blocked access`]) {
+        const pill = document.createElement("span"); pill.textContent = label; $("adminUsersSummary").append(pill);
+      }
+      const pageCount = Math.max(1, Math.ceil(filtered.length / adminUsersPageSize));
+      adminUsersPage = Math.min(adminUsersPage, pageCount);
+      const start = (adminUsersPage - 1) * adminUsersPageSize;
+      const pageRows = filtered.slice(start, start + adminUsersPageSize);
+
+      if (!pageRows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 7;
+        cell.className = "admin-users-empty";
+        cell.textContent = search ? "No users match your search." : "No YOYI user records were found.";
+        row.append(cell); body.append(row);
+      } else {
+        for (const user of pageRows) {
+          const row = document.createElement("tr");
+
+          const identifierCell = document.createElement("td");
+          const name = document.createElement("span"); name.className = "admin-user-name";
+          name.textContent = user.displayName || user.email || "YOYI Member";
+          const email = document.createElement("span"); email.className = "admin-user-sub";
+          email.textContent = user.email || user.phoneNumber || "Email will sync on the user's next sign-in";
+          identifierCell.append(name, email);
+          row.append(identifierCell);
+
+          const providerCell = document.createElement("td"); providerCell.className = "admin-provider-cell";
+          const providerIds = Array.isArray(user.providerIds) && user.providerIds.length ? user.providerIds : [];
+          if (providerIds.length) {
+            for (const provider of providerIds) {
+              const chip = document.createElement("span"); chip.className = "admin-provider-chip";
+              chip.textContent = providerName(provider); providerCell.append(chip);
+            }
+          } else {
+            providerCell.textContent = "Not synced yet";
+            providerCell.classList.add("muted");
+          }
+          row.append(providerCell);
+
+          appendAdminCell(row, directoryDateLabel(user.authCreatedAt || user.profileCreatedAt));
+          appendAdminCell(row, directoryDateLabel(user.lastActiveAt));
+
+          const cardSummary = getDirectoryCardSummary(user.uid);
+          const cardCell = appendAdminCell(row, cardSummary.label, "admin-nfc-cell");
+          cardCell.title = cardSummary.tooltip || "No linked NFC cards";
+
+          const uidCell = appendAdminCell(row, user.uid, "admin-uid-cell");
+          uidCell.title = user.uid || "";
+
+          const accessCell = document.createElement("td"); accessCell.className = "admin-access-cell";
+          const blocked = user.appAccessStatus === "blocked";
+          const state = document.createElement("span");
+          state.className = "admin-access-state " + (blocked ? "blocked" : "active");
+          state.textContent = blocked ? "Blocked" : "Active";
+          const action = document.createElement("button");
+          action.type = "button";
+          action.className = blocked ? "secondary admin-access-button" : "danger admin-access-button";
+          action.textContent = blocked ? "Restore access" : "Block access";
+          action.disabled = user.uid === ADMIN_UID;
+          action.title = user.uid === ADMIN_UID ? "The main YOYI Admin account cannot be blocked here." : "Restricts this account from signing in to the YOYI website.";
+          action.addEventListener("click", async () => {
+            if (user.uid === ADMIN_UID) return;
+            const nextStatus = blocked ? "active" : "blocked";
+            const prompt = blocked
+              ? `Restore YOYI website access for ${user.displayName || user.email || user.uid}?`
+              : `Block YOYI website access for ${user.displayName || user.email || user.uid}? This does not delete their Firebase account or profile.`;
+            if (!window.confirm(prompt)) return;
+            action.disabled = true;
+            try {
+              await setDoc(doc(db, "userDirectory", user.uid), {
+                uid: user.uid,
+                email: user.email || "",
+                phoneNumber: user.phoneNumber || "",
+                displayName: user.displayName || "",
+                appAccessStatus: nextStatus,
+                accessUpdatedAt: serverTimestamp(),
+                accessUpdatedBy: currentUser.uid,
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+              await loadAdminUserDirectory();
+            } catch (error) {
+              console.error("Could not update YOYI access:", error);
+              message("adminUsersMessage", "Unable to update YOYI access. Check the userDirectory Firestore rule before trying again.", "error");
+              action.disabled = false;
+            }
+          });
+          accessCell.append(state, action); row.append(accessCell);
+          body.append(row);
+        }
+      }
+
+      const first = filtered.length ? start + 1 : 0;
+      const last = Math.min(start + pageRows.length, filtered.length);
+      $("adminUsersPageInfo").textContent = filtered.length ? `${first}–${last} of ${filtered.length}` : "0 of 0";
+      $("adminUsersPrevBtn").disabled = adminUsersPage <= 1;
+      $("adminUsersNextBtn").disabled = adminUsersPage >= pageCount;
+      $("exportAdminUsersBtn").disabled = adminDirectoryUsers.length === 0;
+    }
+
+    async function loadAdminUserDirectory() {
+      if (currentUser?.uid !== ADMIN_UID) return;
+      const refreshButton = $("refreshAdminUsersBtn");
+      if (refreshButton) refreshButton.disabled = true;
+      $("adminUsersMessage").textContent = "Loading YOYI user records from Firestore...";
+      try {
+        const [directorySnap, profilesSnap, cardsSnap] = await Promise.all([
+          getDocs(collection(db, "userDirectory")),
+          getDocs(collection(db, "profiles")),
+          getDocs(collection(db, "nfcCards"))
+        ]);
+        const usersByUid = new Map();
+        for (const profileDoc of profilesSnap.docs) {
+          const data = profileDoc.data();
+          usersByUid.set(profileDoc.id, {
+            uid: profileDoc.id,
+            displayName: clean(data.displayName || ""),
+            profileCreatedAt: data.createdAt || null,
+            email: "", phoneNumber: "", providerIds: [], lastActiveAt: null,
+            appAccessStatus: "active"
+          });
+        }
+        for (const directoryDoc of directorySnap.docs) {
+          const data = directoryDoc.data();
+          const prior = usersByUid.get(directoryDoc.id) || { uid: directoryDoc.id, appAccessStatus: "active" };
+          usersByUid.set(directoryDoc.id, {
+            ...prior,
+            ...data,
+            uid: directoryDoc.id,
+            profileCreatedAt: data.profileCreatedAt || prior.profileCreatedAt || null,
+            displayName: clean(data.displayName || prior.displayName || ""),
+            appAccessStatus: data.appAccessStatus || prior.appAccessStatus || "active"
+          });
+        }
+        adminDirectoryCards = cardsSnap.docs.map(cardDoc => ({ id: cardDoc.id, ...cardDoc.data() }));
+        // Keep an entry for an NFC owner even if their profile document has not been created yet.
+        for (const card of adminDirectoryCards) {
+          if (!card.ownerUid || usersByUid.has(card.ownerUid)) continue;
+          usersByUid.set(card.ownerUid, { uid: card.ownerUid, displayName: "YOYI Member", email: "", phoneNumber: "", providerIds: [], appAccessStatus: "active" });
+        }
+        adminDirectoryUsers = [...usersByUid.values()].sort((a, b) =>
+          directoryDateSortValue(b.authCreatedAt || b.profileCreatedAt) - directoryDateSortValue(a.authCreatedAt || a.profileCreatedAt)
+        );
+        adminUsersPage = 1;
+        renderAdminUserDirectory();
+        const missingMetadata = adminDirectoryUsers.filter(user => !user.email || !user.providerIds?.length || !user.lastActiveAt).length;
+        $("adminUsersMessage").textContent = `${adminDirectoryUsers.length} YOYI account record${adminDirectoryUsers.length === 1 ? "" : "s"} loaded. ${missingMetadata ? `${missingMetadata} older account record(s) may fill in email, provider, and last-active details after the owner signs in again.` : "User details are synced."}`;
+      } catch (error) {
+        console.error("YOYI free user directory failed:", error);
+        adminDirectoryUsers = [];
+        adminDirectoryCards = [];
+        renderAdminUserDirectory();
+        $("adminUsersMessage").textContent = "Unable to load the directory. Add the userDirectory admin/owner rule to Firestore Rules and confirm the admin can read profiles and nfcCards.";
+      } finally {
+        if (refreshButton) refreshButton.disabled = false;
+      }
+    }
+
+    function exportAdminUserDirectoryCsv() {
+      if (!adminDirectoryUsers.length) return message("adminUsersMessage", "There are no user records to export yet.", "error");
+      const headers = ["Name", "Email", "Phone (Firebase Auth)", "Sign-in provider(s)", "Joined YOYI", "Last active in YOYI", "Linked NFC cards", "NFC card summary", "User UID", "YOYI access"];
+      const rows = adminDirectoryUsers.map(user => {
+        const cards = getDirectoryCardSummary(user.uid);
+        return [
+          user.displayName || "YOYI Member", user.email || "", user.phoneNumber || "",
+          (user.providerIds || []).map(providerName).join("; "),
+          directoryDateLabel(user.authCreatedAt || user.profileCreatedAt), directoryDateLabel(user.lastActiveAt),
+          cards.count, cards.tooltip, user.uid, user.appAccessStatus === "blocked" ? "Blocked" : "Active"
+        ];
+      });
+      const csvCell = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `YOYI-user-directory-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      message("adminUsersMessage", "YOYI user directory exported as CSV.", "success");
+    }
+
+    $("refreshAdminUsersBtn").addEventListener("click", loadAdminUserDirectory);
+    $("exportAdminUsersBtn").addEventListener("click", exportAdminUserDirectoryCsv);
+    $("adminUserSearch").addEventListener("input", () => { adminUsersPage = 1; renderAdminUserDirectory(); });
+    $("adminUserRowsPerPage").addEventListener("change", event => {
+      adminUsersPageSize = Number(event.target.value) || 50;
+      adminUsersPage = 1;
+      renderAdminUserDirectory();
+    });
+    $("adminUsersPrevBtn").addEventListener("click", () => { adminUsersPage = Math.max(1, adminUsersPage - 1); renderAdminUserDirectory(); });
+    $("adminUsersNextBtn").addEventListener("click", () => { adminUsersPage += 1; renderAdminUserDirectory(); });
 
     async function loadAdminDashboard() {
       if (currentUser?.uid !== ADMIN_UID) return;
@@ -1635,6 +2003,24 @@
         });
         currentPrivateProfile = privateData;
         currentProfile = { ...publicData, ...privateData, visibility };
+        // Best-effort directory sync; profile saving should still succeed if directory rules are not installed yet.
+        try {
+          const savedProfileSnap = await getDoc(profileRef);
+          const directoryData = {
+            uid: currentUser.uid,
+            email: currentUser.email || "",
+            phoneNumber: currentUser.phoneNumber || "",
+            displayName: clean(allData.displayName),
+            providerIds: [...new Set((currentUser.providerData || []).map(item => item.providerId).filter(Boolean))],
+            authCreatedAt: currentUser.metadata?.creationTime || "",
+            lastActiveAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          };
+          if (savedProfileSnap.exists() && savedProfileSnap.data().createdAt) directoryData.profileCreatedAt = savedProfileSnap.data().createdAt;
+          await setDoc(doc(db, "userDirectory", currentUser.uid), directoryData, { merge: true });
+        } catch (directoryError) {
+          console.warn("YOYI profile saved, but directory sync is pending Firestore Rules:", directoryError);
+        }
         message("saveMessage", "Profile saved successfully! Your private details are stored separately. ❤️", "success");
         renderProfile(publicData, currentUser.uid);
         await loadPublicQrs(currentUser.uid);
@@ -2442,6 +2828,24 @@
         registrationPermissionUnsubscribe = null;
       }
       currentUser = user;
+      if (userAccessUnsubscribe) {
+        userAccessUnsubscribe();
+        userAccessUnsubscribe = null;
+      }
+      if (user) {
+        try {
+          const directoryState = await syncUserDirectoryRecord(user);
+          if (user.uid !== ADMIN_UID && directoryState.blocked) {
+            yoyiAccessDeniedOnSignIn = true;
+            await signOut(auth);
+            return;
+          }
+          if (user.uid !== ADMIN_UID) watchYoyiAppAccess(user);
+        } catch (directoryError) {
+          // Keep the rest of YOYI usable if the optional directory rule has not been added yet.
+          console.warn("YOYI directory sync is not available yet:", directoryError);
+        }
+      }
       if (!user) updateRegistrationPermissionUI(false);
       syncDrawerAuth(user);
       if (!user || user.uid !== ADMIN_UID) hide("adminPanel");
@@ -2497,6 +2901,10 @@
         hide("editorPanel");
         hide("publicPanel");
         show("authPanel");
+        if (yoyiAccessDeniedOnSignIn) {
+          yoyiAccessDeniedOnSignIn = false;
+          message("authMessage", "YOYI website access for this account is currently blocked. Please contact YOYI Admin.", "error");
+        }
       }
     });
 
