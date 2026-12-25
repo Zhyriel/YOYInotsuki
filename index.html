@@ -467,6 +467,15 @@
       .admin-users-pagination { justify-content:space-between; }
     }
   
+
+    .gallery-set-create{display:flex;gap:8px;align-items:center}
+    .gallery-set-create input{flex:1;min-width:0}
+    .gallery-set-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+    .gallery-album-heading{grid-column:1/-1;margin:18px 0 4px;color:var(--text)}
+    #publicGalleryGrid{display:block}
+    #publicGalleryGrid .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+    @media(max-width:560px){.gallery-set-create{flex-direction:column;align-items:stretch}.gallery-set-create button{width:100%}}
+
     /* YOYI Gallery */
     .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:14px}
     .gallery-thumb{max-width:190px;width:100%;justify-self:center}
@@ -765,6 +774,7 @@
         </div>
         <div class="tabbar" role="tablist" aria-label="Profile sections">
           <button id="personalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
+          <button id="galleryTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">Gallery</button>
           <button id="qrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
           <button id="nfcCardsTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">My NFC Cards</button>
         </div>
@@ -783,7 +793,6 @@
             <button type="button" data-editor-module="contact"><span class="module-icon">☎</span><span>Contact Number<small>Manage your contact details</small></span></button>
             <button type="button" data-editor-module="social"><span class="module-icon">◎</span><span>Digital Presence<small>Social media accounts</small></span></button>
             <button type="button" data-editor-module="games"><span class="module-icon">♜</span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
-            <button type="button" data-editor-module="gallery"><span class="module-icon">▧</span><span>My Gallery<small>Manage your photos and memories</small></span></button>
             <button type="button" data-editor-module="documents"><span class="module-icon">▤</span><span>My Documents<small>Private PDF files</small></span></button>
             <button type="button" data-editor-module="nfc"><span class="module-icon">▣</span><span>NFC Card Access<small>Registration permissions</small></span></button>
           </div>
@@ -791,11 +800,27 @@
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
-          <div id="galleryModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Gallery ♡</h2><p class="muted small">Share up to 20 compressed photos. Photos are stored in your YOYI Firestore database, not Firebase Storage.</p><div class="grid"><div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div><div class="full"><label for="galleryPhotoFile">Choose photo</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="muted small">Choose a photo saved on the device where YOYI is open. On a phone, open YOYI in your phone browser to select directly from Photos/Gallery; a PC browser cannot browse files stored only on your phone. Images are automatically resized and compressed. Maximum 20 photos per account.</p></div><div class="full"><label for="galleryPhotoCaption">Caption (optional)</label><input id="galleryPhotoCaption" maxlength="120" placeholder="Write a short caption..." /></div></div><div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Photo</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div><div id="galleryOwnerMessage" class="message" role="status"></div><h3 class="section">Your photos</h3><div id="galleryOwnerGrid" class="grid"><p class="muted small">Loading your photos...</p></div></div>
           <div id="documentsModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Documents ♡</h2><p class="muted small">Upload PDF files for your personal records. These documents are private and are not shown on your public profile. Maximum file size: 700 KB per PDF.</p><div class="grid"><div class="full"><label for="privatePdfFile">Choose PDF file</label><input id="privatePdfFile" type="file" accept="application/pdf,.pdf" /><p class="muted small">PDF files only. Your document is saved automatically when you press Add PDF.</p></div><div class="full"><label for="privatePdfName">Document name (optional)</label><input id="privatePdfName" maxlength="80" placeholder="e.g. Certificate, Resume, Personal copy" /></div></div><div class="actions"><button id="addPdfBtn" type="button">＋ Add PDF</button></div><div id="pdfMessage" class="message" role="status"></div><h3 class="section">Your private PDFs</h3><div id="pdfOwnerList" class="grid"><p class="muted small">Loading your documents...</p></div></div>
           <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
           <div id="nfcAccessModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Your YOYI NFC card ♡</h2><p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p><div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div><section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px"><h2>NFC card registration access ♡</h2><p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p><button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button><div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div></section></div>
+        </div>
+
+        <div id="galleryTab" class="tab-content hidden">
+          <h1>My Gallery ♡</h1>
+          <p class="muted">Create photo sets, organize your memories, and choose which photos appear on your public profile.</p>
+          <div id="galleryModule" class="module-screen">
+            <div class="grid">
+              <div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div>
+              <div class="full"><label for="galleryAlbumName">Create / choose a photo set</label><div class="gallery-set-create"><input id="galleryAlbumName" maxlength="40" placeholder="e.g. Travel, Memories, Food..." /><button id="createGalleryAlbumBtn" type="button" class="secondary">＋ Create Set</button></div><p class="muted small">Type a new set name, or choose an existing set below.</p><select id="galleryAlbumSelect"><option value="General">General</option></select></div>
+              <div class="full"><label for="galleryPhotoFile">Choose photos</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /><p class="muted small">You can select multiple photos at once. Images are automatically resized and compressed. Maximum 20 photos total per account.</p></div>
+              <div class="full"><label for="galleryPhotoCaption">Caption (optional, applied to selected photos)</label><input id="galleryPhotoCaption" maxlength="120" placeholder="Write a short caption..." /></div>
+            </div>
+            <div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Selected Photos</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div>
+            <div id="galleryOwnerMessage" class="message" role="status"></div>
+            <h3 class="section">Your photo sets</h3><div id="gallerySetFilters" class="gallery-set-filters"></div>
+            <h3 class="section">Your photos</h3><div id="galleryOwnerGrid" class="gallery-grid"><p class="muted small">Loading your photos...</p></div>
+          </div>
         </div>
 
         <div id="qrTab" class="tab-content hidden">
@@ -1857,10 +1882,12 @@
       const personal = tab === "personal";
       const qr = tab === "qr";
       const cards = tab === "cards";
+      const gallery = tab === "gallery";
       $("personalTab").classList.toggle("hidden", !personal);
       $("qrTab").classList.toggle("hidden", !qr);
+      $("galleryTab").classList.toggle("hidden", !gallery);
       $("nfcCardsTab").classList.toggle("hidden", !cards);
-      for (const [id, active] of [["personalTabBtn", personal], ["qrTabBtn", qr], ["nfcCardsTabBtn", cards]]) {
+      for (const [id, active] of [["personalTabBtn", personal], ["qrTabBtn", qr], ["galleryTabBtn", gallery], ["nfcCardsTabBtn", cards]]) {
         const button = $(id);
         button.classList.toggle("active", active);
         button.classList.toggle("secondary", !active);
@@ -1869,6 +1896,7 @@
       if (cards) loadNfcCards("nfcCardsList", "nfcCardsMessage");
       if (personal) showEditorModule(null);
       if (qr) showQrModule(null);
+      if (gallery) loadOwnerGallery();
     }
     function setPublicTab(tab) {
       const personal = tab === "personal";
@@ -1884,8 +1912,9 @@
     }
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
+    $("galleryTabBtn").addEventListener("click", () => setEditorTab("gallery"));
     $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
-    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",gallery:"galleryModule",documents:"documentsModule",nfc:"nfcAccessModule"};
+    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",documents:"documentsModule",nfc:"nfcAccessModule"};
     function showEditorModule(name){
       $("personalModuleMenu").classList.toggle("hidden", !!name);
       for(const id of Object.values(editorModules)) $(id).classList.add("hidden");
@@ -2819,6 +2848,7 @@
     const GALLERY_MAX_PHOTOS = 20;
     const GALLERY_MAX_DATA_CHARS = 620000;
     let ownerGalleryItems = [];
+    let activeGalleryAlbumFilter = "All";
     let ownerGalleryConfig = { visibility: "public", coverPhotoId: null };
 
     async function compressGalleryImage(file) {
@@ -2871,16 +2901,44 @@
         ownerGalleryConfig=configSnap.exists()?{visibility:"public",coverPhotoId:null,...configSnap.data()}:{visibility:"public",coverPhotoId:null};
         $("galleryVisibility").value=ownerGalleryConfig.visibility||"public";
         const snap=await getDocs(collection(db,"profiles",uid,"gallery"));
-        ownerGalleryItems=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
+        ownerGalleryItems=snap.docs.map(d=>({id:d.id,...d.data(),album:(d.data().album||"General")})).sort((a,b)=>(a.order??0)-(b.order??0));
+        refreshGalleryAlbumSelect();
         renderOwnerGallery();
       }catch(e){ grid.textContent="Unable to load Gallery. Check your Firestore Rules."; message("galleryOwnerMessage",e.message,"error"); }
     }
+    function galleryAlbums(){
+      return ["General", ...new Set(ownerGalleryItems.map(item => (item.album || "General").trim()).filter(Boolean))].filter((name,index,array)=>array.indexOf(name)===index);
+    }
+    function refreshGalleryAlbumSelect(){
+      const select=$("galleryAlbumSelect"); if(!select)return;
+      const previous=select.value||"General"; select.replaceChildren();
+      galleryAlbums().forEach(name=>{const opt=document.createElement("option");opt.value=name;opt.textContent=name;select.append(opt);});
+      if(!galleryAlbums().includes(previous)){const opt=document.createElement("option");opt.value=previous;opt.textContent=previous;select.append(opt);}
+      select.value=previous;
+    }
+    function renderGallerySetFilters(){
+      const host=$("gallerySetFilters"); if(!host)return; host.replaceChildren();
+      const names=["All",...galleryAlbums()];
+      names.forEach(name=>{const b=document.createElement("button");b.type="button";b.className=(activeGalleryAlbumFilter===name?"":"secondary");b.textContent=name;b.addEventListener("click",()=>{activeGalleryAlbumFilter=name;renderOwnerGallery();});host.append(b);});
+    }
+    $("createGalleryAlbumBtn").addEventListener("click",()=>{
+      const name=clean($("galleryAlbumName").value).trim().slice(0,40);
+      if(!name)return message("galleryOwnerMessage","Enter a name for your photo set.","error");
+      if(galleryAlbums().some(x=>x.toLowerCase()===name.toLowerCase())){ $("galleryAlbumSelect").value=galleryAlbums().find(x=>x.toLowerCase()===name.toLowerCase()); message("galleryOwnerMessage","That photo set already exists. You can use it now.","success"); return; }
+      const option=document.createElement("option");option.value=name;option.textContent=name;$("galleryAlbumSelect").append(option);$("galleryAlbumSelect").value=name;$("galleryAlbumName").value="";
+      activeGalleryAlbumFilter=name;renderGallerySetFilters();message("galleryOwnerMessage","Photo set created. Add photos to place them in this set.","success");
+    });
+
     function renderOwnerGallery(){
       const grid=$("galleryOwnerGrid"); grid.replaceChildren();
       if(!ownerGalleryItems.length){ const p=document.createElement("p"); p.className="muted small"; p.textContent="No photos yet. Add your first memory above."; grid.append(p); }
-      ownerGalleryItems.forEach((item,index)=>{
+      renderGallerySetFilters();
+      const visibleItems = activeGalleryAlbumFilter === "All" ? ownerGalleryItems : ownerGalleryItems.filter(item => (item.album || "General") === activeGalleryAlbumFilter);
+      visibleItems.forEach((item)=>{
+        const index = ownerGalleryItems.findIndex(x => x.id === item.id);
         const card=document.createElement("div"); card.className="gallery-manage-card";
         const img=document.createElement("img"); img.src=item.imageData; img.alt=item.caption||"Gallery photo"; card.append(img);
+        const setLabel=document.createElement("p"); setLabel.className="muted small"; setLabel.textContent="Set: "+(item.album||"General"); card.append(setLabel);
         const cap=document.createElement("p"); cap.className="muted small"; cap.textContent=item.caption||"No caption"; card.append(cap);
         if(ownerGalleryConfig.coverPhotoId===item.id){ const tag=document.createElement("span"); tag.className="gallery-cover-tag"; tag.textContent="Cover photo"; card.append(tag); }
         const actions=document.createElement("div"); actions.className="gallery-manage-actions";
@@ -2901,15 +2959,36 @@
     }
     $("galleryUploadBtn").addEventListener("click",async()=>{
       if(!currentUser)return;
-      const file=$("galleryPhotoFile").files?.[0];if(!file)return message("galleryOwnerMessage","Choose a photo first.","error");
-      if(ownerGalleryItems.length>=GALLERY_MAX_PHOTOS)return message("galleryOwnerMessage","You can add up to 20 photos only.","error");
-      const button=$("galleryUploadBtn");button.disabled=true;message("galleryOwnerMessage","Preparing your photo. Please keep this page open...");
+      const files=Array.from($("galleryPhotoFile").files||[]);
+      if(!files.length)return message("galleryOwnerMessage","Choose one or more photos first.","error");
+      const available=GALLERY_MAX_PHOTOS-ownerGalleryItems.length;
+      if(available<=0)return message("galleryOwnerMessage","You have reached the 20-photo limit.","error");
+      if(files.length>available)return message("galleryOwnerMessage",`You can add ${available} more photo(s) only. Please select fewer files.`,"error");
+      const album=clean($("galleryAlbumSelect").value||"General").trim().slice(0,40)||"General";
+      const caption=clean($("galleryPhotoCaption").value).trim().slice(0,120);
+      const button=$("galleryUploadBtn");button.disabled=true;
+      let added=0;
       try{
-        const imageData=await compressGalleryImage(file);
-        message("galleryOwnerMessage","Photo compressed. Saving to your YOYI account...");
-        await addDoc(collection(db,"profiles",currentUser.uid,"gallery"),{imageData,caption:clean($("galleryPhotoCaption").value).slice(0,120),visibility:$("galleryVisibility").value==="public"?"public":"private",order:ownerGalleryItems.length,createdAt:serverTimestamp()});
-        $("galleryPhotoFile").value="";$("galleryPhotoCaption").value="";await loadOwnerGallery();message("galleryOwnerMessage","Photo added to your Gallery.","success");
-      }catch(e){message("galleryOwnerMessage",e.message||"Unable to add photo.","error");}finally{button.disabled=false;}
+        for(let i=0;i<files.length;i++){
+          const file=files[i];
+          if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error(`${file.name}: JPG, PNG, or WebP only.`);
+          message("galleryOwnerMessage",`Preparing photo ${i+1} of ${files.length}...`);
+          const imageData=await compressGalleryImage(file);
+          message("galleryOwnerMessage",`Saving photo ${i+1} of ${files.length}...`);
+          await addDoc(collection(db,"profiles",currentUser.uid,"gallery"),{
+            imageData,caption,album,visibility:ownerGalleryConfig.visibility==="public"?"public":"private",
+            order:ownerGalleryItems.length+added,createdAt:serverTimestamp()
+          });
+          added++;
+        }
+        $("galleryPhotoFile").value="";$("galleryPhotoCaption").value="";
+        activeGalleryAlbumFilter=album;
+        await loadOwnerGallery();
+        message("galleryOwnerMessage",`${added} photo(s) added to “${album}”.`,"success");
+      }catch(e){
+        await loadOwnerGallery();
+        message("galleryOwnerMessage",`${added} photo(s) saved. ${e.message||"Unable to add remaining photos."}`,"error");
+      }finally{button.disabled=false;}
     });
     $("gallerySaveVisibilityBtn").addEventListener("click",async()=>{
       if(!currentUser)return;
@@ -2925,7 +3004,14 @@
         const snap=await getDocs(query(collection(db,"profiles",uid,"gallery"),where("visibility","==","public")));
         const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
         if(!items.length)return;
-        items.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}grid.append(b);});
+        const grouped=new Map();
+        items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
+        grouped.forEach((photos,album)=>{
+          const heading=document.createElement("h3");heading.className="gallery-album-heading";heading.textContent=album;grid.append(heading);
+          const row=document.createElement("div");row.className="gallery-grid";
+          photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
+          grid.append(row);
+        });
         section.classList.remove("hidden");
       }catch(e){if(!refreshOnly)console.warn("Gallery could not be loaded",e);}
     }
