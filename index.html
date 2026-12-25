@@ -475,6 +475,7 @@
     .gallery-photo-select{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:.82rem;font-weight:600}
     .gallery-photo-select input{flex:0 0 auto}
     .gallery-set-create{display:flex;gap:8px;align-items:center}
+    .gallery-set-create input{width:100%}
     .gallery-set-create input{flex:1;min-width:0}
     .gallery-set-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
     .gallery-album-heading{grid-column:1/-1;margin:18px 0 4px;color:var(--text)}
@@ -822,11 +823,12 @@
           <div id="galleryModule" class="module-screen">
             <div class="grid">
               <div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div>
-              <div class="full"><label for="galleryAlbumName">Create / choose a photo set</label><div class="gallery-set-create"><input id="galleryAlbumName" maxlength="40" placeholder="e.g. Travel, Memories, Food..." /><button id="createGalleryAlbumBtn" type="button" class="secondary">＋ Create Set</button></div><p class="muted small">Type a new set name, or choose an existing set below.</p><select id="galleryAlbumSelect"><option value="General">General</option></select></div>
+              <div class="full"><label for="galleryAlbumName">Create / choose a photo set</label><div class="gallery-set-create"><input id="galleryAlbumName" maxlength="40" placeholder="Type a new photo set name, then press Enter" /></div><p class="muted small">A new set is created automatically when you press Enter or leave this field. Choose an existing set here:</p><select id="galleryAlbumSelect"><option value="General">General</option></select></div>
               <div class="full"><label for="galleryPhotoFile">Choose photos</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple /><p class="muted small">You can select multiple photos at once. Images are automatically resized and compressed. Maximum 20 photos total per account.</p></div>
               <div class="full"><label for="galleryPhotoCaption">Caption (optional, applied to selected photos)</label><input id="galleryPhotoCaption" maxlength="120" placeholder="Write a short caption..." /></div>
             </div>
-            <div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Selected Photos</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div>
+            <div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Selected Photos</button></div>
+            <p class="muted small">Gallery visibility saves automatically when changed.</p>
             <div id="galleryOwnerMessage" class="message" role="status"></div>
             <h3 class="section">Your photo sets</h3><div id="gallerySetFilters" class="gallery-set-filters"></div>
             <h3 class="section">Your photos</h3>
@@ -2951,12 +2953,33 @@
       const names=["All",...galleryAlbums()];
       names.forEach(name=>{const b=document.createElement("button");b.type="button";b.className=(activeGalleryAlbumFilter===name?"":"secondary");b.textContent=name;b.addEventListener("click",()=>{activeGalleryAlbumFilter=name;renderOwnerGallery();});host.append(b);});
     }
-    $("createGalleryAlbumBtn").addEventListener("click",()=>{
-      const name=clean($("galleryAlbumName").value).trim().slice(0,40);
-      if(!name)return message("galleryOwnerMessage","Enter a name for your photo set.","error");
-      if(galleryAlbums().some(x=>x.toLowerCase()===name.toLowerCase())){ $("galleryAlbumSelect").value=galleryAlbums().find(x=>x.toLowerCase()===name.toLowerCase()); message("galleryOwnerMessage","That photo set already exists. You can use it now.","success"); return; }
-      const option=document.createElement("option");option.value=name;option.textContent=name;$("galleryAlbumSelect").append(option);$("galleryAlbumSelect").value=name;$("galleryAlbumName").value="";
-      activeGalleryAlbumFilter=name;renderGallerySetFilters();message("galleryOwnerMessage","Photo set created. Add photos to place them in this set.","success");
+    function autoCreateGalleryAlbum(){
+      const input=$("galleryAlbumName");
+      const name=clean(input.value).trim().slice(0,40);
+      if(!name)return;
+      const existing=galleryAlbums().find(x=>x.toLowerCase()===name.toLowerCase());
+      if(existing){
+        $("galleryAlbumSelect").value=existing;
+        activeGalleryAlbumFilter=existing;
+        renderOwnerGallery();
+        input.value="";
+        return;
+      }
+      const option=document.createElement("option");option.value=name;option.textContent=name;
+      $("galleryAlbumSelect").append(option);$("galleryAlbumSelect").value=name;
+      activeGalleryAlbumFilter=name;
+      input.value="";
+      renderGallerySetFilters();
+      renderOwnerGallery();
+      message("galleryOwnerMessage",`Photo set “${name}” created. Choose photos to add to it.`,"success");
+    }
+    $("galleryAlbumName").addEventListener("keydown",event=>{
+      if(event.key==="Enter"){event.preventDefault();autoCreateGalleryAlbum();}
+    });
+    $("galleryAlbumName").addEventListener("change",autoCreateGalleryAlbum);
+    $("galleryAlbumSelect").addEventListener("change",()=>{
+      activeGalleryAlbumFilter=$("galleryAlbumSelect").value||"All";
+      renderOwnerGallery();
     });
 
     function renderOwnerGallery(){
@@ -3056,9 +3079,23 @@
         message("galleryOwnerMessage",`${added} photo(s) saved. ${e.message||"Unable to add remaining photos."}`,"error");
       }finally{button.disabled=false;}
     });
-    $("gallerySaveVisibilityBtn").addEventListener("click",async()=>{
+    $("galleryVisibility").addEventListener("change",async()=>{
       if(!currentUser)return;
-      try{ownerGalleryConfig.visibility=$("galleryVisibility").value;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:ownerGalleryConfig.visibility,coverPhotoId:ownerGalleryConfig.coverPhotoId||null,updatedAt:serverTimestamp()},{merge:true});await Promise.all(ownerGalleryItems.map(item=>updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{visibility:ownerGalleryConfig.visibility==="public"?"public":"private"})));await loadOwnerGallery();message("galleryOwnerMessage","Gallery settings saved.","success");await loadPublicGallery(currentUser.uid,true);}catch(e){message("galleryOwnerMessage",e.message,"error");}
+      try{
+        ownerGalleryConfig.visibility=$("galleryVisibility").value;
+        await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{
+          visibility:ownerGalleryConfig.visibility,
+          coverPhotoId:ownerGalleryConfig.coverPhotoId||null,
+          updatedAt:serverTimestamp()
+        },{merge:true});
+        await Promise.all(ownerGalleryItems.map(item=>updateDoc(
+          doc(db,"profiles",currentUser.uid,"gallery",item.id),
+          {visibility:ownerGalleryConfig.visibility==="public"?"public":"private"}
+        )));
+        await loadOwnerGallery();
+        message("galleryOwnerMessage","Gallery visibility updated automatically.","success");
+        await loadPublicGallery(currentUser.uid,true);
+      }catch(e){message("galleryOwnerMessage",e.message,"error");}
     });
     async function loadPublicGallery(uid,refreshOnly=false){
       const section=$("publicGallerySection"),grid=$("publicGalleryGrid"),empty=$("publicGalleryEmpty"),tabButton=$("publicGalleryTabBtn");
