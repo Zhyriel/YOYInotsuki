@@ -496,7 +496,7 @@
     .gallery-manage-actions button{font-size:12px;padding:7px 9px}
     .gallery-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.94);display:flex;align-items:center;justify-content:center;padding:20px}
     .gallery-lightbox.hidden{display:none!important}
-    .gallery-lightbox-inner{max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .gallery-lightbox-inner{max-width:min(900px,100%);max-height:100%;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.gallery-lightbox-stage{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:0}.gallery-lightbox-stage img{max-width:min(78vw,820px);max-height:76vh;object-fit:contain;border-radius:12px}.gallery-lightbox-nav{flex:0 0 auto;min-width:40px;padding:9px 11px!important;border-radius:50%!important}.gallery-lightbox-count{color:#cdb9c7;font-size:12px}
     .gallery-lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
     .gallery-lightbox-caption{color:#f4eaf0;text-align:center}
     @media(max-width:420px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-manage-actions button{font-size:11px;padding:6px 7px}}
@@ -899,7 +899,7 @@
         <div id="publicMessage" class="message" role="status"></div>
       </section>
     </main>
-    <div id="galleryLightbox" class="gallery-lightbox hidden" role="dialog" aria-modal="true" aria-label="Gallery photo viewer"><div class="gallery-lightbox-inner"><button id="galleryLightboxClose" type="button" class="secondary">✕ Close</button><img id="galleryLightboxImage" alt="Gallery photo" /><div id="galleryLightboxCaption" class="gallery-lightbox-caption"></div></div></div>
+    <div id="galleryLightbox" class="gallery-lightbox hidden" role="dialog" aria-modal="true" aria-label="Gallery photo viewer"><div class="gallery-lightbox-inner"><button id="galleryLightboxClose" type="button" class="secondary">✕ Close</button><div class="gallery-lightbox-stage"><button id="galleryLightboxPrev" type="button" class="secondary gallery-lightbox-nav" aria-label="Previous photo">‹</button><img id="galleryLightboxImage" alt="Gallery photo" /><button id="galleryLightboxNext" type="button" class="secondary gallery-lightbox-nav" aria-label="Next photo">›</button></div><div id="galleryLightboxCount" class="gallery-lightbox-count"></div><div id="galleryLightboxCaption" class="gallery-lightbox-caption"></div><p class="muted small">Swipe left or right to browse this photo set</p></div></div>
     <footer>YOYI DIGITAL IDENTITY  ·  Made for your own little corner of the internet</footer>
   </div>
 
@@ -2917,13 +2917,38 @@
       return data;
     }
 
-    function openGalleryLightbox(item){
+    let galleryLightboxItems=[];
+    let galleryLightboxIndex=0;
+    function renderGalleryLightbox(){
+      if(!galleryLightboxItems.length)return;
+      const item=galleryLightboxItems[galleryLightboxIndex];
       $("galleryLightboxImage").src=item.imageData;
+      $("galleryLightboxImage").alt=item.caption||"Gallery photo";
       $("galleryLightboxCaption").textContent=item.caption||"";
+      $("galleryLightboxCount").textContent=`${galleryLightboxIndex+1} / ${galleryLightboxItems.length}`;
+      const multiple=galleryLightboxItems.length>1;
+      $("galleryLightboxPrev").classList.toggle("hidden",!multiple);
+      $("galleryLightboxNext").classList.toggle("hidden",!multiple);
+    }
+    function openGalleryLightbox(item,groupItems=[item]){
+      galleryLightboxItems=Array.isArray(groupItems)&&groupItems.length?groupItems:[item];
+      galleryLightboxIndex=Math.max(0,galleryLightboxItems.findIndex(photo=>photo.id===item.id));
+      renderGalleryLightbox();
       $("galleryLightbox").classList.remove("hidden");
     }
+    function moveGalleryLightbox(delta){
+      if(galleryLightboxItems.length<2)return;
+      galleryLightboxIndex=(galleryLightboxIndex+delta+galleryLightboxItems.length)%galleryLightboxItems.length;
+      renderGalleryLightbox();
+    }
+    $("galleryLightboxPrev").addEventListener("click",()=>moveGalleryLightbox(-1));
+    $("galleryLightboxNext").addEventListener("click",()=>moveGalleryLightbox(1));
     $("galleryLightboxClose").addEventListener("click",()=>$("galleryLightbox").classList.add("hidden"));
     $("galleryLightbox").addEventListener("click",e=>{ if(e.target.id==="galleryLightbox") $("galleryLightbox").classList.add("hidden"); });
+    let galleryTouchStartX=null;
+    $("galleryLightboxImage").addEventListener("touchstart",e=>{galleryTouchStartX=e.changedTouches[0].clientX;},{passive:true});
+    $("galleryLightboxImage").addEventListener("touchend",e=>{if(galleryTouchStartX===null)return;const delta=e.changedTouches[0].clientX-galleryTouchStartX;galleryTouchStartX=null;if(Math.abs(delta)>45)moveGalleryLightbox(delta<0?1:-1);},{passive:true});
+    document.addEventListener("keydown",e=>{if($("galleryLightbox").classList.contains("hidden"))return;if(e.key==="ArrowLeft")moveGalleryLightbox(-1);else if(e.key==="ArrowRight")moveGalleryLightbox(1);else if(e.key==="Escape")$("galleryLightbox").classList.add("hidden");});
 
     async function loadOwnerGallery(){
       if(!currentUser) return;
@@ -3001,7 +3026,7 @@
         if(ownerGalleryConfig.coverPhotoId===item.id){ const tag=document.createElement("span"); tag.className="gallery-cover-tag"; tag.textContent="Cover photo"; card.append(tag); }
         const actions=document.createElement("div"); actions.className="gallery-manage-actions";
         const action=(label,fn,cls="secondary")=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);actions.append(b);};
-        action("View",()=>openGalleryLightbox(item));
+        action("View",()=>openGalleryLightbox(item,visibleItems));
         action("Caption",async()=>{const caption=window.prompt("Edit photo caption:",item.caption||"");if(caption===null)return;try{await updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{caption:caption.trim().slice(0,120)});await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}});
         action("Set cover",async()=>{try{ownerGalleryConfig.coverPhotoId=item.id;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:$("galleryVisibility").value,coverPhotoId:item.id,updatedAt:serverTimestamp()},{merge:true});renderOwnerGallery();message("galleryOwnerMessage","Cover photo updated.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}});
         action("↑",()=>moveGalleryItem(index,-1),"secondary"); action("↓",()=>moveGalleryItem(index,1),"secondary");
@@ -3127,7 +3152,7 @@
           grouped.forEach((photos,album)=>{
             const heading=document.createElement("h3");heading.className="gallery-album-heading";heading.textContent=album;grid.append(heading);
             const row=document.createElement("div");row.className="gallery-grid";
-            photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
+            photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item,photos));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
             grid.append(row);
           });
           if(tabButton.classList.contains("active"))section.classList.remove("hidden");
