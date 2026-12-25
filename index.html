@@ -3025,7 +3025,7 @@
       visibleItems.forEach(item=>{const name=item.album||"General";if(!groups.has(name))groups.set(name,[]);groups.get(name).push(item);});
       if(!groups.size){ const p=document.createElement("p"); p.className="muted small"; p.textContent="No photos in this set yet. Add your first memory above."; grid.append(p); }
       groups.forEach((photos,album)=>{
-        const details=document.createElement("details");details.className="gallery-set-accordion";details.open=true;
+        const details=document.createElement("details");details.className="gallery-set-accordion";details.open=false;
         const summary=document.createElement("summary");summary.textContent=album;
         const count=document.createElement("span");count.className="gallery-set-count";count.textContent=`${photos.length} photo${photos.length===1?"":"s"}`;summary.append(count);details.append(summary);
         const content=document.createElement("div");content.className="gallery-set-content gallery-grid";
@@ -3167,7 +3167,7 @@
           const grouped=new Map();
           items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
           grouped.forEach((photos,album)=>{
-            const details=document.createElement("details");details.className="gallery-set-accordion";details.open=true;
+            const details=document.createElement("details");details.className="gallery-set-accordion";details.open=false;
             const summary=document.createElement("summary");summary.textContent=album;
             const count=document.createElement("span");count.className="gallery-set-count";count.textContent=`${photos.length} photo${photos.length===1?"":"s"}`;summary.append(count);details.append(summary);
             const row=document.createElement("div");row.className="gallery-grid gallery-set-content";
