@@ -460,7 +460,23 @@
       .admin-users-toolbar-actions { justify-content:flex-end; }
       .admin-users-pagination { justify-content:space-between; }
     }
-  </style>
+  
+    /* YOYI Gallery */
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+    .gallery-thumb{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);padding:0;min-width:0}
+    .gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .gallery-cover-tag{position:absolute;left:6px;bottom:6px;padding:3px 7px;border-radius:20px;background:rgba(25,22,30,.82);font-size:10px;color:#f3d8e7}
+    .gallery-manage-card{border:1px solid var(--line);border-radius:13px;padding:10px;background:rgba(255,255,255,.035);min-width:0}
+    .gallery-manage-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block}
+    .gallery-manage-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .gallery-manage-actions button{font-size:12px;padding:7px 9px}
+    .gallery-lightbox{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+    .gallery-lightbox.hidden{display:none!important}
+    .gallery-lightbox-inner{max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .gallery-lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
+    .gallery-lightbox-caption{color:#f4eaf0;text-align:center}
+    @media(max-width:420px){.gallery-grid{gap:5px}.gallery-manage-actions button{font-size:11px;padding:6px 7px}}
+</style>
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
@@ -759,12 +775,14 @@
             <button type="button" data-editor-module="contact"><span class="module-icon">☎</span><span>Contact Number<small>Manage your contact details</small></span></button>
             <button type="button" data-editor-module="social"><span class="module-icon">◎</span><span>Digital Presence<small>Social media accounts</small></span></button>
             <button type="button" data-editor-module="games"><span class="module-icon">♜</span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
+            <button type="button" data-editor-module="gallery"><span class="module-icon">▧</span><span>My Gallery<small>Manage your photos and memories</small></span></button>
             <button type="button" data-editor-module="nfc"><span class="module-icon">▣</span><span>NFC Card Access<small>Registration permissions</small></span></button>
           </div>
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="galleryModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Gallery ♡</h2><p class="muted small">Share up to 20 compressed photos. Photos are stored in your YOYI Firestore database, not Firebase Storage.</p><div class="grid"><div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div><div class="full"><label for="galleryPhotoFile">Choose photo</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" /><p class="muted small">Images are automatically resized and compressed. Maximum 20 photos per account.</p></div><div class="full"><label for="galleryPhotoCaption">Caption (optional)</label><input id="galleryPhotoCaption" maxlength="120" placeholder="Write a short caption..." /></div></div><div class="actions"><button id="galleryUploadBtn" type="button">＋ Add Photo</button><button id="gallerySaveVisibilityBtn" type="button" class="secondary">Save Gallery Settings</button></div><div id="galleryOwnerMessage" class="message" role="status"></div><h3 class="section">Your photos</h3><div id="galleryOwnerGrid" class="grid"><p class="muted small">Loading your photos...</p></div></div>
           <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
           <div id="nfcAccessModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Your YOYI NFC card ♡</h2><p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p><div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div><section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px"><h2>NFC card registration access ♡</h2><p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p><button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button><div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div></section></div>
@@ -813,6 +831,7 @@
             <h2>Gaming Identity</h2>
             <div id="publicChips" class="chips"></div>
           </section>
+          <section id="publicGallerySection" class="section hidden"><h2>Gallery ♡</h2><div id="publicGalleryGrid" class="gallery-grid"></div><p id="publicGalleryEmpty" class="muted small hidden">No photos to show yet.</p></section>
         </div>
         <section id="publicQrSection" class="tab-content hidden">
           <h2>Payment QR codes ♡</h2>
@@ -823,6 +842,7 @@
         <div id="publicMessage" class="message" role="status"></div>
       </section>
     </main>
+    <div id="galleryLightbox" class="gallery-lightbox hidden" role="dialog" aria-modal="true" aria-label="Gallery photo viewer"><div class="gallery-lightbox-inner"><button id="galleryLightboxClose" type="button" class="secondary">✕ Close</button><img id="galleryLightboxImage" alt="Gallery photo" /><div id="galleryLightboxCaption" class="gallery-lightbox-caption"></div></div></div>
     <footer>YOYI DIGITAL IDENTITY  ·  Made for your own little corner of the internet</footer>
   </div>
 
@@ -1855,7 +1875,7 @@
     $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
     $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
     $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
-    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",nfc:"nfcAccessModule"};
+    const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",gallery:"galleryModule",nfc:"nfcAccessModule"};
     function showEditorModule(name){
       $("personalModuleMenu").classList.toggle("hidden", !!name);
       for(const id of Object.values(editorModules)) $(id).classList.add("hidden");
@@ -2786,6 +2806,108 @@
       show("publicPanel");
     }
 
+    const GALLERY_MAX_PHOTOS = 20;
+    const GALLERY_MAX_DATA_CHARS = 620000;
+    let ownerGalleryItems = [];
+    let ownerGalleryConfig = { visibility: "public", coverPhotoId: null };
+
+    async function compressGalleryImage(file) {
+      if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Please choose a JPG, PNG, or WebP image.");
+      const source = await new Promise((resolve,reject)=>{
+        const img = new Image(); const url = URL.createObjectURL(file);
+        img.onload=()=>{ URL.revokeObjectURL(url); resolve(img); };
+        img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("Unable to open this image.")); };
+        img.src=url;
+      });
+      let width=source.naturalWidth, height=source.naturalHeight;
+      const maxSide=1400;
+      if (Math.max(width,height)>maxSide) { const scale=maxSide/Math.max(width,height); width=Math.round(width*scale); height=Math.round(height*scale); }
+      const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
+      const ctx=canvas.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,width,height); ctx.drawImage(source,0,0,width,height);
+      let quality=0.76, data=canvas.toDataURL("image/jpeg",quality);
+      while(data.length>GALLERY_MAX_DATA_CHARS && quality>0.35){ quality-=0.08; data=canvas.toDataURL("image/jpeg",quality); }
+      while(data.length>GALLERY_MAX_DATA_CHARS && Math.max(canvas.width,canvas.height)>640){
+        const nw=Math.round(canvas.width*0.82), nh=Math.round(canvas.height*0.82); const next=document.createElement("canvas"); next.width=nw; next.height=nh; next.getContext("2d").drawImage(canvas,0,0,nw,nh); canvas.width=nw; canvas.height=nh; canvas.getContext("2d").drawImage(next,0,0); data=canvas.toDataURL("image/jpeg",0.48);
+      }
+      if(data.length>GALLERY_MAX_DATA_CHARS) throw new Error("This photo is still too large after compression. Please choose another image.");
+      return data;
+    }
+
+    function openGalleryLightbox(item){
+      $("galleryLightboxImage").src=item.imageData;
+      $("galleryLightboxCaption").textContent=item.caption||"";
+      $("galleryLightbox").classList.remove("hidden");
+    }
+    $("galleryLightboxClose").addEventListener("click",()=>$("galleryLightbox").classList.add("hidden"));
+    $("galleryLightbox").addEventListener("click",e=>{ if(e.target.id==="galleryLightbox") $("galleryLightbox").classList.add("hidden"); });
+
+    async function loadOwnerGallery(){
+      if(!currentUser) return;
+      const grid=$("galleryOwnerGrid"); grid.replaceChildren();
+      try{
+        const uid=currentUser.uid;
+        const configSnap=await getDoc(doc(db,"profiles",uid,"galleryConfig","settings"));
+        ownerGalleryConfig=configSnap.exists()?{visibility:"public",coverPhotoId:null,...configSnap.data()}:{visibility:"public",coverPhotoId:null};
+        $("galleryVisibility").value=ownerGalleryConfig.visibility||"public";
+        const snap=await getDocs(collection(db,"profiles",uid,"gallery"));
+        ownerGalleryItems=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
+        renderOwnerGallery();
+      }catch(e){ grid.textContent="Unable to load Gallery. Check your Firestore Rules."; message("galleryOwnerMessage",e.message,"error"); }
+    }
+    function renderOwnerGallery(){
+      const grid=$("galleryOwnerGrid"); grid.replaceChildren();
+      if(!ownerGalleryItems.length){ const p=document.createElement("p"); p.className="muted small"; p.textContent="No photos yet. Add your first memory above."; grid.append(p); }
+      ownerGalleryItems.forEach((item,index)=>{
+        const card=document.createElement("div"); card.className="gallery-manage-card";
+        const img=document.createElement("img"); img.src=item.imageData; img.alt=item.caption||"Gallery photo"; card.append(img);
+        const cap=document.createElement("p"); cap.className="muted small"; cap.textContent=item.caption||"No caption"; card.append(cap);
+        if(ownerGalleryConfig.coverPhotoId===item.id){ const tag=document.createElement("span"); tag.className="gallery-cover-tag"; tag.textContent="Cover photo"; card.append(tag); }
+        const actions=document.createElement("div"); actions.className="gallery-manage-actions";
+        const action=(label,fn,cls="secondary")=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);actions.append(b);};
+        action("View",()=>openGalleryLightbox(item));
+        action("Caption",async()=>{const caption=window.prompt("Edit photo caption:",item.caption||"");if(caption===null)return;try{await updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{caption:caption.trim().slice(0,120)});await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}});
+        action("Set cover",async()=>{try{ownerGalleryConfig.coverPhotoId=item.id;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:$("galleryVisibility").value,coverPhotoId:item.id,updatedAt:serverTimestamp()},{merge:true});renderOwnerGallery();message("galleryOwnerMessage","Cover photo updated.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}});
+        action("↑",()=>moveGalleryItem(index,-1),"secondary"); action("↓",()=>moveGalleryItem(index,1),"secondary");
+        action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
+        card.append(actions); grid.append(card);
+      });
+      if(ownerGalleryItems.length>=GALLERY_MAX_PHOTOS){$("galleryUploadBtn").disabled=true;message("galleryOwnerMessage","You have reached the 20-photo limit.");}else $("galleryUploadBtn").disabled=false;
+    }
+    async function moveGalleryItem(index,delta){
+      const target=index+delta;if(target<0||target>=ownerGalleryItems.length)return;
+      const next=[...ownerGalleryItems];[next[index],next[target]]=[next[target],next[index]];
+      try{await Promise.all(next.map((item,i)=>updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{order:i})));await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}
+    }
+    $("galleryUploadBtn").addEventListener("click",async()=>{
+      if(!currentUser)return;
+      const file=$("galleryPhotoFile").files?.[0];if(!file)return message("galleryOwnerMessage","Choose a photo first.","error");
+      if(ownerGalleryItems.length>=GALLERY_MAX_PHOTOS)return message("galleryOwnerMessage","You can add up to 20 photos only.","error");
+      const button=$("galleryUploadBtn");button.disabled=true;message("galleryOwnerMessage","Compressing and uploading your photo...");
+      try{
+        const imageData=await compressGalleryImage(file);
+        await addDoc(collection(db,"profiles",currentUser.uid,"gallery"),{imageData,caption:clean($("galleryPhotoCaption").value).slice(0,120),visibility:$("galleryVisibility").value==="public"?"public":"private",order:ownerGalleryItems.length,createdAt:serverTimestamp()});
+        $("galleryPhotoFile").value="";$("galleryPhotoCaption").value="";await loadOwnerGallery();message("galleryOwnerMessage","Photo added to your Gallery.","success");
+      }catch(e){message("galleryOwnerMessage",e.message||"Unable to add photo.","error");}finally{button.disabled=false;}
+    });
+    $("gallerySaveVisibilityBtn").addEventListener("click",async()=>{
+      if(!currentUser)return;
+      try{ownerGalleryConfig.visibility=$("galleryVisibility").value;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:ownerGalleryConfig.visibility,coverPhotoId:ownerGalleryConfig.coverPhotoId||null,updatedAt:serverTimestamp()},{merge:true});await Promise.all(ownerGalleryItems.map(item=>updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{visibility:ownerGalleryConfig.visibility==="public"?"public":"private"})));await loadOwnerGallery();message("galleryOwnerMessage","Gallery settings saved.","success");await loadPublicGallery(currentUser.uid,true);}catch(e){message("galleryOwnerMessage",e.message,"error");}
+    });
+    async function loadPublicGallery(uid,refreshOnly=false){
+      const section=$("publicGallerySection"),grid=$("publicGalleryGrid"),empty=$("publicGalleryEmpty");
+      grid.replaceChildren();section.classList.add("hidden");empty.classList.add("hidden");
+      try{
+        const configSnap=await getDoc(doc(db,"profiles",uid,"galleryConfig","settings"));
+        const config=configSnap.exists()?configSnap.data():{visibility:"public"};
+        if(config.visibility!=="public")return;
+        const snap=await getDocs(query(collection(db,"profiles",uid,"gallery"),where("visibility","==","public")));
+        const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
+        if(!items.length)return;
+        items.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}grid.append(b);});
+        section.classList.remove("hidden");
+      }catch(e){if(!refreshOnly)console.warn("Gallery could not be loaded",e);}
+    }
+
     async function loadPublicProfile(uid) {
       hide("authPanel"); hide("editorPanel"); show("publicPanel");
       message("publicMessage", "Loading profile...");
@@ -2801,6 +2923,7 @@
         const publicProfileData = snap.data();
         renderProfile(publicProfileData, uid);
         await loadPublicQrs(uid);
+        await loadPublicGallery(uid);
         if (typeof publicProfileData.themeImage === "string" && publicProfileData.themeImage.startsWith("data:image/")) {
           applyThemeImage(publicProfileData.themeImage, false);
         } else {
@@ -2830,6 +2953,7 @@
         await refreshNfcRegistrationPermission();
         await renderPersonalProfileQr();
         await loadOwnerQrs();
+        await loadOwnerGallery();
         const photo = currentProfile.photoURL || "";
         $("editorHexAvatar").replaceChildren();
         if (photo.startsWith("data:image/") || safeUrl(photo)) {
