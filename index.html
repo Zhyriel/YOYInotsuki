@@ -440,6 +440,8 @@
     .admin-provider-cell { display:flex; flex-wrap:wrap; gap:5px; }
     .admin-provider-chip { display:inline-flex; align-items:center; padding:4px 8px; border:1px solid var(--line); border-radius:999px; color:var(--text); background:var(--theme-choice); font-size:.72rem; white-space:nowrap; }
     .admin-uid-cell { max-width:200px; overflow-wrap:anywhere; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.72rem; }
+    .admin-uid-copy { display:inline-flex; align-items:center; justify-content:center; margin-left:6px; padding:5px; min-width:28px; min-height:28px; border-radius:7px; vertical-align:middle; }
+    .admin-uid-copy svg { width:14px; height:14px; display:block; }
     .admin-user-name { display:block; font-weight:750; color:var(--text); }
     .admin-user-sub { display:block; margin-top:3px; color:var(--muted); font-size:.74rem; overflow-wrap:anywhere; }
     .admin-access-cell { min-width:125px; }
@@ -762,7 +764,7 @@
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
-          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">＋ Add <span class="game-add-capital">G</span>ame</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
           <div id="nfcAccessModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Your YOYI NFC card ♡</h2><p class="muted small">Registered YOYI cards use their own secure link so each card stays trackable. To link another card, it must first be registered by the YOYI admin.</p><div id="nfcMessage" class="message" role="status" aria-live="polite">Your linked cards are managed in the My NFC Cards tab.</div><section id="delegatedRegisterSection" class="section hidden" style="border-top:1px solid var(--line);padding-top:18px"><h2>NFC card registration access ♡</h2><p class="muted small">YOYI Admin has authorized your account to register and write new blank NFC cards.</p><button id="delegatedWriteRegisterNfcBtn" type="button" class="secondary">Register &amp; Write New NFC Card</button><div id="delegatedRegisterNfcMessage" class="message" role="status" aria-live="polite"></div></section></div>
@@ -1531,6 +1533,28 @@
 
           const uidCell = appendAdminCell(row, user.uid, "admin-uid-cell");
           uidCell.title = user.uid || "";
+          const uidCopyButton = document.createElement("button");
+          uidCopyButton.type = "button";
+          uidCopyButton.className = "secondary admin-uid-copy";
+          uidCopyButton.setAttribute("aria-label", "Copy User UID");
+          uidCopyButton.title = "Copy User UID";
+          uidCopyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+          uidCopyButton.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(user.uid || "");
+              uidCopyButton.title = "Copied!";
+              uidCopyButton.setAttribute("aria-label", "User UID copied");
+              uidCopyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+              setTimeout(() => {
+                uidCopyButton.title = "Copy User UID";
+                uidCopyButton.setAttribute("aria-label", "Copy User UID");
+                uidCopyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
+              }, 1200);
+            } catch {
+              message("adminUsersMessage", "Unable to copy UID in this browser. Please select and copy it manually.", "error");
+            }
+          });
+          uidCell.appendChild(uidCopyButton);
 
           const accessCell = document.createElement("td"); accessCell.className = "admin-access-cell";
           const blocked = user.appAccessStatus === "blocked";
