@@ -818,8 +818,7 @@
         </div>
 
         <div id="galleryTab" class="tab-content hidden">
-          <h1>My Gallery ♡</h1>
-          <p class="muted">Create photo sets, organize your memories, and choose which photos appear on your public profile.</p>
+          <div class="module-inline-head"><div><h1>My Gallery ♡</h1><p class="muted">Create photo sets, organize your memories, and choose which photos appear on your public profile.</p></div><button id="galleryPreviewBtn" type="button" class="secondary">View My Public Profile</button></div>
           <div id="galleryModule" class="module-screen">
             <div class="grid">
               <div class="full"><label for="galleryVisibility">Gallery visibility</label><select id="galleryVisibility"><option value="public">Public — visitors can see your photos</option><option value="private">Private — only you can see your photos</option><option value="hidden">Hidden — don't show the Gallery section</option></select></div>
@@ -2142,15 +2141,17 @@
       finally { $("saveBtn").disabled = false; }
     });
 
-    $("previewBtn").addEventListener("click", () => {
+    async function openMyPublicProfilePreview() {
       if (!currentUser) return;
       history.pushState({}, "", profileUrl(currentUser.uid));
       const visibility = readProfileVisibility();
       renderProfile(buildPublicProfileData(currentProfile || {}, visibility), currentUser.uid);
-      loadPublicQrs(currentUser.uid);
+      await Promise.all([loadPublicQrs(currentUser.uid), loadPublicGallery(currentUser.uid, true)]);
       hide("editorPanel"); hide("authPanel"); show("publicPanel");
       addBackButton();
-    });
+    }
+    $("previewBtn").addEventListener("click", openMyPublicProfilePreview);
+    $("galleryPreviewBtn").addEventListener("click", openMyPublicProfilePreview);
 
     function cardUrlForToken(token) {
       const url = new URL(window.location.href);
@@ -3004,7 +3005,7 @@
         action("Caption",async()=>{const caption=window.prompt("Edit photo caption:",item.caption||"");if(caption===null)return;try{await updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{caption:caption.trim().slice(0,120)});await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}});
         action("Set cover",async()=>{try{ownerGalleryConfig.coverPhotoId=item.id;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:$("galleryVisibility").value,coverPhotoId:item.id,updatedAt:serverTimestamp()},{merge:true});renderOwnerGallery();message("galleryOwnerMessage","Cover photo updated.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}});
         action("↑",()=>moveGalleryItem(index,-1),"secondary"); action("↓",()=>moveGalleryItem(index,1),"secondary");
-        action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
+        action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();await loadPublicGallery(currentUser.uid,true);message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
         card.append(actions); grid.append(card);
       });
       for(const id of [...selectedGalleryPhotoIds])if(!ownerGalleryItems.some(item=>item.id===id))selectedGalleryPhotoIds.delete(id);
@@ -3037,6 +3038,7 @@
         if(deletingCover)ownerGalleryConfig.coverPhotoId=null;
         await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId||null,updatedAt:serverTimestamp()},{merge:true});
         await loadOwnerGallery();
+        await loadPublicGallery(currentUser.uid,true);
         message("galleryOwnerMessage",`${ids.length} photo(s) deleted successfully.`,"success");
       }catch(e){message("galleryOwnerMessage",e.message||"Unable to delete selected photos.","error");}
       finally{button.disabled=false;updateGalleryBulkControls();}
@@ -3097,26 +3099,39 @@
         await loadPublicGallery(currentUser.uid,true);
       }catch(e){message("galleryOwnerMessage",e.message,"error");}
     });
+    let publicGalleryUnsubscribe = null;
     async function loadPublicGallery(uid,refreshOnly=false){
       const section=$("publicGallerySection"),grid=$("publicGalleryGrid"),empty=$("publicGalleryEmpty"),tabButton=$("publicGalleryTabBtn");
+      if(publicGalleryUnsubscribe){publicGalleryUnsubscribe();publicGalleryUnsubscribe=null;}
       grid.replaceChildren();section.classList.add("hidden");tabButton.classList.add("hidden");empty.classList.add("hidden");
       try{
         const configSnap=await getDoc(doc(db,"profiles",uid,"galleryConfig","settings"));
         const config=configSnap.exists()?configSnap.data():{visibility:"public"};
-        if(config.visibility!=="public"){if(tabButton.classList.contains("active"))setPublicTab("personal");return;}
-        const snap=await getDocs(query(collection(db,"profiles",uid,"gallery"),where("visibility","==","public")));
-        const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
-        if(!items.length){if($("publicGallerySection").classList.contains("hidden")===false)setPublicTab("personal");return;}
-        tabButton.classList.remove("hidden");
-        const grouped=new Map();
-        items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
-        grouped.forEach((photos,album)=>{
-          const heading=document.createElement("h3");heading.className="gallery-album-heading";heading.textContent=album;grid.append(heading);
-          const row=document.createElement("div");row.className="gallery-grid";
-          photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
-          grid.append(row);
-        });
-        if($("publicGalleryTabBtn").classList.contains("active"))section.classList.remove("hidden");
+        if(config.visibility!=="public"){
+          if(tabButton.classList.contains("active"))setPublicTab("personal");
+          return;
+        }
+        const publicPhotosQuery=query(collection(db,"profiles",uid,"gallery"),where("visibility","==","public"));
+        publicGalleryUnsubscribe=onSnapshot(publicPhotosQuery,(snap)=>{
+          grid.replaceChildren();
+          const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
+          if(!items.length){
+            tabButton.classList.add("hidden");
+            if(tabButton.classList.contains("active"))setPublicTab("personal");
+            empty.classList.remove("hidden");
+            return;
+          }
+          empty.classList.add("hidden");tabButton.classList.remove("hidden");
+          const grouped=new Map();
+          items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
+          grouped.forEach((photos,album)=>{
+            const heading=document.createElement("h3");heading.className="gallery-album-heading";heading.textContent=album;grid.append(heading);
+            const row=document.createElement("div");row.className="gallery-grid";
+            photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
+            grid.append(row);
+          });
+          if(tabButton.classList.contains("active"))section.classList.remove("hidden");
+        },(error)=>{if(!refreshOnly)console.warn("Gallery live updates could not be loaded",error);});
       }catch(e){if(!refreshOnly)console.warn("Gallery could not be loaded",e);}
     }
 
