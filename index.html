@@ -479,6 +479,14 @@
     .gallery-set-create input{flex:1;min-width:0}
     .gallery-set-filters{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
     .gallery-album-heading{grid-column:1/-1;margin:18px 0 4px;color:var(--text)}
+    .gallery-set-accordion{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);margin:14px 0;overflow:hidden}
+    .gallery-set-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:13px 16px;font-weight:750;color:var(--text);user-select:none}
+    .gallery-set-accordion>summary::-webkit-details-marker{display:none}
+    .gallery-set-accordion>summary:after{content:'⌄';font-size:1.2rem;color:var(--muted);transition:transform .18s ease}
+    .gallery-set-accordion[open]>summary:after{transform:rotate(180deg)}
+    .gallery-set-accordion>summary .gallery-set-count{font-size:.78rem;color:var(--muted);font-weight:500;margin-left:auto}
+    .gallery-set-content{padding:0 12px 14px}
+    .gallery-set-content .gallery-grid{margin-top:4px}
     #publicGalleryGrid{display:block}
     #publicGalleryGrid .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
     @media(max-width:560px){.gallery-set-create{flex-direction:column;align-items:stretch}.gallery-set-create button{width:100%}}
@@ -791,8 +799,7 @@
         </div>
 
         <div id="personalTab" class="tab-content">
-          <h1>Personal information ♡</h1>
-          <p class="muted">Manage the details that appear on your YOYI profile.</p>
+          <div class="module-inline-head"><div><h1>Personal information ♡</h1><p class="muted">Manage the details that appear on your YOYI profile.</p></div><button id="personalPreviewBtn" type="button" class="secondary">View My Public Profile</button></div>
           <p class="privacy-note muted small">Your name, bio, profile photo and background photo are part of your public identity. You can choose who sees your contact details, social accounts and game IDs below. Private details are stored separately and can only be read by your signed-in account.</p>
           <div class="grid section">
             <div><label for="displayName">Name / nickname</label><input id="displayName" maxlength="60" placeholder="Your name" /></div>
@@ -841,7 +848,7 @@
         </div>
 
         <div id="qrTab" class="tab-content hidden">
-          <h1>QR Code ♡</h1><p class="muted">Choose which QR code module you want to manage.</p>
+          <div class="module-inline-head"><div><h1>QR Code ♡</h1><p class="muted">Choose which QR code module you want to manage.</p></div><button id="qrPreviewBtn" type="button" class="secondary">View My Public Profile</button></div>
           <div id="qrModuleMenu" class="module-menu">
             <button type="button" data-qr-module="profile"><span class="module-icon">▦</span><span>Personal Profile QR<small>Share your YOYI profile</small></span></button>
             <button type="button" data-qr-module="payments"><span class="module-icon">▧</span><span>Bank &amp; E-wallet QR Codes<small>Manage your payment QR codes</small></span></button>
@@ -851,8 +858,7 @@
         </div>
 
         <div id="nfcCardsTab" class="tab-content hidden">
-          <h1 id="nfcCardsTitle">My NFC Cards ♡</h1>
-          <p id="nfcCardsDescription" class="muted">View the YOYI NFC cards linked to your account.</p>
+          <div class="module-inline-head"><div><h1 id="nfcCardsTitle">My NFC Cards ♡</h1><p id="nfcCardsDescription" class="muted">View the YOYI NFC cards linked to your account.</p></div><button id="nfcCardsPreviewBtn" type="button" class="secondary">View My Public Profile</button></div>
           <div class="actions"><button id="refreshNfcCardsBtn" class="secondary" type="button">Refresh cards</button></div>
           <div id="nfcCardsMessage" class="message" role="status"></div>
           <div id="nfcCardsList" class="nfc-list"><p class="muted small">Loading your NFC cards...</p></div>
@@ -2152,6 +2158,9 @@
     }
     $("previewBtn").addEventListener("click", openMyPublicProfilePreview);
     $("galleryPreviewBtn").addEventListener("click", openMyPublicProfilePreview);
+    $("personalPreviewBtn").addEventListener("click", openMyPublicProfilePreview);
+    $("qrPreviewBtn").addEventListener("click", openMyPublicProfilePreview);
+    $("nfcCardsPreviewBtn").addEventListener("click", openMyPublicProfilePreview);
 
     function cardUrlForToken(token) {
       const url = new URL(window.location.href);
@@ -3010,28 +3019,36 @@
 
     function renderOwnerGallery(){
       const grid=$("galleryOwnerGrid"); grid.replaceChildren();
-      if(!ownerGalleryItems.length){ const p=document.createElement("p"); p.className="muted small"; p.textContent="No photos yet. Add your first memory above."; grid.append(p); }
       renderGallerySetFilters();
       const visibleItems = activeGalleryAlbumFilter === "All" ? ownerGalleryItems : ownerGalleryItems.filter(item => (item.album || "General") === activeGalleryAlbumFilter);
-      visibleItems.forEach((item)=>{
-        const index = ownerGalleryItems.findIndex(x => x.id === item.id);
-        const card=document.createElement("div"); card.className="gallery-manage-card";
-        const selectLabel=document.createElement("label");selectLabel.className="gallery-photo-select";
-        const selectBox=document.createElement("input");selectBox.type="checkbox";selectBox.checked=selectedGalleryPhotoIds.has(item.id);
-        selectBox.addEventListener("change",()=>{if(selectBox.checked)selectedGalleryPhotoIds.add(item.id);else selectedGalleryPhotoIds.delete(item.id);updateGalleryBulkControls();});
-        const selectText=document.createElement("span");selectText.textContent="Select photo";selectLabel.append(selectBox,selectText);card.append(selectLabel);
-        const img=document.createElement("img"); img.src=item.imageData; img.alt=item.caption||"Gallery photo"; card.append(img);
-        const setLabel=document.createElement("p"); setLabel.className="muted small"; setLabel.textContent="Set: "+(item.album||"General"); card.append(setLabel);
-        const cap=document.createElement("p"); cap.className="muted small"; cap.textContent=item.caption||"No caption"; card.append(cap);
-        if(ownerGalleryConfig.coverPhotoId===item.id){ const tag=document.createElement("span"); tag.className="gallery-cover-tag"; tag.textContent="Cover photo"; card.append(tag); }
-        const actions=document.createElement("div"); actions.className="gallery-manage-actions";
-        const action=(label,fn,cls="secondary")=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);actions.append(b);};
-        action("View",()=>openGalleryLightbox(item,visibleItems));
-        action("Caption",async()=>{const caption=window.prompt("Edit photo caption:",item.caption||"");if(caption===null)return;try{await updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{caption:caption.trim().slice(0,120)});await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}});
-        action("Set cover",async()=>{try{ownerGalleryConfig.coverPhotoId=item.id;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:$("galleryVisibility").value,coverPhotoId:item.id,updatedAt:serverTimestamp()},{merge:true});renderOwnerGallery();message("galleryOwnerMessage","Cover photo updated.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}});
-        action("↑",()=>moveGalleryItem(index,-1),"secondary"); action("↓",()=>moveGalleryItem(index,1),"secondary");
-        action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();await loadPublicGallery(currentUser.uid,true);message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
-        card.append(actions); grid.append(card);
+      const groups=new Map();
+      visibleItems.forEach(item=>{const name=item.album||"General";if(!groups.has(name))groups.set(name,[]);groups.get(name).push(item);});
+      if(!groups.size){ const p=document.createElement("p"); p.className="muted small"; p.textContent="No photos in this set yet. Add your first memory above."; grid.append(p); }
+      groups.forEach((photos,album)=>{
+        const details=document.createElement("details");details.className="gallery-set-accordion";details.open=true;
+        const summary=document.createElement("summary");summary.textContent=album;
+        const count=document.createElement("span");count.className="gallery-set-count";count.textContent=`${photos.length} photo${photos.length===1?"":"s"}`;summary.append(count);details.append(summary);
+        const content=document.createElement("div");content.className="gallery-set-content gallery-grid";
+        photos.forEach((item)=>{
+          const index = ownerGalleryItems.findIndex(x => x.id === item.id);
+          const card=document.createElement("div"); card.className="gallery-manage-card";
+          const selectLabel=document.createElement("label");selectLabel.className="gallery-photo-select";
+          const selectBox=document.createElement("input");selectBox.type="checkbox";selectBox.checked=selectedGalleryPhotoIds.has(item.id);
+          selectBox.addEventListener("change",()=>{if(selectBox.checked)selectedGalleryPhotoIds.add(item.id);else selectedGalleryPhotoIds.delete(item.id);updateGalleryBulkControls();});
+          const selectText=document.createElement("span");selectText.textContent="Select photo";selectLabel.append(selectBox,selectText);card.append(selectLabel);
+          const img=document.createElement("img"); img.src=item.imageData; img.alt=item.caption||"Gallery photo"; card.append(img);
+          const cap=document.createElement("p"); cap.className="muted small"; cap.textContent=item.caption||"No caption"; card.append(cap);
+          if(ownerGalleryConfig.coverPhotoId===item.id){ const tag=document.createElement("span"); tag.className="gallery-cover-tag"; tag.textContent="Cover photo"; card.append(tag); }
+          const actions=document.createElement("div"); actions.className="gallery-manage-actions";
+          const action=(label,fn,cls="secondary")=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",fn);actions.append(b);};
+          action("View",()=>openGalleryLightbox(item,photos));
+          action("Caption",async()=>{const caption=window.prompt("Edit photo caption:",item.caption||"");if(caption===null)return;try{await updateDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id),{caption:caption.trim().slice(0,120)});await loadOwnerGallery();}catch(e){message("galleryOwnerMessage",e.message,"error");}});
+          action("Set cover",async()=>{try{ownerGalleryConfig.coverPhotoId=item.id;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{visibility:$("galleryVisibility").value,coverPhotoId:item.id,updatedAt:serverTimestamp()},{merge:true});renderOwnerGallery();message("galleryOwnerMessage","Cover photo updated.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}});
+          action("↑",()=>moveGalleryItem(index,-1),"secondary"); action("↓",()=>moveGalleryItem(index,1),"secondary");
+          action("Delete",async()=>{if(!window.confirm("Delete this photo permanently?"))return;try{await deleteDoc(doc(db,"profiles",currentUser.uid,"gallery",item.id));if(ownerGalleryConfig.coverPhotoId===item.id)ownerGalleryConfig.coverPhotoId=null;await setDoc(doc(db,"profiles",currentUser.uid,"galleryConfig","settings"),{coverPhotoId:ownerGalleryConfig.coverPhotoId,updatedAt:serverTimestamp()},{merge:true});await loadOwnerGallery();message("galleryOwnerMessage","Photo deleted.","success");}catch(e){message("galleryOwnerMessage",e.message,"error");}},"secondary");
+          card.append(actions);content.append(card);
+        });
+        details.append(content);grid.append(details);
       });
       for(const id of [...selectedGalleryPhotoIds])if(!ownerGalleryItems.some(item=>item.id===id))selectedGalleryPhotoIds.delete(id);
       updateGalleryBulkControls();
@@ -3150,10 +3167,12 @@
           const grouped=new Map();
           items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
           grouped.forEach((photos,album)=>{
-            const heading=document.createElement("h3");heading.className="gallery-album-heading";heading.textContent=album;grid.append(heading);
-            const row=document.createElement("div");row.className="gallery-grid";
+            const details=document.createElement("details");details.className="gallery-set-accordion";details.open=true;
+            const summary=document.createElement("summary");summary.textContent=album;
+            const count=document.createElement("span");count.className="gallery-set-count";count.textContent=`${photos.length} photo${photos.length===1?"":"s"}`;summary.append(count);details.append(summary);
+            const row=document.createElement("div");row.className="gallery-grid gallery-set-content";
             photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item,photos));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
-            grid.append(row);
+            details.append(row);grid.append(details);
           });
           if(tabButton.classList.contains("active"))section.classList.remove("hidden");
         },(error)=>{if(!refreshOnly)console.warn("Gallery live updates could not be loaded",error);});
