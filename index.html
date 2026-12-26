@@ -897,9 +897,13 @@
           <p id="publicGalleryEmpty" class="muted small hidden">No photos to show yet.</p>
         </section>
         <section id="publicQrSection" class="tab-content hidden">
-          <h2>Payment QR codes ♡</h2>
-          <div id="publicQrList" class="grid"></div>
-          <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
+          <details id="publicQrAccordion" class="gallery-set-accordion">
+            <summary>Payment QR codes ♡</summary>
+            <div class="gallery-set-content">
+              <div id="publicQrList" class="grid"></div>
+              <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
+            </div>
+          </details>
         </section>
         <div class="actions" id="publicActions"></div>
         <div id="publicMessage" class="message" role="status"></div>
@@ -1272,13 +1276,22 @@
     }
 
     function loadThemeSettings() {
+      let hasSavedTheme = false;
       try {
         const saved=JSON.parse(localStorage.getItem("yoyi-theme-settings")||"null");
-        if (saved?.bg && saved?.text) applyThemeColors(saved.bg,saved.text,saved.accent,false,saved.palette || null);
+        if (saved?.bg && saved?.text) {
+          applyThemeColors(saved.bg,saved.text,saved.accent,false,saved.palette || null);
+          hasSavedTheme = true;
+        }
         if (saved?.design) setProfileDesign(saved.design,false);
         const savedImage = localStorage.getItem("yoyi-theme-image");
         if (savedImage && savedImage.startsWith("data:image/")) applyThemeImage(savedImage, false);
       } catch {}
+      // Deep Ocean is the default only when this browser has no saved theme preference.
+      if (!hasSavedTheme) {
+        const ocean = themePresets.ocean;
+        applyThemeColors(ocean.bg,ocean.text,ocean.accent,false,ocean);
+      }
       setProfileDesign(getProfileDesign(),false);
     }
     $("menuToggle").addEventListener("click", () => setMenuOpen(true));
