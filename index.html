@@ -1067,8 +1067,8 @@
           </div>
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
-          <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add or update your social media links below.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
-          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add or update your gaming usernames and IDs.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add your social links below. Use ＋ Add Account for any other platform; you can provide its official app icon image URL.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add your game IDs below. Use +Add Game for any other game and provide its official app icon image URL to show its real artwork.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="documentsModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Documents ♡</h2><p class="muted small">Upload PDF files for your personal records. These documents are private and are not shown on your public profile. Maximum file size: 700 KB per PDF.</p><div class="grid"><div class="full"><label for="privatePdfFile">Choose PDF file</label><input id="privatePdfFile" type="file" accept="application/pdf,.pdf" /><p class="muted small">PDF files only. Your document is saved automatically when you press Add PDF.</p></div><div class="full"><label for="privatePdfName">Document name (optional)</label><input id="privatePdfName" maxlength="80" placeholder="e.g. Certificate, Resume, Personal copy" /></div></div><div class="actions"><button id="addPdfBtn" type="button">＋ Add PDF</button></div><div id="pdfMessage" class="message" role="status"></div><h3 class="section">Your private PDFs</h3><div id="pdfOwnerList" class="grid"><p class="muted small">Loading your documents...</p></div></div>
           <div class="actions"><button id="saveBtn">Save profile</button><button id="previewBtn" class="secondary">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
@@ -1224,6 +1224,8 @@
     };
     let currentUser = null;
     let currentProfile = null;
+    let customGameAccounts = [];
+    let customSocialAccounts = [];
     let editingQrId = null;
     let canRegisterNfc = false;
     let currentPrivateProfile = {};
@@ -2261,8 +2263,24 @@
     document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(btn.dataset.editorModule)));
     document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(null)));
     document.querySelectorAll(".editor-save-proxy").forEach(btn=>btn.addEventListener("click",()=>$("saveBtn").click()));
-    $("addSocialAccountBtn").addEventListener("click",()=>{ const ids=["facebook","instagram","tiktok","youtube","spotify","discord"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); $("saveBtn").click(); (target||$("facebook")).focus(); });
-    $("addGameAccountBtn").addEventListener("click",()=>{ const ids=["mlbb","codm","roblox","minecraft"]; const target=ids.map(id=>$(id)).find(el=>!clean(el.value)); $("saveBtn").click(); (target||$("mlbb")).focus(); });
+    $("addSocialAccountBtn").addEventListener("click",()=>{
+      const name = clean(prompt("Platform name (e.g. X, Threads, Twitch):"));
+      if (!name) return;
+      const url = clean(prompt("Paste your profile URL (https://...):"));
+      if (!safeUrl(url)) return message("saveMessage","Please enter a valid https:// profile link.","error");
+      const iconUrl = clean(prompt("Optional: paste the official app-icon image URL. Leave blank to use the platform logo:") || "");
+      customSocialAccounts.push({ name, url, iconUrl: safeUrl(iconUrl), slug: name.toLowerCase().replace(/[^a-z0-9]/g,"") });
+      $("saveBtn").click();
+    });
+    $("addGameAccountBtn").addEventListener("click",()=>{
+      const name = clean(prompt("Game name (e.g. Genshin Impact, PUBG Mobile):"));
+      if (!name) return;
+      const value = clean(prompt("Your game username / ID:"));
+      if (!value) return;
+      const iconUrl = clean(prompt("Paste the official game app-icon image URL. Leave blank to use a gamepad placeholder:") || "");
+      customGameAccounts.push({ name, value, iconUrl: safeUrl(iconUrl) });
+      $("saveBtn").click();
+    });
     function showQrModule(name){
       $("qrModuleMenu").classList.toggle("hidden",!!name);
       $("profileQrModule").classList.toggle("hidden",name!=="profile");
@@ -2412,6 +2430,8 @@
       if (imagePayloadSize > 850000) return message("saveMessage", "The selected images are too large for the free Firestore document limit. Please choose smaller images.", "error");
       const visibility = readProfileVisibility();
       const publicData = buildPublicProfileData(allData, visibility);
+      publicData.customGameAccounts = customGameAccounts;
+      publicData.customSocialAccounts = customSocialAccounts;
       const privateData = {};
       for (const id of fields) if (visibility[id] === "private") privateData[id] = allData[id];
       $("saveBtn").disabled = true;
@@ -3155,16 +3175,12 @@
 
       const chips = $("publicChips"); chips.replaceChildren();
       const gameLabels = {mlbb:"Mobile Legends",codm:"Call of Duty: Mobile",roblox:"Roblox",minecraft:"Minecraft"};
-      // Use the actual brand marks for each supported game, with a second CDN/source
-      // so a single blocked logo host does not turn the tile into a letter placeholder.
-      // Self-contained SVG game marks: no third-party image host is needed,
-      // so the public profile keeps its logos even when a CDN is blocked.
-      const inlineLogo = (svg) => "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      // Genuine app-store artwork (not recreated SVGs). These are the current app icons.
       const gameLogoAssets = {
-        mlbb: [inlineLogo(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff0a4"/><stop offset=".48" stop-color="#d99a32"/><stop offset="1" stop-color="#75451d"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#4dd7ff"/><stop offset="1" stop-color="#14518d"/></linearGradient></defs><path d="M60 7 105 27 98 91 60 113 22 91 15 27Z" fill="#101827" stroke="url(#g)" stroke-width="5"/><path d="m28 79 4-45 28 24 28-24 4 45-13 0-2-21-17 15-17-15-2 21Z" fill="url(#b)" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/><path d="M42 91h36" stroke="#f7d58a" stroke-width="4" stroke-linecap="round"/></svg>`)],
-        codm: [inlineLogo(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M60 7 103 31v58l-43 24L17 89V31Z" fill="#161b24" stroke="#f5c928" stroke-width="6"/><path d="M31 78V41h11l18 22 18-22h11v37H77V59L60 78 43 59v19Z" fill="#f4f1e9"/><path d="M91 21h13v13H91z" fill="#f5c928"/></svg>`)],
-        roblox: [inlineLogo(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g transform="rotate(15 60 60)"><rect x="20" y="20" width="80" height="80" rx="5" fill="#f5f1f5"/><rect x="46" y="46" width="28" height="28" fill="#252638"/></g></svg>`)],
-        minecraft: [inlineLogo(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M13 38 60 13l47 25v54l-47 25L13 92Z" fill="#744322" stroke="#e4d4ad" stroke-width="3"/><path d="m13 38 47-25 47 25-47 26Z" fill="#58a92e" stroke="#a5db5b" stroke-width="3"/><path d="m60 64 47-26v54l-47 25Z" fill="#86502b"/><path d="M28 42 42 35l9 5-14 8Zm30-16 13-7 11 6-14 8Zm-9 47 12-6 9 5-13 8Zm-22 14 13-7 10 6-14 8Z" fill="#7bd345"/><path d="m72 74 10-6v12l-10 6Zm17 10 10-6v12l-10 6Z" fill="#4b2b1b"/></svg>`)],
+        mlbb: ["https://is4-ssl.mzstatic.com/image/thumb/Purple126/v4/47/80/c3/4780c384-2b37-f9be-8a36-5831e40f0194/AppIcon-1x_U007emarketing-0-6-0-85-220.png/512x512bb.webp"],
+        codm: ["https://is1-ssl.mzstatic.com/image/thumb/Purple126/v4/a3/0f/4c/a30f4c9c-b2b8-6ca0-0256-8ad3919753ce/AppIcon-1x_U007emarketing-0-9-0-85-220.png/512x512bb.webp"],
+        roblox: ["https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b4/d9/fc/b4d9fc91-b318-ab14-4d2c-f6e067afb081/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.webp"],
+        minecraft: ["https://is4-ssl.mzstatic.com/image/thumb/Purple123/v4/10/29/2f/10292fd0-d87a-6856-7523-f67fa8051df7/AppIcon-0-1x_U007emarketing-0-85-220-9.png/512x512bb.webp"]
       };
       const socialLogoSlugs = {facebook:"facebook",instagram:"instagram",tiktok:"tiktok",youtube:"youtube",spotify:"spotify"};
       function addBrandLogo(parent, slug, label, backupUrls = [], fallbackText = label.slice(0,1)) {
@@ -3172,16 +3188,21 @@
         img.className = "brand-logo";
         img.alt = `${label} logo`;
         img.loading = "lazy";
-        const sources = [...(slug ? [`https://cdn.simpleicons.org/${slug}/F5EDF3`] : []), ...backupUrls];
-        let sourceIndex = 0;
-        img.onerror = () => {
-          sourceIndex += 1;
-          if (sourceIndex < sources.length) { img.src = sources[sourceIndex]; return; }
+        const sources = [...(slug ? [`https://cdn.simpleicons.org/${slug}/F5EDF3`] : []), ...backupUrls].filter(Boolean);
+        const showFallback = () => {
           const fallback = document.createElement("span");
           fallback.className = "brand-logo-fallback";
           fallback.setAttribute("aria-label", `${label} icon unavailable`);
           fallback.textContent = fallbackText;
-          img.replaceWith(fallback);
+          if (img.parentNode) img.replaceWith(fallback);
+          else parent.append(fallback);
+        };
+        if (!sources.length) { showFallback(); return; }
+        let sourceIndex = 0;
+        img.onerror = () => {
+          sourceIndex += 1;
+          if (sourceIndex < sources.length) { img.src = sources[sourceIndex]; return; }
+          showFallback();
         };
         img.src = sources[sourceIndex];
         parent.append(img);
@@ -3204,6 +3225,22 @@
         item.addEventListener("click", () => copyPublicValue(value, item));
         chips.append(item);
       }
+      for (const account of (Array.isArray(data.customGameAccounts) ? data.customGameAccounts : [])) {
+        if (!clean(account?.name) || !clean(account?.value)) continue;
+        hasGameIds = true;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "profile-item game-copy-item brand-card";
+        if (safeUrl(account.iconUrl)) addBrandLogo(item, "", account.name, [safeUrl(account.iconUrl)], "🎮");
+        else addBrandLogo(item, "", account.name, [], "🎮");
+        const label = document.createElement("span"); label.className = "brand-card-label"; label.textContent = account.name;
+        const hint = document.createElement("small"); hint.className = "brand-card-hint"; hint.textContent = "Tap to copy ID / IGN";
+        const text = document.createElement("span"); text.className = "brand-card-text"; text.append(label,hint); item.append(text);
+        item.title = "Tap to copy your ID / IGN";
+        item.setAttribute("aria-label", `Copy ${account.name} ID or IGN`);
+        item.addEventListener("click", () => copyPublicValue(account.value, item));
+        chips.append(item);
+      }
       $("publicDeviceGroup").classList.toggle("hidden", !hasGameIds);
 
       const links = $("publicLinks"); links.replaceChildren();
@@ -3217,6 +3254,17 @@
           const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id]; a.setAttribute("aria-label", socialLabels[id]);
           item.setAttribute("aria-label", socialLabels[id]); item.append(a); links.append(item);
         }
+      }
+      for (const account of (Array.isArray(data.customSocialAccounts) ? data.customSocialAccounts : [])) {
+        const url = safeUrl(account?.url);
+        if (!clean(account?.name) || !url) continue;
+        hasWebsiteAccounts = true;
+        const item = document.createElement("div"); item.className = "profile-item brand-card social-brand-card";
+        const iconSource = safeUrl(account.iconUrl);
+        if (iconSource) addBrandLogo(item, "", account.name, [iconSource], "🌐");
+        else addBrandLogo(item, clean(account.slug), account.name, [], "🌐");
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = account.name; a.setAttribute("aria-label", account.name);
+        item.setAttribute("aria-label", account.name); item.append(a); links.append(item);
       }
       const discordBox = $("publicDiscord"); discordBox.replaceChildren();
       if (clean(data.discord)) {
@@ -3611,6 +3659,8 @@
         currentPrivateProfile = privateSnap.exists() ? privateSnap.data() : {};
         const visibility = publicData.visibility && typeof publicData.visibility === "object" ? publicData.visibility : {};
         currentProfile = { ...publicData, ...currentPrivateProfile, visibility };
+        customGameAccounts = Array.isArray(currentProfile.customGameAccounts) ? currentProfile.customGameAccounts : [];
+        customSocialAccounts = Array.isArray(currentProfile.customSocialAccounts) ? currentProfile.customSocialAccounts : [];
         for (const id of fields) $(id).value = currentProfile[id] || "";
         applyProfileVisibility(visibility);
         setEditorTab("personal");
