@@ -576,6 +576,73 @@
     @media(max-width:430px){.yoyi-dashboard-profile{align-items:flex-start;flex-direction:column}.yoyi-dashboard-avatar{width:94px;height:94px;flex-basis:94px}.yoyi-dashboard-identity h1{font-size:1.6rem}.yoyi-dash-card h2{font-size:1rem}.yoyi-dash-card h2 button{padding:6px 9px}}
   </style>
 
+
+  <style id="yoyi-mobile-digital-identity-tiles">
+    /* Mobile-only icon dashboard for Personal Info modules. */
+    @media (max-width: 620px) {
+      #editorPanel #personalModuleMenu {
+        box-sizing: border-box;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 13px;
+        margin: 18px 0;
+        padding: 17px;
+        border: 3px solid rgba(255,255,255,.94);
+        border-radius: 25px;
+        background: linear-gradient(145deg, #08c5ed 0%, #0799f4 48%, #0875ef 100%);
+        box-shadow: 0 14px 34px rgba(0, 119, 238, .22), inset 0 1px 0 rgba(255,255,255,.2);
+      }
+      #editorPanel #personalModuleMenu button {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        aspect-ratio: 1 / 1;
+        display: grid;
+        place-items: center;
+        padding: 12px;
+        border: 2px solid rgba(255,255,255,.88);
+        border-radius: 19px;
+        background: linear-gradient(145deg, rgba(8,177,239,.96), rgba(0,111,224,.96));
+        color: #fff;
+        box-shadow: 0 5px 13px rgba(0,54,135,.2), inset 0 1px 0 rgba(255,255,255,.24);
+        transition: transform .16s ease, filter .16s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #editorPanel #personalModuleMenu button:active { transform: scale(.96); filter: brightness(1.08); }
+      #editorPanel #personalModuleMenu button > span:not(.module-icon) { display: none !important; }
+      #editorPanel #personalModuleMenu .module-icon {
+        width: 58px;
+        height: 58px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: #fff;
+        font-size: 1.8rem;
+      }
+      #editorPanel #personalModuleMenu .module-icon svg {
+        display: block;
+        width: 43px;
+        height: 43px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+    @media (max-width: 360px) {
+      #editorPanel #personalModuleMenu { gap: 10px; padding: 13px; border-radius: 21px; }
+      #editorPanel #personalModuleMenu button { border-radius: 16px; }
+      #editorPanel #personalModuleMenu .module-icon svg { width: 37px; height: 37px; }
+    }
+  </style>
+
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
@@ -888,13 +955,13 @@
             <div><label for="profileImageFile">Profile picture</label><input id="profileImageFile" type="file" accept="image/*" /><input id="photoURL" type="hidden" /><p class="muted small">Choose a photo from your phone gallery. It will appear in the hexagon frame.</p></div>
             <div class="full"><label for="backgroundImageFile">Background profile picture</label><input id="backgroundImageFile" type="file" accept="image/*" /><input id="backgroundURL" type="hidden" /><p class="muted small">Choose a background image from your gallery.</p></div>
           </div>
-          <div id="personalModuleMenu" class="module-menu">
-            <button type="button" data-editor-module="bio"><span class="module-icon">✎</span><span>Bio<small>Edit your profile introduction</small></span></button>
-            <button type="button" data-editor-module="contact"><span class="module-icon">☎</span><span>Contact Number<small>Manage your contact details</small></span></button>
-            <button type="button" data-editor-module="social"><span class="module-icon">◎</span><span>Digital Presence<small>Social media accounts</small></span></button>
-            <button type="button" data-editor-module="games"><span class="module-icon">♜</span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
-            <button type="button" data-editor-module="documents"><span class="module-icon">▤</span><span>My Documents<small>Private PDF files</small></span></button>
-            <button type="button" data-editor-module="nfc"><span class="module-icon">▣</span><span>NFC Card Access<small>Registration permissions</small></span></button>
+          <div id="personalModuleMenu" class="module-menu" aria-label="Personal information modules">
+            <button type="button" data-editor-module="bio" aria-label="Bio" title="Bio"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span><span>Bio<small>Edit your profile introduction</small></span></button>
+            <button type="button" data-editor-module="contact" aria-label="Contact Number" title="Contact Number"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.4 2.7a2 2 0 0 1-.6 1.7L7.6 9.4a16 16 0 0 0 7 7l1.3-1.3a2 2 0 0 1 1.7-.6l2.7.4a2 2 0 0 1 1.7 2Z"/></svg></span><span>Contact Number<small>Manage your contact details</small></span></button>
+            <button type="button" data-editor-module="social" aria-label="Digital Presence" title="Digital Presence"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg></span><span>Digital Presence<small>Social media accounts</small></span></button>
+            <button type="button" data-editor-module="games" aria-label="Gaming Identity" title="Gaming Identity"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12h4m-2-2v4m7-1h.01M18 11h.01"/><path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.4l-1 4.5a2.5 2.5 0 0 1-4.2 1.3L14.5 16h-5l-2.2 2.2a2.5 2.5 0 0 1-4.2-1.3l-1-4.5A4.5 4.5 0 0 1 6.5 7Z"/></svg></span><span>Gaming Identity<small>Game IDs and usernames</small></span></button>
+            <button type="button" data-editor-module="documents" aria-label="My Documents" title="My Documents"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><span>My Documents<small>Private PDF files</small></span></button>
+            <button type="button" data-editor-module="nfc" aria-label="NFC Card Access" title="NFC Card Access"><span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7a7 7 0 0 1 0 10M4 10a3 3 0 0 1 0 4m10-10a11 11 0 0 1 0 16m3-19a15 15 0 0 1 0 22"/><circle cx="12" cy="12" r="1"/></svg></span><span>NFC Card Access<small>Registration permissions</small></span></button>
           </div>
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
