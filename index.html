@@ -510,6 +510,43 @@
     .gallery-lightbox img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
     .gallery-lightbox-caption{color:#f4eaf0;text-align:center}
     @media(max-width:420px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-manage-actions button{font-size:11px;padding:6px 7px}}
+
+    /* YOYI Friendly UI refresh — friendly spacing, responsive cards and genuine brand-logo assets. */
+    :root{--accent:#d9a9c2;--accent2:#9b829f;--line:rgba(211,180,202,.18);--muted:#b6b1bd;--theme-choice:rgba(204,159,190,.13)}
+    body{background:radial-gradient(ellipse at 12% 4%,rgba(170,126,163,.17),transparent 32%),radial-gradient(ellipse at 92% 82%,rgba(104,126,160,.13),transparent 34%),linear-gradient(145deg,#12151d 0%,#1b1c27 52%,#11151d 100%)}
+    .wrap{width:min(1160px,calc(100% - 36px));padding-top:22px}
+    header{border-radius:20px;background:rgba(25,27,37,.82);border-color:rgba(211,180,202,.2);box-shadow:0 12px 38px rgba(0,0,0,.2)}
+    .panel{border-radius:24px;background:linear-gradient(145deg,rgba(42,43,56,.94),rgba(25,27,37,.94));border-color:rgba(211,180,202,.18);box-shadow:0 18px 52px rgba(0,0,0,.24)}
+    .profile-banner{border-radius:20px;overflow:hidden}
+    .avatar{width:116px;height:116px;clip-path:none;border-radius:50%;border:4px solid rgba(236,213,229,.82);background:linear-gradient(145deg,#d6b3ca,#8f6c91 58%,#373746);filter:drop-shadow(0 8px 22px rgba(0,0,0,.32))}
+    .avatar img{border-radius:50%}
+    .profile-top h1{font-size:clamp(1.85rem,4vw,2.55rem)}
+    .profile-bio{max-width:680px;margin:12px auto 22px;color:#c8c2ce}
+    .section{margin-top:28px}
+    .section h2{display:flex;align-items:center;gap:9px;margin-bottom:13px;font-size:1.2rem}
+    .section h2:before{content:"";width:5px;height:19px;border-radius:8px;background:linear-gradient(#d9a9c2,#8e83a7)}
+    .links,#publicChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-top:14px}
+    .brand-card{justify-content:flex-start!important;gap:13px!important;min-height:76px;padding:13px 15px!important;text-align:left!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(86,72,99,.52),rgba(48,51,68,.72))!important;border:1px solid rgba(211,180,202,.17)!important;box-shadow:0 7px 20px rgba(0,0,0,.12);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+    .brand-card:hover{transform:translateY(-2px);border-color:rgba(217,169,194,.48)!important;background:linear-gradient(145deg,rgba(104,83,116,.6),rgba(54,59,78,.78))!important}
+    .brand-logo{width:36px;height:36px;flex:0 0 36px;object-fit:contain;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.22))}
+    .brand-logo-fallback{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:rgba(217,169,194,.17);color:#f3dce9;font-weight:850}
+    .brand-card-text{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+    .brand-card-label{font-weight:750;color:#f4edf3;line-height:1.25}
+    .brand-card-hint{font-size:.72rem;color:#c1b5c4;font-weight:500}
+    .social-brand-card a{display:block;width:100%;color:#f4edf3!important;text-decoration:none;font-weight:750;text-align:left;overflow-wrap:anywhere}
+    .social-brand-card{min-height:66px}
+    #publicChips{justify-content:stretch}
+    #publicChips .brand-card{width:100%}
+    #editorPanel .module-menu button{min-height:66px;border-radius:16px;background:linear-gradient(145deg,rgba(77,69,91,.62),rgba(40,45,60,.72));transition:transform .18s ease,border-color .18s ease}
+    #editorPanel .module-menu button:hover{transform:translateY(-2px);border-color:rgba(217,169,194,.48)}
+    #editorPanel .module-menu button .module-icon{border-radius:12px;background:rgba(217,169,194,.15);color:#f0cadd}
+    .tab-button{border-radius:13px!important}
+    input,textarea,select{border-radius:14px}
+    button{border-radius:13px}
+    .nfc-card-item,.stat-card,.module-screen,.gallery-set-accordion{border-radius:17px}
+    @media(max-width:620px){.wrap{width:calc(100% - 22px);padding-top:12px}.links,#publicChips{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.brand-card{min-height:70px;padding:10px!important;gap:9px!important}.brand-logo,.brand-logo-fallback{width:30px;height:30px;flex-basis:30px}.brand-card-label,.social-brand-card a{font-size:.84rem}.brand-card-hint{font-size:.65rem}.avatar{width:104px;height:104px}}
+    @media(max-width:380px){.links,#publicChips{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -2859,7 +2896,19 @@
       applyBannerImage("publicProfileBanner", data.backgroundURL || "");
 
       const chips = $("publicChips"); chips.replaceChildren();
-      const gameLabels = {mlbb:"Mobile Legends ID",codm:"CODM username / UID",roblox:"Roblox username",minecraft:"Minecraft gamertag"};
+      const gameLabels = {mlbb:"Mobile Legends",codm:"Call of Duty: Mobile",roblox:"Roblox",minecraft:"Minecraft"};
+      const gameLogoSlugs = {mlbb:"mobilelegends",codm:"callofduty",roblox:"roblox",minecraft:"minecraft"};
+      const socialLogoSlugs = {facebook:"facebook",instagram:"instagram",tiktok:"tiktok",youtube:"youtube",spotify:"spotify"};
+      function addBrandLogo(parent, slug, label) {
+        const img = document.createElement("img");
+        img.className = "brand-logo";
+        img.src = `https://cdn.simpleicons.org/${slug}/F5EDF3`;
+        img.alt = `${label} logo`;
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => { const fallback = document.createElement("span"); fallback.className = "brand-logo-fallback"; fallback.textContent = label.slice(0,1); img.replaceWith(fallback); };
+        parent.append(img);
+      }
       let hasGameIds = false;
       for (const id of Object.keys(gameLabels)) {
         const value = clean(data[id]);
@@ -2867,8 +2916,11 @@
         hasGameIds = true;
         const item = document.createElement("button");
         item.type = "button";
-        item.className = "profile-item game-copy-item";
-        item.textContent = gameLabels[id];
+        item.className = "profile-item game-copy-item brand-card";
+        addBrandLogo(item, gameLogoSlugs[id], gameLabels[id]);
+        const label = document.createElement("span"); label.className = "brand-card-label"; label.textContent = gameLabels[id];
+        const hint = document.createElement("small"); hint.className = "brand-card-hint"; hint.textContent = "Tap to copy ID / IGN";
+        const text = document.createElement("span"); text.className = "brand-card-text"; text.append(label,hint); item.append(text);
         item.title = "Tap to copy your ID / IGN";
         item.setAttribute("aria-label", `Copy ${gameLabels[id]} ID or IGN`);
         item.addEventListener("click", () => copyPublicValue(value, item));
@@ -2882,7 +2934,8 @@
         const url = safeUrl(data[id]);
         if (url) {
           hasWebsiteAccounts = true;
-          const item = document.createElement("div"); item.className = "profile-item";
+          const item = document.createElement("div"); item.className = "profile-item brand-card social-brand-card";
+          addBrandLogo(item, socialLogoSlugs[id], socialLabels[id]);
           const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id];
           item.append(a); links.append(item);
         }
@@ -2893,6 +2946,8 @@
         const discordUrl = safeUrl(clean(data.discord));
         if (discordUrl) {
           const item = document.createElement("div"); item.className = "profile-item";
+          item.classList.add("brand-card","social-brand-card");
+          addBrandLogo(item, "discord", "Discord");
           const link = document.createElement("a");
           link.href = discordUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
           link.textContent = "Discord";
