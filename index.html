@@ -3155,16 +3155,32 @@
 
       const chips = $("publicChips"); chips.replaceChildren();
       const gameLabels = {mlbb:"Mobile Legends",codm:"Call of Duty: Mobile",roblox:"Roblox",minecraft:"Minecraft"};
-      const gameLogoSlugs = {mlbb:"mobilelegends",codm:"callofduty",roblox:"roblox",minecraft:"minecraft"};
+      // Use the actual brand marks for each supported game, with a second CDN/source
+      // so a single blocked logo host does not turn the tile into a letter placeholder.
+      const gameLogoAssets = {
+        mlbb: ["https://cdn.simpleicons.org/mobilelegends/F5EDF3", "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/mobilelegends.svg", "https://www.svgrepo.com/show/517888/mobile-legends-bang-bang.svg"],
+        codm: ["https://cdn.simpleicons.org/callofduty/F5EDF3", "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/callofduty.svg"],
+        roblox: ["https://cdn.simpleicons.org/roblox/F5EDF3", "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/roblox.svg"],
+        minecraft: ["https://cdn.simpleicons.org/minecraft/F5EDF3", "https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/minecraft.svg"]
+      };
       const socialLogoSlugs = {facebook:"facebook",instagram:"instagram",tiktok:"tiktok",youtube:"youtube",spotify:"spotify"};
-      function addBrandLogo(parent, slug, label) {
+      function addBrandLogo(parent, slug, label, backupUrls = [], fallbackText = label.slice(0,1)) {
         const img = document.createElement("img");
         img.className = "brand-logo";
-        img.src = `https://cdn.simpleicons.org/${slug}/F5EDF3`;
         img.alt = `${label} logo`;
         img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
-        img.onerror = () => { const fallback = document.createElement("span"); fallback.className = "brand-logo-fallback"; fallback.textContent = label.slice(0,1); img.replaceWith(fallback); };
+        const sources = [...(slug ? [`https://cdn.simpleicons.org/${slug}/F5EDF3`] : []), ...backupUrls];
+        let sourceIndex = 0;
+        img.onerror = () => {
+          sourceIndex += 1;
+          if (sourceIndex < sources.length) { img.src = sources[sourceIndex]; return; }
+          const fallback = document.createElement("span");
+          fallback.className = "brand-logo-fallback";
+          fallback.setAttribute("aria-label", `${label} icon unavailable`);
+          fallback.textContent = fallbackText;
+          img.replaceWith(fallback);
+        };
+        img.src = sources[sourceIndex];
         parent.append(img);
       }
       let hasGameIds = false;
@@ -3175,7 +3191,8 @@
         const item = document.createElement("button");
         item.type = "button";
         item.className = "profile-item game-copy-item brand-card";
-        addBrandLogo(item, gameLogoSlugs[id], gameLabels[id]);
+        const logoAssets = gameLogoAssets[id] || [];
+        addBrandLogo(item, "", gameLabels[id], logoAssets, "🎮");
         const label = document.createElement("span"); label.className = "brand-card-label"; label.textContent = gameLabels[id];
         const hint = document.createElement("small"); hint.className = "brand-card-hint"; hint.textContent = "Tap to copy ID / IGN";
         const text = document.createElement("span"); text.className = "brand-card-text"; text.append(label,hint); item.append(text);
