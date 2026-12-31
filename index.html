@@ -1073,6 +1073,37 @@
     }
   </style>
 
+
+<style id="yoyi-reference-profile-editor-layout">
+/* Profile editor layout inspired by the user's exact dashboard reference. */
+#editorPanel{position:relative;overflow:visible;padding:18px;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-radius:28px;background:linear-gradient(145deg,rgba(9,10,25,.78),rgba(17,15,37,.72));box-shadow:0 18px 55px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(135%)}
+#editorProfileBanner{display:none!important}
+#editorPanel.editor-section-mode>.tabbar{top:24px;bottom:24px;left:max(18px,calc((100vw - 1500px)/2 + 18px));width:250px;padding:16px;border-radius:25px;background:linear-gradient(155deg,rgba(21,20,48,.86),rgba(8,10,25,.9));border:1px solid color-mix(in srgb,var(--accent) 46%,transparent);backdrop-filter:blur(24px) saturate(150%);box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+#editorPanel.editor-section-mode>.tabbar:before{content:"♡  YOYI";display:block;padding:10px 10px 20px;margin-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:1.75rem;font-weight:850;letter-spacing:.12em;color:var(--text);text-shadow:0 0 20px color-mix(in srgb,var(--accent) 45%,transparent)}
+#editorPanel.editor-section-mode>.tabbar .tab-button{min-height:52px;border-radius:16px!important;border:1px solid transparent!important;background:transparent!important;color:var(--text)!important;font-weight:700;transition:all .2s ease}
+#editorPanel.editor-section-mode>.tabbar .tab-button:hover{background:var(--yoyi-glass-fill-hover)!important;border-color:var(--yoyi-glass-border)!important;transform:translateX(2px)}
+#editorPanel.editor-section-mode>.tabbar .tab-button.active{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 38%,rgba(35,25,56,.72)),color-mix(in srgb,var(--accent) 17%,rgba(18,24,48,.72)))!important;border:1px solid color-mix(in srgb,var(--accent) 78%,transparent)!important;box-shadow:0 0 24px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.18)!important}
+#editorPanel.editor-section-mode>.tab-content,#editorPanel.editor-section-mode>.dashboard-return-bar{margin-left:270px}
+#personalTab>.module-inline-head{padding:22px 24px;margin:0 0 18px;border:1px solid var(--yoyi-glass-border);border-radius:23px;background:var(--yoyi-glass-fill);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+#personalTab>.module-inline-head h1{font-size:clamp(1.5rem,2.2vw,2rem);margin:0 0 5px;color:var(--text)}
+#personalTab>.privacy-note{padding:12px 16px;margin:0 0 16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+#personalTab>.grid.section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 18px;padding:18px;border:1px solid var(--yoyi-glass-border);border-radius:24px;background:var(--yoyi-glass-fill);backdrop-filter:blur(22px) saturate(135%);box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+#personalTab>.grid.section>div{min-width:0;padding:17px;border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);background:rgba(9,12,31,.34)}
+#personalTab>.grid.section>div:first-child{grid-column:1/-1;order:3}
+#personalTab>.grid.section>div:nth-child(2){order:1}
+#personalTab>.grid.section>div:nth-child(3){order:2}
+#personalTab>.grid.section label{display:block;margin-bottom:10px;font-weight:800;color:var(--text)}
+#personalTab input[type=file]{display:block;width:100%;max-width:100%;padding:12px;border:1px solid var(--yoyi-glass-border);border-radius:14px;background:rgba(6,9,25,.42);color:var(--text)}
+#personalTab .grid.section .muted{font-size:.84rem;line-height:1.5}
+#personalTab #personalModuleMenu{padding:18px;margin:0 0 18px;border:1px solid var(--yoyi-glass-border);border-radius:23px;background:var(--yoyi-glass-fill);backdrop-filter:blur(20px)}
+#personalTab #personalModuleMenu button{border-radius:17px!important;background:var(--yoyi-glass-fill)!important;border:1px solid var(--yoyi-glass-border)!important;color:var(--text)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 20px rgba(0,0,0,.18)!important}
+#personalTab #personalModuleMenu button:hover{background:var(--yoyi-glass-fill-hover)!important;transform:translateY(-2px)}
+#personalTab>.actions{padding:14px 17px;border:1px solid var(--yoyi-glass-border);border-radius:20px;background:var(--yoyi-glass-fill);backdrop-filter:blur(20px);justify-content:flex-end}
+#personalTab #saveMessage{margin-top:10px}
+#dashboardReturnBar{padding:12px 15px;border:1px solid var(--yoyi-glass-border);border-radius:16px;background:var(--yoyi-glass-fill);backdrop-filter:blur(18px)}
+@media(max-width:760px){#editorPanel{padding:12px;border-radius:20px}#editorPanel.editor-section-mode>.tabbar{top:0;bottom:0;left:0;width:min(84vw,300px);padding:78px 14px 18px;border-radius:0 22px 22px 0}#editorPanel.editor-section-mode>.tab-content,#editorPanel.editor-section-mode>.dashboard-return-bar{margin-left:0}#personalTab>.module-inline-head{align-items:flex-start;flex-direction:column;padding:17px}#personalTab>.module-inline-head button{width:100%}#personalTab>.grid.section{grid-template-columns:1fr;padding:12px;gap:12px}#personalTab>.grid.section>div:first-child{grid-column:auto;order:1}#personalTab>.grid.section>div:nth-child(2){order:2}#personalTab>.grid.section>div:nth-child(3){order:3}#personalTab>.grid.section>div{padding:14px}#personalTab>.actions{flex-direction:column}#personalTab>.actions button{width:100%}}
+</style>
+
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
