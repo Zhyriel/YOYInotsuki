@@ -663,6 +663,88 @@
     @media(min-width:421px) and (max-width:620px){#publicLinks.links,#publicChips{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
 </style>
 
+
+<style id="yoyi-mobile-logo-centering-fix">
+/* Mobile-only refinements: center the logos and keep copy feedback from replacing them. */
+@media (max-width: 620px) {
+  #publicLinks.links,
+  #publicChips {
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 14px !important;
+  }
+  #publicLinks .brand-card,
+  #publicChips .brand-card {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 1fr !important;
+    place-items: center !important;
+    align-content: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 12px !important;
+    min-height: 0 !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+  #publicLinks .brand-logo,
+  #publicChips .brand-logo {
+    display: block !important;
+    width: clamp(42px, 12vw, 54px) !important;
+    height: clamp(42px, 12vw, 54px) !important;
+    max-width: 72% !important;
+    max-height: 72% !important;
+    margin: auto !important;
+    object-fit: contain !important;
+    justify-self: center !important;
+    align-self: center !important;
+    grid-area: 1 / 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #publicLinks .brand-logo-fallback,
+  #publicChips .brand-logo-fallback {
+    display: grid !important;
+    width: 48px !important;
+    height: 48px !important;
+    place-items: center !important;
+    margin: auto !important;
+    color: #f5edf3 !important;
+    font-size: 34px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    grid-area: 1 / 1 !important;
+    visibility: visible !important;
+  }
+  #publicLinks .brand-card-label,
+  #publicLinks .brand-card-hint,
+  #publicLinks .social-brand-card a,
+  #publicChips .brand-card-text {
+    display: none !important;
+  }
+  #publicLinks .social-brand-card a {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 3 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    font-size: 0 !important;
+    color: transparent !important;
+  }
+  #publicLinks .social-brand-card,
+  #publicChips .brand-card {
+    justify-items: center !important;
+  }
+  #publicChips .brand-card.is-copied {
+    outline: 2px solid rgba(232,201,226,.85) !important;
+    outline-offset: 2px !important;
+  }
+}
+</style>
+
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
@@ -3036,9 +3118,16 @@
       if (!textToCopy) return;
       try {
         await navigator.clipboard.writeText(textToCopy);
-        const old = button.textContent;
-        button.textContent = "Copied!";
-        setTimeout(() => { button.textContent = old || "Copy"; }, 1400);
+        // Keep the logo and its accessible label intact after copying.
+        const oldTitle = button.title;
+        button.classList.add("is-copied");
+        button.title = "Copied!";
+        button.setAttribute("aria-label", "Copied to clipboard");
+        window.setTimeout(() => {
+          button.classList.remove("is-copied");
+          button.title = oldTitle || "Tap to copy your ID / IGN";
+          button.setAttribute("aria-label", oldTitle ? oldTitle : "Copy game ID or IGN");
+        }, 1400);
       } catch {
         message("publicMessage", "Copy is unavailable in this browser. Please select and copy: " + textToCopy, "error");
       }
