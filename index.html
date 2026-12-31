@@ -1104,6 +1104,35 @@
 @media(max-width:760px){#editorPanel{padding:12px;border-radius:20px}#editorPanel.editor-section-mode>.tabbar{top:0;bottom:0;left:0;width:min(84vw,300px);padding:78px 14px 18px;border-radius:0 22px 22px 0}#editorPanel.editor-section-mode>.tab-content,#editorPanel.editor-section-mode>.dashboard-return-bar{margin-left:0}#personalTab>.module-inline-head{align-items:flex-start;flex-direction:column;padding:17px}#personalTab>.module-inline-head button{width:100%}#personalTab>.grid.section{grid-template-columns:1fr;padding:12px;gap:12px}#personalTab>.grid.section>div:first-child{grid-column:auto;order:1}#personalTab>.grid.section>div:nth-child(2){order:2}#personalTab>.grid.section>div:nth-child(3){order:3}#personalTab>.grid.section>div{padding:14px}#personalTab>.actions{flex-direction:column}#personalTab>.actions button{width:100%}}
 </style>
 
+<style id="yoyi-full-glassmorphism-redesign">
+/* Unified theme-aware glass surfaces across the logged-in dashboard and public profile. */
+:root{--yoyi-glass-bg:color-mix(in srgb,var(--accent,#a78bfa) 8%,rgba(10,13,28,.48));--yoyi-glass-bg-strong:color-mix(in srgb,var(--accent,#a78bfa) 15%,rgba(10,13,28,.62));--yoyi-glass-line:color-mix(in srgb,var(--accent,#a78bfa) 38%,rgba(255,255,255,.20));--yoyi-glass-glow:color-mix(in srgb,var(--accent,#a78bfa) 20%,transparent)}
+/* Panels, cards, profile header, sidebar, module surfaces and nested sections. */
+.panel,.yoyi-dash-card,.profile-banner,.side-menu,.theme-panel,.module-screen,.module-navigation,.yoyi-dashboard-profile,.yoyi-cover-art,.public-module-card,.identity-accordion,.section,.profile-item,.copy-chip,.link,.qr-item,.gallery-item,.nfc-card,.admin-card,.support-card,.announcement-card{
+ background-color:var(--yoyi-glass-bg)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.018))!important;border:1px solid var(--yoyi-glass-line)!important;box-shadow:0 16px 42px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.10)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;backdrop-filter:blur(20px) saturate(145%)!important}
+.side-menu{background-color:var(--yoyi-glass-bg-strong)!important}
+/* Every interactive control uses translucent theme tint instead of opaque theme fills. */
+button,.module-nav-button,.tab-button,.menu-action,.public-module-toggle,.profile-edit-btn,.yoyi-primary,.theme-choice,.design-choice,.actions a,.link,.copy-chip{
+ color:var(--text,#f4f6f9)!important;background-color:var(--yoyi-glass-bg)!important;background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.025))!important;border:1px solid var(--yoyi-glass-line)!important;box-shadow:0 8px 24px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(16px) saturate(150%)!important;backdrop-filter:blur(16px) saturate(150%)!important;text-shadow:0 1px 7px rgba(0,0,0,.2);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,color .2s ease!important}
+button:hover,.module-nav-button:hover,.tab-button:hover,.menu-action:hover,.public-module-toggle:hover,.profile-edit-btn:hover,.yoyi-primary:hover,.theme-choice:hover,.design-choice:hover,.actions a:hover,.link:hover,.copy-chip:hover{background-color:var(--yoyi-glass-bg-strong)!important;border-color:color-mix(in srgb,var(--accent,#a78bfa) 70%,white 8%)!important;box-shadow:0 10px 28px var(--yoyi-glass-glow),inset 0 1px 0 rgba(255,255,255,.18)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid color-mix(in srgb,var(--accent,#a78bfa) 80%,white)!important;outline-offset:3px!important}
+/* Inputs remain readable while allowing the selected theme artwork to show through. */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select,.form-control{color:var(--text,#f4f6f9)!important;background:color-mix(in srgb,var(--accent,#a78bfa) 5%,rgba(5,8,22,.48))!important;border:1px solid var(--yoyi-glass-line)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+input::placeholder,textarea::placeholder{color:var(--muted,#aeb5c0)!important;opacity:.9}
+label,h1,h2,h3,h4,h5,p,.muted,.small,.tagline,.brand,.menu-section-title,.module-nav-title,.profile-bio,.yoyi-dashboard-identity{color:var(--text,#f4f6f9)}
+.muted,.small,.tagline,.menu-section-title{color:var(--muted,#aeb5c0)}
+/* Preserve theme tint for danger/success states while keeping text contrast. */
+button.danger{color:#fff0f4!important;background:color-mix(in srgb,#b83c68 28%,var(--yoyi-glass-bg))!important;border-color:color-mix(in srgb,#ff9dba 45%,var(--yoyi-glass-line))!important}
+button:disabled{opacity:.55}
+/* Avatar/profile frames and image wells also receive subtle glass edging. */
+.avatar,.hex-avatar,.yoyi-dashboard-avatar,.profile-avatar,.profile-photo,.profile-banner img,.yoyi-cover-art{border:1px solid var(--yoyi-glass-line)!important;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 9px 26px var(--yoyi-glass-glow)!important}
+/* Active module buttons are clearer, but still translucent. */
+.tab-button.active,.tab-button[aria-selected=true],.module-nav-button.active,.public-module-toggle[aria-expanded=true],.theme-choice.active{background-color:color-mix(in srgb,var(--accent,#a78bfa) 23%,rgba(10,13,28,.50))!important;border-color:color-mix(in srgb,var(--accent,#a78bfa) 78%,white 8%)!important;box-shadow:0 0 22px var(--yoyi-glass-glow),inset 0 1px 0 rgba(255,255,255,.17)!important}
+/* Public-profile module labels are buttons, not disclosure-arrow rows. */
+#publicPersonalTabBtn .public-module-chevron,#publicGalleryTabBtn .public-module-chevron,#publicQrTabBtn .public-module-chevron,#publicPersonalTabBtn .module-nav-arrow,#publicGalleryTabBtn .module-nav-arrow,#publicQrTabBtn .module-nav-arrow{display:none!important}
+@media(max-width:760px){.panel,.yoyi-dash-card,.profile-banner,.public-module-card{border-radius:19px!important}.module-navigation{gap:10px}.side-menu{width:min(330px,88vw)}}
+@media(prefers-reduced-motion:reduce){button,.module-nav-button,.tab-button,.menu-action,.public-module-toggle{transition:none!important}}
+</style>
 </head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
