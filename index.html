@@ -557,6 +557,11 @@
     header .brand{font-size:1.65rem;letter-spacing:.12em;text-shadow:0 0 20px rgba(230,139,206,.38)}
     #editorPanel{padding:clamp(12px,2vw,24px);border:1px solid var(--yoyi-edge);border-radius:28px;background:linear-gradient(145deg,rgba(39,29,57,.82),rgba(18,15,31,.92));box-shadow:0 22px 65px rgba(0,0,0,.35)}
     #editorPanel>.profile-banner{display:none}
+    .dashboard-return-bar{display:flex;align-items:center;gap:14px;margin:8px 0 18px;padding:10px 0;border-bottom:1px solid var(--yoyi-edge);color:var(--text)}
+    .dashboard-return-bar button{flex:0 0 auto}
+    .dashboard-return-bar span{font-weight:750;letter-spacing:.01em}
+    #personalTab.module-only > :not(.module-screen), #qrTab.module-only > :not(.module-screen){display:none!important}
+    #personalTab.module-only > .module-screen:not(.hidden), #qrTab.module-only > .module-screen:not(.hidden){display:block}
     .yoyi-dashboard-home{margin:0 0 22px}
     .yoyi-welcome-banner{min-height:112px;display:flex;align-items:center;justify-content:center;gap:14px;padding:24px;border:1px solid rgba(220,157,231,.34);border-radius:22px;background:linear-gradient(100deg,rgba(38,24,61,.72),rgba(80,46,100,.42)),url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1600&q=85') center 48%/cover;color:#fff;font-family:Georgia,serif;font-style:italic;font-size:clamp(1.45rem,3vw,2.4rem);text-shadow:0 2px 12px #21152e}
     .yoyi-welcome-banner b{font:normal 2.4rem sans-serif;color:#ff9bd5}
@@ -1026,6 +1031,10 @@
       <section id="editorPanel" class="panel hidden">
         <div id="editorProfileBanner" class="profile-banner">
           <div id="editorHexAvatar" class="hex-avatar">♡</div>
+        </div>
+        <div id="dashboardReturnBar" class="dashboard-return-bar hidden">
+          <button id="dashboardReturnBtn" type="button" class="secondary">← Back to dashboard</button>
+          <span id="dashboardSectionTitle">YOYI module</span>
         </div>
         <section id="yoyiDashboardHome" class="yoyi-dashboard-home" aria-label="YOYI dashboard home">
           <div class="yoyi-welcome-banner"><span>welcome to my digital space</span><b aria-hidden="true">♡</b></div>
@@ -2221,9 +2230,35 @@
       if (qr) showQrModule(null);
       if (gallery) loadOwnerGallery();
     }
-    // Dashboard shortcuts reuse the existing profile modules and tabs.
-    document.querySelectorAll("[data-dashboard-tab]").forEach(button => button.addEventListener("click", () => setEditorTab(button.dataset.dashboardTab)));
-    document.querySelectorAll("[data-dashboard-module]").forEach(button => button.addEventListener("click", () => { setEditorTab("personal"); showEditorModule(button.dataset.dashboardModule); }));
+    // Dashboard actions open one focused module at a time; the return control restores the dashboard.
+    let dashboardNavigationActive = false;
+    function enterDashboardSection(tab, moduleName = null) {
+      dashboardNavigationActive = true;
+      $("yoyiDashboardHome").classList.add("hidden");
+      $("editorPanel").querySelector(":scope > .tabbar")?.classList.add("hidden");
+      $("dashboardReturnBar").classList.remove("hidden");
+      setEditorTab(tab);
+      if (tab === "personal" && moduleName) showEditorModule(moduleName);
+      if (tab === "qr" && moduleName) showQrModule(moduleName);
+      const titles = {personal: moduleName ? ({bio:"About Me",social:"Digital Presence",games:"Gaming Identity",contact:"Contact Number",documents:"My Documents",nfc:"NFC Card Access"}[moduleName] || "Personal Information") : "Personal Information", gallery:"Gallery", qr: moduleName === "payments" ? "Payment QR Codes" : moduleName === "profile" ? "Personal Profile QR" : "QR Codes", cards:"My NFC Cards"};
+      $("dashboardSectionTitle").textContent = titles[tab] || "YOYI module";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function returnToDashboard() {
+      dashboardNavigationActive = false;
+      setEditorTab("personal");
+      showEditorModule(null);
+      showQrModule(null);
+      $("personalTab").classList.remove("module-only");
+      $("qrTab").classList.remove("module-only");
+      $("yoyiDashboardHome").classList.remove("hidden");
+      $("editorPanel").querySelector(":scope > .tabbar")?.classList.remove("hidden");
+      $("dashboardReturnBar").classList.add("hidden");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    $("dashboardReturnBtn").addEventListener("click", returnToDashboard);
+    document.querySelectorAll("[data-dashboard-tab]").forEach(button => button.addEventListener("click", () => enterDashboardSection(button.dataset.dashboardTab)));
+    document.querySelectorAll("[data-dashboard-module]").forEach(button => button.addEventListener("click", () => enterDashboardSection("personal", button.dataset.dashboardModule)));
     function refreshYoyiDashboardSummary() {
       const name = clean($("displayName")?.value) || "Your YOYI Space";
       const nameNode = $("dashboardName"); if (nameNode) nameNode.firstChild.textContent = name + " ";
@@ -2250,18 +2285,23 @@
         button.setAttribute("aria-selected", String(active));
       }
     }
-    $("personalTabBtn").addEventListener("click", () => setEditorTab("personal"));
-    $("qrTabBtn").addEventListener("click", () => setEditorTab("qr"));
-    $("galleryTabBtn").addEventListener("click", () => setEditorTab("gallery"));
-    $("nfcCardsTabBtn").addEventListener("click", () => setEditorTab("cards"));
+    $("personalTabBtn").addEventListener("click", () => enterDashboardSection("personal"));
+    $("qrTabBtn").addEventListener("click", () => enterDashboardSection("qr"));
+    $("galleryTabBtn").addEventListener("click", () => enterDashboardSection("gallery"));
+    $("nfcCardsTabBtn").addEventListener("click", () => enterDashboardSection("cards"));
     const editorModules = {bio:"bioModule",contact:"contactModule",social:"socialModule",games:"gamesModule",documents:"documentsModule",nfc:"nfcAccessModule"};
     function showEditorModule(name){
+      $("personalTab").classList.toggle("module-only", !!name);
       $("personalModuleMenu").classList.toggle("hidden", !!name);
       for(const id of Object.values(editorModules)) $(id).classList.add("hidden");
       if(name && editorModules[name]) $(editorModules[name]).classList.remove("hidden");
+      if(name && $("dashboardSectionTitle") && dashboardNavigationActive){
+        const labels={bio:"About Me",contact:"Contact Number",social:"Digital Presence",games:"Gaming Identity",documents:"My Documents",nfc:"NFC Card Access"};
+        $("dashboardSectionTitle").textContent=labels[name]||"Personal Information";
+      }
     }
     document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(btn.dataset.editorModule)));
-    document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(null)));
+    document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>dashboardNavigationActive?returnToDashboard():showEditorModule(null)));
     document.querySelectorAll(".editor-save-proxy").forEach(btn=>btn.addEventListener("click",()=>$("saveBtn").click()));
     $("addSocialAccountBtn").addEventListener("click",()=>{
       const name = clean(prompt("Platform name (e.g. X, Threads, Twitch):"));
@@ -2282,9 +2322,11 @@
       $("saveBtn").click();
     });
     function showQrModule(name){
+      $("qrTab").classList.toggle("module-only",!!name);
       $("qrModuleMenu").classList.toggle("hidden",!!name);
       $("profileQrModule").classList.toggle("hidden",name!=="profile");
       $("paymentQrModule").classList.toggle("hidden",name!=="payments");
+      if(dashboardNavigationActive) $("dashboardSectionTitle").textContent=name==="payments"?"Payment QR Codes":name==="profile"?"Personal Profile QR":"QR Codes";
     }
     document.querySelectorAll("[data-qr-module]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(btn.dataset.qrModule)));
     document.querySelectorAll("[data-qr-back]").forEach(btn=>btn.addEventListener("click",()=>showQrModule(null)));
