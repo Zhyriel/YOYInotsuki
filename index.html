@@ -1133,7 +1133,42 @@ button:disabled{opacity:.55}
 @media(max-width:760px){.panel,.yoyi-dash-card,.profile-banner,.public-module-card{border-radius:19px!important}.module-navigation{gap:10px}.side-menu{width:min(330px,88vw)}}
 @media(prefers-reduced-motion:reduce){button,.module-nav-button,.tab-button,.menu-action,.public-module-toggle{transition:none!important}}
 </style>
-</head>
+
+<style id="yoyi-reference-dashboard-layout-v2">
+/* Structural dashboard rebuild: sidebar + Personal Info editor */
+#editorPanel{position:relative!important;max-width:1500px!important;margin:18px auto!important;padding:0!important;overflow:visible!important;background:linear-gradient(145deg,rgba(7,9,27,.72),rgba(19,12,43,.70))!important;border:1px solid rgba(166,130,255,.42)!important;border-radius:30px!important;box-shadow:0 24px 80px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.07)!important;backdrop-filter:blur(24px)!important}
+#editorProfileBanner,#yoyiDashboardHome,#dashboardReturnBar,#editorSidebarToggle{display:none!important}
+#editorPanel.editor-section-mode{display:grid!important;grid-template-columns:286px minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;min-height:calc(100vh - 52px)!important;padding:14px!important}
+#editorPanel.editor-section-mode>#editorSectionNav{position:sticky!important;top:14px!important;left:auto!important;align-self:start!important;grid-column:1!important;grid-row:1 / span 2!important;width:auto!important;height:calc(100vh - 80px)!important;max-height:900px!important;min-height:620px!important;transform:none!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:22px 15px!important;margin:0 14px 0 0!important;border:1px solid rgba(174,140,255,.38)!important;border-radius:25px!important;background:linear-gradient(160deg,rgba(17,19,49,.82),rgba(10,9,31,.88))!important;backdrop-filter:blur(26px)!important;box-shadow:0 14px 42px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.08)!important;overflow-y:auto!important}
+#editorPanel.editor-section-mode>#editorSectionNav:before{content:'♡  YOYI';display:block;color:#f4eaff;font-size:30px;font-weight:850;letter-spacing:2px;padding:2px 8px 20px;border-bottom:1px solid rgba(190,160,255,.25);margin-bottom:8px}
+#editorPanel.editor-section-mode>#editorSectionNav:after{content:'View My Public Profile  ↗';display:block;order:20;margin-top:auto;padding:14px 12px;text-align:center;border:1px solid rgba(190,164,255,.5);border-radius:16px;background:linear-gradient(120deg,rgba(146,83,255,.42),rgba(56,121,230,.28));color:#fff;font-weight:700;cursor:pointer}
+#editorPanel.editor-section-mode>#editorSectionNav .tab-button{width:100%!important;max-width:none!important;min-height:48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;padding:11px 14px!important;border:1px solid transparent!important;border-radius:14px!important;background:transparent!important;color:#eee6ff!important;font-size:15px!important;font-weight:650!important;box-shadow:none!important}
+#editorPanel.editor-section-mode>#editorSectionNav .tab-button:before{display:inline-grid;place-items:center;width:28px;margin-right:10px;font-size:19px}
+#personalTabBtn:before{content:'♟'}#galleryTabBtn:before{content:'▧'}#qrTabBtn:before{content:'▦'}#nfcCardsTabBtn:before{content:'▣'}
+#editorPanel.editor-section-mode>#editorSectionNav .tab-button.active{border-color:rgba(224,155,255,.85)!important;background:linear-gradient(110deg,rgba(174,62,255,.72),rgba(65,113,226,.58))!important;box-shadow:0 0 22px rgba(183,86,255,.36),inset 0 1px rgba(255,255,255,.25)!important;color:#fff!important}
+#editorPanel.editor-section-mode>.tab-content{grid-column:2!important;grid-row:1 / span 2!important;margin:0!important;min-width:0!important;padding:8px 10px 12px!important}
+#editorPanel.editor-section-mode>#personalTab{display:block!important}
+#yoyiPersonalRedesign{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;color:#f5efff}
+#yoyiPersonalRedesign .yoyi-editor-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border:1px solid rgba(177,151,255,.42);border-radius:23px;background:linear-gradient(115deg,rgba(13,17,48,.72),rgba(35,24,74,.64));backdrop-filter:blur(22px)}
+#yoyiPersonalRedesign .yoyi-editor-head h1{margin:0;font-size:27px;color:#f4e5ff}#yoyiPersonalRedesign .yoyi-editor-head p{margin:4px 0 0;color:#ded2f7}
+#yoyiPersonalRedesign .yoyi-glass-card{min-width:0;padding:20px;border:1px solid rgba(177,151,255,.48);border-radius:24px;background:linear-gradient(145deg,rgba(28,29,70,.62),rgba(13,15,43,.72));backdrop-filter:blur(22px);box-shadow:0 12px 34px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08)}
+#yoyiPersonalRedesign .yoyi-glass-card h2{margin:0 0 15px;font-size:19px;color:#f5eaff}#yoyiPersonalRedesign .yoyi-card-sub{color:#d9cff1;font-size:14px;margin:-8px 0 15px}
+#yoyiPersonalRedesign .yoyi-image-layout{display:flex;align-items:center;gap:18px;min-height:154px}#yoyiPersonalRedesign .yoyi-image-preview{width:142px;height:142px;flex:0 0 142px;display:grid;place-items:center;overflow:hidden;border:3px solid #b88aff;border-radius:50%;background:rgba(117,91,179,.25);box-shadow:0 0 20px rgba(176,105,255,.3);font-size:42px;color:#ead8ff}
+#yoyiPersonalRedesign .yoyi-image-preview.cover{width:100%;height:142px;flex:1;border-radius:17px;border:1px solid #a88bff;box-shadow:none}
+#yoyiPersonalRedesign .yoyi-image-preview img{width:100%;height:100%;object-fit:cover}#yoyiPersonalRedesign .yoyi-image-actions{display:flex;flex-direction:column;gap:10px;min-width:140px}#yoyiPersonalRedesign .yoyi-image-actions button{width:100%}
+#yoyiPersonalRedesign .yoyi-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+#yoyiPersonalRedesign .yoyi-basic-card{grid-column:1/-1}#yoyiPersonalRedesign .yoyi-basic-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}#yoyiPersonalRedesign label{color:#f0e8ff;font-weight:700}#yoyiPersonalRedesign input:not([type=file]),#yoyiPersonalRedesign textarea{width:100%;box-sizing:border-box;background:rgba(9,12,38,.68)!important;border:1px solid rgba(174,149,255,.5)!important;border-radius:15px!important;color:#fff!important;padding:14px 16px!important}#yoyiPersonalRedesign textarea{min-height:56px;resize:vertical}
+#yoyiPersonalRedesign .yoyi-lower-grid{grid-column:1/-1;display:grid;grid-template-columns:.9fr 1.35fr;gap:18px}#yoyiPersonalRedesign .yoyi-action-button{width:100%;margin:6px 0;padding:13px;border-radius:15px!important;background:linear-gradient(120deg,rgba(143,75,230,.46),rgba(58,113,213,.40))!important;border:1px solid rgba(194,166,255,.55)!important;color:#fff!important;font-weight:700}
+#yoyiPersonalRedesign .yoyi-option-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:8px 0;border:1px solid rgba(168,153,231,.28);border-radius:15px;background:rgba(12,16,45,.42)}
+#yoyiPersonalRedesign .yoyi-save-note{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border:1px solid rgba(177,151,255,.44);border-radius:20px;background:linear-gradient(100deg,rgba(32,48,107,.52),rgba(82,42,128,.48));color:#f5edff}
+#yoyiPersonalRedesign .yoyi-save-note .actions{margin:0;padding:0;border:0;background:none;backdrop-filter:none}
+#yoyiPersonalRedesign .yoyi-section-old{display:none!important}
+#editorPanel.editor-section-mode .tab-content:not(#personalTab){grid-column:2!important}
+@media(max-width:900px){#editorPanel.editor-section-mode{grid-template-columns:220px minmax(0,1fr)!important}#editorPanel.editor-section-mode>#editorSectionNav{margin-right:10px;padding:17px 10px!important}#yoyiPersonalRedesign .yoyi-image-layout{flex-wrap:wrap}}
+@media(max-width:700px){#editorPanel{margin:8px!important;border-radius:20px!important}#editorPanel.editor-section-mode{display:block!important;padding:10px!important;min-height:0!important}#editorPanel.editor-section-mode>#editorSectionNav{position:fixed!important;z-index:1000!important;top:0!important;bottom:0!important;left:0!important;width:min(82vw,290px)!important;height:auto!important;max-height:none!important;transform:translateX(-110%)!important;margin:0!important;border-radius:0 22px 22px 0!important;transition:transform .24s ease!important}#editorPanel.editor-section-mode>#editorSectionNav.mobile-open{transform:translateX(0)!important}#editorPanel.editor-section-mode>.tab-content{padding:4px!important}#editorSidebarToggle{display:flex!important;position:sticky!important;top:8px!important;z-index:80!important;margin:4px 0 12px!important;padding:11px 15px!important;border-radius:14px!important;background:rgba(75,58,130,.75)!important;color:#fff!important;border:1px solid rgba(191,158,255,.5)!important}#yoyiPersonalRedesign{grid-template-columns:1fr;gap:12px}#yoyiPersonalRedesign .yoyi-editor-head,#yoyiPersonalRedesign .yoyi-basic-card,#yoyiPersonalRedesign .yoyi-lower-grid,#yoyiPersonalRedesign .yoyi-save-note{grid-column:1}#yoyiPersonalRedesign .yoyi-basic-grid,#yoyiPersonalRedesign .yoyi-lower-grid{grid-template-columns:1fr}#yoyiPersonalRedesign .yoyi-editor-head{align-items:flex-start;flex-direction:column}#yoyiPersonalRedesign .yoyi-image-layout{flex-wrap:nowrap}#yoyiPersonalRedesign .yoyi-image-preview{width:112px;height:112px;flex-basis:112px}#yoyiPersonalRedesign .yoyi-image-preview.cover{height:112px}#yoyiPersonalRedesign .yoyi-image-actions{min-width:112px}#yoyiPersonalRedesign .yoyi-save-note{align-items:flex-start;flex-direction:column}}
+</style>
+
+<style id="yoyi-sidebar-extra-style">#editorPanel.editor-section-mode>#editorSectionNav .yoyi-sidebar-extra{display:flex;flex-direction:column;gap:7px;margin-top:4px}.yoyi-sidebar-divider{height:1px;background:rgba(190,160,255,.24);margin:7px 2px}.yoyi-sidebar-extra button{width:100%;text-align:left;padding:11px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#eee6ff;font-weight:650;font-size:14px}.yoyi-sidebar-extra button:hover{border-color:rgba(196,160,255,.38);background:rgba(137,94,212,.22)}@media(max-width:700px){#editorPanel.editor-section-mode>#editorSectionNav .yoyi-sidebar-extra{display:flex}}</style></head>
 <body>
   <div id="nfcLoadingScreen" role="status" aria-live="polite" aria-label="Loading your YOYI digital space">
     <div class="nfc-loader-content">
@@ -4323,6 +4358,7 @@ button:disabled{opacity:.55}
         applyBannerImage("editorProfileBanner", currentProfile.backgroundURL || "");
         refreshYoyiDashboardSummary();
         message("saveMessage", "Your profile is ready to edit.");
+        window.buildYoyiPersonalDashboard?.();
       } catch (e) { message("saveMessage", e.message, "error"); }
     }
 
@@ -4415,5 +4451,72 @@ button:disabled{opacity:.55}
     });
 
   </script>
+
+<script id="yoyi-reference-dashboard-layout-v2-script">
+(function(){
+  function buildYoyiPersonalDashboard(){
+    const panel=document.getElementById('editorPanel'), personal=document.getElementById('personalTab');
+    if(!panel||!personal||document.getElementById('yoyiPersonalRedesign')) return;
+    const oldHead=personal.querySelector(':scope > .module-inline-head');
+    const oldGrid=personal.querySelector(':scope > .grid.section');
+    const nameWrap=oldGrid?.children?.[0], photoWrap=oldGrid?.children?.[1], coverWrap=oldGrid?.children?.[2];
+    const bio=document.getElementById('bioText'), bioModule=document.getElementById('bioModule');
+    const bioLabel=bioModule?.querySelector('label[for="bioText"]');
+    if(!nameWrap||!photoWrap||!coverWrap||!bio) return;
+    const root=document.createElement('div'); root.id='yoyiPersonalRedesign';
+    root.innerHTML=`<header class="yoyi-editor-head"><div><h1>♟ Personal Info</h1><p>Manage your profile information and customize your presence.</p></div><button type="button" id="yoyiTopSave" class="yoyi-action-button" style="width:auto;margin:0;padding:12px 22px">▣ &nbsp; Save Changes</button></header>
+      <section class="yoyi-glass-card"><h2>▧ &nbsp; Profile Picture</h2><p class="yoyi-card-sub">Change your profile photo</p><div class="yoyi-image-layout"><div class="yoyi-image-preview" id="yoyiProfilePreview">♡</div><div class="yoyi-image-actions"><button type="button" class="yoyi-action-button" id="yoyiChooseProfile">▧ &nbsp; Change Image</button><button type="button" class="yoyi-action-button" id="yoyiRemoveProfile">▤ &nbsp; Remove</button></div></div></section>
+      <section class="yoyi-glass-card"><h2>▧ &nbsp; Background Picture</h2><p class="yoyi-card-sub">Set your profile background</p><div class="yoyi-image-layout"><div class="yoyi-image-preview cover" id="yoyiCoverPreview">✦</div><div class="yoyi-image-actions"><button type="button" class="yoyi-action-button" id="yoyiChooseCover">▧ &nbsp; Change Image</button><button type="button" class="yoyi-action-button" id="yoyiRemoveCover">▤ &nbsp; Remove</button></div></div></section>
+      <section class="yoyi-glass-card yoyi-basic-card"><h2>♟ &nbsp; Basic Information</h2><p class="yoyi-card-sub">Update your personal details</p><div class="yoyi-basic-grid"><div class="yoyi-name-slot"></div><div class="yoyi-bio-slot"></div></div></section>
+      <div class="yoyi-lower-grid"><section class="yoyi-glass-card"><h2>ϟ &nbsp; Quick Actions</h2><p class="yoyi-card-sub">Manage your profile settings</p><button type="button" class="yoyi-action-button" id="yoyiResetProfile">⟲ &nbsp; Reset to Default</button><button type="button" class="yoyi-action-button" id="yoyiPreviewProfile">◉ &nbsp; Preview Profile</button></section><section class="yoyi-glass-card"><h2>⚙ &nbsp; Profile Options</h2><p class="yoyi-card-sub">Customize your profile experience</p><div class="yoyi-option-line"><span>Show Gallery on Profile</span><span id="yoyiGallerySetting"></span></div><div class="yoyi-option-line"><span>Show QR Code on Profile</span><span id="yoyiQrSetting"></span></div></section></div>
+      <footer class="yoyi-save-note"><span>✓ &nbsp; Your changes will be saved automatically.</span><div class="actions yoyi-save-slot"></div></footer>`;
+    personal.insertBefore(root,personal.firstChild);
+    const nameInput=nameWrap.querySelector('#displayName'); if(nameInput){root.querySelector('.yoyi-name-slot').append(nameWrap);nameWrap.querySelector('label')?.replaceWith(Object.assign(document.createElement('label'),{htmlFor:'displayName',textContent:'♟  Name'}));}
+    const photoInput=photoWrap.querySelector('#profileImageFile'); if(photoInput){photoInput.classList.add('yoyi-file-input');root.append(photoInput,photoWrap.querySelector('#photoURL'));}
+    const coverInput=coverWrap.querySelector('#backgroundImageFile'); if(coverInput){coverInput.classList.add('yoyi-file-input');root.append(coverInput,coverWrap.querySelector('#backgroundURL'));}
+    if(bioLabel) root.querySelector('.yoyi-bio-slot').append(bioLabel); root.querySelector('.yoyi-bio-slot').append(bio);
+    bioLabel?.replaceWith(Object.assign(document.createElement('label'),{htmlFor:'bioText',textContent:'◉  About Me'}));
+    const actions=personal.querySelector(':scope > .actions'); if(actions) root.querySelector('.yoyi-save-slot').append(actions);
+    oldHead?.classList.add('yoyi-section-old'); oldGrid?.classList.add('yoyi-section-old');
+    // Keep secondary modules reachable from the new left navigation.
+    const nav=document.getElementById('editorSectionNav');
+    if(nav){
+      const extra=document.createElement('div'); extra.className='yoyi-sidebar-extra';
+      extra.innerHTML='<div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-module="social">♧ &nbsp; Digital Presence</button><button type="button" data-yoyi-side-module="games">🎮 &nbsp; Gaming Identity</button><div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-action="settings">⚙ &nbsp; Settings</button><button type="button" data-yoyi-side-action="theme">◐ &nbsp; Theme</button><button type="button" data-yoyi-side-action="support">♧ &nbsp; Support</button><button type="button" data-yoyi-side-action="admin">♛ &nbsp; Admin</button>';
+      nav.append(extra);
+      extra.querySelectorAll('[data-yoyi-side-module]').forEach(b=>b.addEventListener('click',()=>document.querySelector('#personalModuleMenu [data-editor-module="'+b.dataset.yoyiSideModule+'"]')?.click()));
+      extra.querySelector('[data-yoyi-side-action="settings"]')?.addEventListener('click',()=>document.getElementById('settingsToggle')?.click());
+      extra.querySelector('[data-yoyi-side-action="theme"]')?.addEventListener('click',()=>document.getElementById('themeToggle')?.click());
+      extra.querySelector('[data-yoyi-side-action="support"]')?.addEventListener('click',()=>document.getElementById('settingsSupportBtn')?.click());
+      extra.querySelector('[data-yoyi-side-action="admin"]')?.addEventListener('click',()=>document.getElementById('adminToggle')?.click());
+    }
+    document.getElementById('personalModuleMenu')?.classList.add('yoyi-section-old');
+    const profilePreview=root.querySelector('#yoyiProfilePreview'), coverPreview=root.querySelector('#yoyiCoverPreview');
+    function setPreview(node,url,round){node.replaceChildren();if(url){const im=document.createElement('img');im.src=url;im.alt=round?'Profile picture preview':'Background picture preview';node.append(im)}else node.textContent=round?'♡':'✦'}
+    function refresh(){setPreview(profilePreview,document.getElementById('photoURL')?.value||window.currentProfile?.photoURL||'',true);setPreview(coverPreview,document.getElementById('backgroundURL')?.value||window.currentProfile?.backgroundURL||'',false)}
+    refresh();
+    root.querySelector('#yoyiChooseProfile').onclick=()=>photoInput?.click();root.querySelector('#yoyiChooseCover').onclick=()=>coverInput?.click();
+    photoInput?.addEventListener('change',()=>setTimeout(refresh,250));coverInput?.addEventListener('change',()=>setTimeout(refresh,250));
+    root.querySelector('#yoyiRemoveProfile').onclick=()=>{if(photoInput){photoInput.value='';photoInput.dispatchEvent(new Event('change',{bubbles:true}));}const u=document.getElementById('photoURL');if(u)u.value='';setPreview(profilePreview,'',true)};
+    root.querySelector('#yoyiRemoveCover').onclick=()=>{if(coverInput){coverInput.value='';coverInput.dispatchEvent(new Event('change',{bubbles:true}));}const u=document.getElementById('backgroundURL');if(u)u.value='';setPreview(coverPreview,'',false)};
+    root.querySelector('#yoyiTopSave').onclick=()=>document.getElementById('saveBtn')?.click();
+    root.querySelector('#yoyiPreviewProfile').onclick=()=>document.getElementById('previewBtn')?.click();
+    root.querySelector('#yoyiResetProfile').onclick=()=>{if(confirm('Reset the editable profile fields to their current saved values?')) location.reload()};
+    const gallery=document.getElementById('galleryVisibility');if(gallery)root.querySelector('#yoyiGallerySetting').append(gallery);
+    const qrVis=document.getElementById('profileQrVisibility')||document.getElementById('qrVisibility');if(qrVis)root.querySelector('#yoyiQrSetting').append(qrVis);else root.querySelector('#yoyiQrSetting').textContent='Manage in QR Code';
+    // Replace the old landing overview with the real Personal Info editor and open the sidebar layout.
+    document.getElementById('yoyiDashboardHome')?.classList.add('hidden');
+    panel.classList.add('editor-section-mode');
+    document.getElementById('dashboardReturnBar')?.classList.add('hidden');
+    document.getElementById('editorSectionNav')?.classList.remove('hidden','mobile-open');
+    if(typeof window.setEditorTab==='function') window.setEditorTab('personal');
+    document.getElementById('editorSidebarToggle')?.addEventListener('click',()=>document.getElementById('editorSectionNav')?.classList.toggle('mobile-open'));
+    const previewLink=root.querySelector('.yoyi-save-note');previewLink?.addEventListener('click',e=>{if(e.target===previewLink)document.getElementById('previewBtn')?.click()});
+  }
+  // Called after Firebase profile data has populated the existing form fields.
+  window.buildYoyiPersonalDashboard=buildYoyiPersonalDashboard;
+})();
+</script>
+
 </body>
 </html>
