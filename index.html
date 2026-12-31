@@ -641,7 +641,27 @@
       #editorPanel #personalModuleMenu button { border-radius: 16px; }
       #editorPanel #personalModuleMenu .module-icon svg { width: 37px; height: 37px; }
     }
-  </style>
+  
+    /* Mobile Digital Identity: compact logo-only app tiles with expandable groups. */
+    .identity-accordion-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:15px 17px;border:1px solid rgba(219,190,225,.22);border-radius:17px;background:linear-gradient(135deg,rgba(91,72,108,.48),rgba(43,48,65,.82));color:var(--text);font:inherit;font-weight:800;font-size:1.05rem;text-align:left;cursor:pointer;box-shadow:0 7px 18px rgba(0,0,0,.13)}
+    .identity-toggle-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(226,177,213,.15);font-size:1.1rem}
+    .identity-chevron{margin-left:auto;font-size:1.4rem;line-height:1;transition:transform .2s ease;color:#e8c9e2}
+    .identity-accordion-toggle.is-open .identity-chevron{transform:rotate(180deg)}
+    .identity-accordion-content{padding:13px 1px 2px}
+    @media(max-width:620px){
+      #publicLinks.links,#publicChips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:3px}
+      #publicDiscord{display:none!important}
+      #publicLinks .brand-card,#publicChips .brand-card{width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1/1;padding:10px!important;display:grid!important;place-items:center!important;gap:0!important;border-radius:17px!important;background:linear-gradient(145deg,rgba(83,67,101,.78),rgba(38,43,60,.94))!important;border:1px solid rgba(221,190,224,.25)!important;box-shadow:0 6px 16px rgba(0,0,0,.17)}
+      #publicLinks .brand-logo,#publicChips .brand-logo,#publicLinks .brand-logo-fallback,#publicChips .brand-logo-fallback{width:38px;height:38px;max-width:100%;flex:none;object-fit:contain}
+      #publicLinks .brand-card-label,#publicLinks .brand-card-hint,#publicLinks .social-brand-card a,#publicChips .brand-card-text{display:none!important}
+      #publicLinks .social-brand-card a{position:absolute;inset:0;font-size:0!important;display:block!important;z-index:2}
+      #publicLinks .social-brand-card{position:relative}
+      #publicChips .brand-card{font-size:0}
+      .identity-accordion{margin-top:20px}
+      .identity-accordion-toggle{min-height:58px}
+    }
+    @media(min-width:421px) and (max-width:620px){#publicLinks.links,#publicChips{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+</style>
 
 </head>
 <body>
@@ -1030,14 +1050,22 @@
           <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
         </div>
         <div id="publicPersonalTab" class="tab-content">
-          <section id="publicWebsiteGroup" class="section">
-            <h2>Digital Presence</h2>
-            <div id="publicLinks" class="links"></div>
-            <div id="publicDiscord" class="chips"></div>
+          <section id="publicWebsiteGroup" class="section identity-accordion">
+            <button id="digitalPresenceToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="digitalPresenceContent">
+              <span class="identity-toggle-icon" aria-hidden="true">🌐</span><span>Digital Presence</span><span class="identity-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div id="digitalPresenceContent" class="identity-accordion-content hidden">
+              <div id="publicLinks" class="links"></div>
+              <div id="publicDiscord" class="chips"></div>
+            </div>
           </section>
-          <section id="publicDeviceGroup" class="section">
-            <h2>Gaming Identity</h2>
-            <div id="publicChips" class="chips"></div>
+          <section id="publicDeviceGroup" class="section identity-accordion">
+            <button id="gamingIdentityToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="gamingIdentityContent">
+              <span class="identity-toggle-icon" aria-hidden="true">🎮</span><span>Gaming Identity</span><span class="identity-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div id="gamingIdentityContent" class="identity-accordion-content hidden">
+              <div id="publicChips" class="chips"></div>
+            </div>
           </section>
         </div>
         <section id="publicGallerySection" class="tab-content hidden">
@@ -1091,6 +1119,22 @@
     const ADMIN_UID = "PHGblxHUQGXq0BqPsTVdyaPg0tG3";
 
     const $ = (id) => document.getElementById(id);
+
+    function setIdentityAccordion(toggleId, contentId, expanded) {
+      const toggle = $(toggleId), content = $(contentId);
+      if (!toggle || !content) return;
+      toggle.setAttribute("aria-expanded", String(expanded));
+      content.classList.toggle("hidden", !expanded);
+      toggle.classList.toggle("is-open", expanded);
+    }
+    $("digitalPresenceToggle").addEventListener("click", () => {
+      const toggle = $("digitalPresenceToggle");
+      setIdentityAccordion("digitalPresenceToggle", "digitalPresenceContent", toggle.getAttribute("aria-expanded") !== "true");
+    });
+    $("gamingIdentityToggle").addEventListener("click", () => {
+      const toggle = $("gamingIdentityToggle");
+      setIdentityAccordion("gamingIdentityToggle", "gamingIdentityContent", toggle.getAttribute("aria-expanded") !== "true");
+    });
     const fields = ["displayName","photoURL","backgroundURL","bioText","phone","facebook","instagram","tiktok","youtube","spotify","discord","mlbb","codm","roblox","minecraft"];
     const socialLabels = {
       facebook:"Facebook", instagram:"Instagram", tiktok:"TikTok",
@@ -3061,8 +3105,8 @@
           hasWebsiteAccounts = true;
           const item = document.createElement("div"); item.className = "profile-item brand-card social-brand-card";
           addBrandLogo(item, socialLogoSlugs[id], socialLabels[id]);
-          const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id];
-          item.append(a); links.append(item);
+          const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = socialLabels[id]; a.setAttribute("aria-label", socialLabels[id]);
+          item.setAttribute("aria-label", socialLabels[id]); item.append(a); links.append(item);
         }
       }
       const discordBox = $("publicDiscord"); discordBox.replaceChildren();
@@ -3075,7 +3119,7 @@
           addBrandLogo(item, "discord", "Discord");
           const link = document.createElement("a");
           link.href = discordUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
-          link.textContent = "Discord";
+          link.textContent = "Discord"; link.setAttribute("aria-label", "Discord"); item.setAttribute("aria-label", "Discord");
           item.append(link); links.append(item);
         } else {
           const item = document.createElement("div"); item.className = "profile-item";
