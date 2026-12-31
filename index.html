@@ -541,14 +541,6 @@
     #editorPanel .module-menu button:hover{transform:translateY(-2px);border-color:rgba(217,169,194,.48)}
     #editorPanel .module-menu button .module-icon{border-radius:12px;background:rgba(217,169,194,.15);color:#f0cadd}
     .tab-button{border-radius:13px!important}
-    .custom-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);min-width:0}
-    .custom-account-meta{min-width:0;overflow-wrap:anywhere}
-    .custom-account-meta strong{display:block;color:var(--text)}
-    .custom-account-meta small{display:block;color:var(--muted);overflow-wrap:anywhere}
-    .custom-account-actions{display:flex;gap:6px;flex:0 0 auto}
-    .custom-account-actions button{padding:7px 10px;font-size:.78rem;min-height:34px}
-    #publicPanel .public-module-chevron,#publicPanel .identity-chevron{display:none!important}
-
     input,textarea,select{border-radius:14px}
     button{border-radius:13px}
     .nfc-card-item,.stat-card,.module-screen,.gallery-set-accordion{border-radius:17px}
@@ -698,10 +690,10 @@
         gap: 13px;
         margin: 18px 0;
         padding: 17px;
-        border: 3px solid rgba(255,255,255,.94);
+        border: 1px solid rgba(220,157,231,.24);
         border-radius: 25px;
-        background: linear-gradient(145deg, #08c5ed 0%, #0799f4 48%, #0875ef 100%);
-        box-shadow: 0 14px 34px rgba(0, 119, 238, .22), inset 0 1px 0 rgba(255,255,255,.2);
+        background: linear-gradient(145deg,rgba(49,37,70,.78),rgba(23,20,39,.92));
+        box-shadow: 0 12px 28px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
       }
       #editorPanel #personalModuleMenu button {
         box-sizing: border-box;
@@ -712,11 +704,11 @@
         display: grid;
         place-items: center;
         padding: 12px;
-        border: 2px solid rgba(255,255,255,.88);
+        border: 1px solid rgba(220,157,231,.24);
         border-radius: 19px;
-        background: linear-gradient(145deg, rgba(8,177,239,.96), rgba(0,111,224,.96));
+        background: linear-gradient(145deg,rgba(91,72,108,.58),rgba(43,48,65,.88));
         color: #fff;
-        box-shadow: 0 5px 13px rgba(0,54,135,.2), inset 0 1px 0 rgba(255,255,255,.24);
+        box-shadow: 0 5px 14px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.05);
         transition: transform .16s ease, filter .16s ease;
         -webkit-tap-highlight-color: transparent;
       }
@@ -772,6 +764,23 @@
     @media(min-width:421px) and (max-width:620px){#publicLinks.links,#publicChips{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
 </style>
 
+
+<style id="yoyi-editor-collapsible-sidebar">
+.editor-sidebar-toggle{display:none}
+#editorPanel.editor-section-mode>.tabbar{position:fixed;z-index:70;top:112px;bottom:18px;left:max(14px,calc((100vw - 1500px)/2 + 22px));width:218px;max-height:calc(100vh - 130px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:12px;border:1px solid rgba(220,157,231,.25);border-radius:20px;background:rgba(20,16,32,.96);backdrop-filter:blur(18px);box-shadow:0 18px 48px rgba(0,0,0,.36)}
+#editorPanel.editor-section-mode>.tabbar .tab-button{width:100%;max-width:none;min-height:48px;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:11px 13px;border-radius:13px}
+#editorPanel.editor-section-mode>.tab-content{margin-left:238px;min-width:0}
+#editorPanel.editor-section-mode>.dashboard-return-bar{margin-left:238px}
+#editorPanel.editor-section-mode>.tabbar.hidden{display:none!important}
+@media(max-width:760px){
+ #editorPanel.editor-section-mode>.tabbar{top:0;bottom:0;left:0;width:min(82vw,290px);max-height:none;border-radius:0 20px 20px 0;padding:78px 14px 18px;transform:translateX(-110%);transition:transform .22s ease;box-shadow:18px 0 44px rgba(0,0,0,.42)}
+ #editorPanel.editor-section-mode>.tabbar.mobile-open{transform:translateX(0)}
+ #editorPanel.editor-section-mode>.tab-content,#editorPanel.editor-section-mode>.dashboard-return-bar{margin-left:0}
+ #editorPanel.editor-section-mode>.editor-sidebar-toggle{position:sticky;top:8px;z-index:72;display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(220,157,231,.3);border-radius:13px;background:rgba(31,24,44,.96);color:#f8eaff;font-weight:750;box-shadow:0 8px 20px rgba(0,0,0,.24)}
+ #editorPanel.editor-section-mode>.tabbar .tab-button{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){#editorPanel.editor-section-mode>.tabbar{transition:none}}
+</style>
 
 <style id="yoyi-mobile-logo-centering-fix">
 /* Mobile-only refinements: center the logos and keep copy feedback from replacing them. */
@@ -1261,7 +1270,8 @@
             <section class="yoyi-dash-card"><h2>▣ My NFC Cards <button type="button" data-dashboard-tab="cards">Manage</button></h2><p class="yoyi-dash-hint">View the YOYI cards linked to your account.</p><button class="yoyi-wide-action" type="button" data-dashboard-tab="cards">Manage NFC Cards　›</button></section>
           </div>
         </section>
-        <div class="tabbar" role="tablist" aria-label="Profile sections">
+        <button id="editorSidebarToggle" class="editor-sidebar-toggle" type="button" aria-expanded="false" aria-controls="editorSectionNav">☰ <span>Profile sections</span></button>
+        <div id="editorSectionNav" class="tabbar" role="tablist" aria-label="Profile sections">
           <button id="personalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
           <button id="galleryTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">Gallery</button>
           <button id="qrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
@@ -1286,8 +1296,8 @@
           </div>
           <div id="bioModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Bio ♡</h2><label for="bioText">Your bio</label><textarea id="bioText" maxlength="240" placeholder="Tell people a little about yourself..."></textarea><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="contactModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>Contact Number ♡</h2><label for="phone">Contact number (optional)</label><input id="phone" type="tel" placeholder="+63..."/><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
-          <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add your social links below. Use ＋ Add Account for any other platform; you can provide its official app icon image URL.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div><section class="section"><h3>Additional accounts</h3><div id="customSocialAccountList" class="grid"><p class="muted small">No additional accounts yet.</p></div></section></div>
-          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add your game IDs below. Use +Add Game for any other game and provide its official app icon image URL to show its real artwork.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div><section class="section"><h3>Additional games</h3><div id="customGameAccountList" class="grid"><p class="muted small">No additional games yet.</p></div></section></div>
+          <div id="socialModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Digital Presence ♡</h2><button id="addSocialAccountBtn" type="button" class="secondary">＋ Add Account</button></div><p class="muted small">Add your social links below. Use ＋ Add Account for any other platform; you can provide its official app icon image URL.</p><div class="grid"><div><label for="facebook">Facebook URL</label><input id="facebook" type="url" placeholder="https://facebook.com/..." /></div><div><label for="instagram">Instagram URL</label><input id="instagram" type="url" placeholder="https://instagram.com/..." /></div><div><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" placeholder="https://tiktok.com/@..." /></div><div><label for="youtube">YouTube URL</label><input id="youtube" type="url" placeholder="https://youtube.com/..." /></div><div><label for="spotify">Spotify URL</label><input id="spotify" type="url" placeholder="https://open.spotify.com/..." /></div><div><label for="discord">Discord username / invite</label><input id="discord" placeholder="Your Discord details" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
+          <div id="gamesModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><div class="module-inline-head"><h2>Gaming Identity ♡</h2><button id="addGameAccountBtn" type="button" class="secondary">+Add Game</button></div><p class="muted small">Add your game IDs below. Use +Add Game for any other game and provide its official app icon image URL to show its real artwork.</p><div class="grid"><div><label for="mlbb">Mobile Legends ID</label><input id="mlbb" placeholder="ID (Server)" /></div><div><label for="codm">CODM username / UID</label><input id="codm" placeholder="Your CODM details" /></div><div><label for="roblox">Roblox username</label><input id="roblox" placeholder="Your Roblox username" /></div><div><label for="minecraft">Minecraft gamertag</label><input id="minecraft" placeholder="Your gamertag" /></div></div><div class="actions"><button type="button" class="editor-save-proxy">Save profile</button></div></div>
           <div id="documentsModule" class="module-screen hidden"><button type="button" class="secondary module-back" data-editor-back>← Back to Personal Info</button><h2>My Documents ♡</h2><p class="muted small">Upload PDF files for your personal records. These documents are private and are not shown on your public profile. Maximum file size: 700 KB per PDF.</p><div class="grid"><div class="full"><label for="privatePdfFile">Choose PDF file</label><input id="privatePdfFile" type="file" accept="application/pdf,.pdf" /><p class="muted small">PDF files only. Your document is saved automatically when you press Add PDF.</p></div><div class="full"><label for="privatePdfName">Document name (optional)</label><input id="privatePdfName" maxlength="80" placeholder="e.g. Certificate, Resume, Personal copy" /></div></div><div class="actions"><button id="addPdfBtn" type="button">＋ Add PDF</button></div><div id="pdfMessage" class="message" role="status"></div><h3 class="section">Your private PDFs</h3><div id="pdfOwnerList" class="grid"><p class="muted small">Loading your documents...</p></div></div>
           <div class="actions"><button id="saveBtn" type="button">Save profile</button><button id="previewBtn" class="secondary" type="button">View my public profile</button></div>
           <div id="saveMessage" class="message" role="status"></div>
@@ -1350,12 +1360,13 @@
             <button id="publicPersonalTabBtn" class="public-module-toggle" type="button" aria-expanded="false" aria-controls="publicPersonalTab">
               <span class="public-module-icon" aria-hidden="true">♙</span>
               <span class="public-module-copy"><strong>Personal Info</strong><small>View my profile details, social links and games.</small></span>
+              <span class="public-module-chevron" aria-hidden="true">⌄</span>
             </button>
             <div id="publicPersonalTab" class="public-module-content tab-content hidden">
               <button type="button" class="public-module-close" data-close-public-module aria-label="Close Personal Info">✕ Close</button>
               <section id="publicWebsiteGroup" class="section identity-accordion">
                 <button id="digitalPresenceToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="digitalPresenceContent">
-                  <span class="identity-toggle-icon" aria-hidden="true">🌐</span><span>Digital Presence</span>
+                  <span class="identity-toggle-icon" aria-hidden="true">🌐</span><span>Digital Presence</span><span class="identity-chevron" aria-hidden="true">⌄</span>
                 </button>
                 <div id="digitalPresenceContent" class="identity-accordion-content hidden">
                   <div id="publicLinks" class="links"></div>
@@ -1364,7 +1375,7 @@
               </section>
               <section id="publicDeviceGroup" class="section identity-accordion">
                 <button id="gamingIdentityToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="gamingIdentityContent">
-                  <span class="identity-toggle-icon" aria-hidden="true">🎮</span><span>Gaming Identity</span>
+                  <span class="identity-toggle-icon" aria-hidden="true">🎮</span><span>Gaming Identity</span><span class="identity-chevron" aria-hidden="true">⌄</span>
                 </button>
                 <div id="gamingIdentityContent" class="identity-accordion-content hidden">
                   <div id="publicChips" class="chips"></div>
@@ -1376,6 +1387,7 @@
             <button id="publicGalleryTabBtn" class="public-module-toggle" type="button" aria-expanded="false" aria-controls="publicGallerySection">
               <span class="public-module-icon" aria-hidden="true">▧</span>
               <span class="public-module-copy"><strong>Gallery</strong><small>Check out my photos and memories.</small></span>
+              <span class="public-module-chevron" aria-hidden="true">⌄</span>
             </button>
             <section id="publicGallerySection" class="public-module-content tab-content hidden">
               <button type="button" class="public-module-close" data-close-public-module aria-label="Close Gallery">✕ Close</button>
@@ -1388,6 +1400,7 @@
             <button id="publicQrTabBtn" class="public-module-toggle" type="button" aria-expanded="false" aria-controls="publicQrSection">
               <span class="public-module-icon" aria-hidden="true">▦</span>
               <span class="public-module-copy"><strong>QR Code</strong><small>Scan or view my public QR codes.</small></span>
+              <span class="public-module-chevron" aria-hidden="true">⌄</span>
             </button>
             <section id="publicQrSection" class="public-module-content tab-content hidden">
               <button type="button" class="public-module-close" data-close-public-module aria-label="Close QR Code">✕ Close</button>
@@ -2509,7 +2522,9 @@
       transitionNavigation($("editorPanel"), () => {
       dashboardNavigationActive = true;
       $("yoyiDashboardHome").classList.add("hidden");
-      $("editorPanel").querySelector(":scope > .tabbar")?.classList.add("hidden");
+      $("editorPanel").classList.add("editor-section-mode");
+      $("editorPanel").querySelector(":scope > .tabbar")?.classList.remove("hidden", "mobile-open");
+      $("editorSidebarToggle")?.setAttribute("aria-expanded", "false");
       $("dashboardReturnBar").classList.remove("hidden");
       setEditorTab(tab);
       if (tab === "personal" && moduleName) showEditorModule(moduleName);
@@ -2528,7 +2543,9 @@
       $("personalTab").classList.remove("module-only");
       $("qrTab").classList.remove("module-only");
       $("yoyiDashboardHome").classList.remove("hidden");
-      $("editorPanel").querySelector(":scope > .tabbar")?.classList.remove("hidden");
+      $("editorPanel").classList.remove("editor-section-mode");
+      $("editorPanel").querySelector(":scope > .tabbar")?.classList.remove("hidden", "mobile-open");
+      $("editorSidebarToggle")?.setAttribute("aria-expanded", "false");
       $("dashboardReturnBar").classList.add("hidden");
       window.scrollTo({top:0,behavior:"instant"});
       });
@@ -2669,6 +2686,11 @@
         setPublicTab(null);
       }
     });
+    $("editorSidebarToggle")?.addEventListener("click", () => {
+      const nav = $("editorSectionNav");
+      const open = nav?.classList.toggle("mobile-open") || false;
+      $("editorSidebarToggle")?.setAttribute("aria-expanded", String(open));
+    });
     $("personalTabBtn").addEventListener("click", () => enterDashboardSection("personal"));
     $("qrTabBtn").addEventListener("click", () => enterDashboardSection("qr"));
     $("galleryTabBtn").addEventListener("click", () => enterDashboardSection("gallery"));
@@ -2686,48 +2708,9 @@
       }
       });
     }
-    document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>{showEditorModule(btn.dataset.editorModule);if(["social","games"].includes(btn.dataset.editorModule))renderCustomAccountManagers();}));
+    document.querySelectorAll("[data-editor-module]").forEach(btn=>btn.addEventListener("click",()=>showEditorModule(btn.dataset.editorModule)));
     document.querySelectorAll("[data-editor-back]").forEach(btn=>btn.addEventListener("click",()=>dashboardNavigationActive?returnToDashboard():showEditorModule(null)));
     document.querySelectorAll(".editor-save-proxy").forEach(btn=>btn.addEventListener("click",()=>$("saveBtn").click()));
-    function renderCustomAccountManagers(){
-      const render=(targetId,items,type)=>{
-        const root=$(targetId); if(!root) return; root.replaceChildren();
-        if(!items.length){const empty=document.createElement("p");empty.className="muted small";empty.textContent=type==="social"?"No additional accounts yet.":"No additional games yet.";root.append(empty);return;}
-        items.forEach((item,index)=>{
-          const row=document.createElement("div");row.className="custom-account-row";
-          const meta=document.createElement("div");meta.className="custom-account-meta";
-          const title=document.createElement("strong");title.textContent=item.name|| (type==="social"?"Social account":"Game");
-          const detail=document.createElement("small");detail.textContent=type==="social"?(item.url||""):(item.value||"");meta.append(title,detail);
-          const actions=document.createElement("div");actions.className="custom-account-actions";
-          const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
-          edit.addEventListener("click",()=>editCustomAccount(type,index));
-          const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";
-          del.addEventListener("click",()=>deleteCustomAccount(type,index));
-          actions.append(edit,del);row.append(meta,actions);root.append(row);
-        });
-      };
-      render("customSocialAccountList",customSocialAccounts,"social");
-      render("customGameAccountList",customGameAccounts,"game");
-    }
-    function editCustomAccount(type,index){
-      const list=type==="social"?customSocialAccounts:customGameAccounts; const item=list[index]; if(!item)return;
-      const name=clean(prompt(type==="social"?"Platform name:":"Game name:",item.name||"")); if(!name)return;
-      if(type==="social"){
-        const url=clean(prompt("Profile URL (https://...):",item.url||"")); if(!safeUrl(url))return message("saveMessage","Please enter a valid https:// profile link.","error");
-        const iconUrl=clean(prompt("Official app-icon image URL (optional):",item.iconUrl||"")||"");
-        list[index]={...item,name,url,iconUrl:safeUrl(iconUrl),slug:name.toLowerCase().replace(/[^a-z0-9]/g,"")};
-      }else{
-        const value=clean(prompt("Your game username / ID:",item.value||"")); if(!value)return;
-        const iconUrl=clean(prompt("Official game app-icon image URL (optional):",item.iconUrl||"")||"");
-        list[index]={...item,name,value,iconUrl:safeUrl(iconUrl)};
-      }
-      renderCustomAccountManagers(); $("saveBtn").click();
-    }
-    function deleteCustomAccount(type,index){
-      const list=type==="social"?customSocialAccounts:customGameAccounts; const item=list[index]; if(!item)return;
-      if(!confirm(`Delete ${item.name||"this account"}?`))return;
-      list.splice(index,1); renderCustomAccountManagers(); $("saveBtn").click();
-    }
     $("addSocialAccountBtn").addEventListener("click",()=>{
       const name = clean(prompt("Platform name (e.g. X, Threads, Twitch):"));
       if (!name) return;
@@ -2735,7 +2718,7 @@
       if (!safeUrl(url)) return message("saveMessage","Please enter a valid https:// profile link.","error");
       const iconUrl = clean(prompt("Optional: paste the official app-icon image URL. Leave blank to use the platform logo:") || "");
       customSocialAccounts.push({ name, url, iconUrl: safeUrl(iconUrl), slug: name.toLowerCase().replace(/[^a-z0-9]/g,"") });
-      renderCustomAccountManagers(); $("saveBtn").click();
+      $("saveBtn").click();
     });
     $("addGameAccountBtn").addEventListener("click",()=>{
       const name = clean(prompt("Game name (e.g. Genshin Impact, PUBG Mobile):"));
@@ -2744,7 +2727,7 @@
       if (!value) return;
       const iconUrl = clean(prompt("Paste the official game app-icon image URL. Leave blank to use a gamepad placeholder:") || "");
       customGameAccounts.push({ name, value, iconUrl: safeUrl(iconUrl) });
-      renderCustomAccountManagers(); $("saveBtn").click();
+      $("saveBtn").click();
     });
     function showQrModule(name){
       $("qrTab").classList.toggle("module-only",!!name);
@@ -4143,7 +4126,6 @@
         currentProfile = { ...publicData, ...currentPrivateProfile, visibility };
         customGameAccounts = Array.isArray(currentProfile.customGameAccounts) ? currentProfile.customGameAccounts : [];
         customSocialAccounts = Array.isArray(currentProfile.customSocialAccounts) ? currentProfile.customSocialAccounts : [];
-        renderCustomAccountManagers();
         for (const id of fields) $(id).value = currentProfile[id] || "";
         applyProfileVisibility(visibility);
         setEditorTab("personal");
