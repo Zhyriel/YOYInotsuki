@@ -549,20 +549,24 @@
 
 
     /* YOYI public profile — polished neon violet glass layout */
-    #publicPanel{padding:clamp(14px,2.4vw,30px);border:1px solid rgba(196,119,231,.34);border-radius:30px;background:linear-gradient(145deg,rgba(24,17,39,.96),rgba(13,12,25,.97));box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.05);overflow:hidden}
+    /* Public profile is a clean vertical stack: each section has its own card. */
+    #publicPanel{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
     #publicPanel .tabbar{display:none!important}
-    #publicProfileBanner{min-height:310px;margin:0 0 78px;padding:24px 18px 0;border-radius:24px 24px 18px 18px;border:1px solid rgba(201,123,242,.48);background-color:#1b1230;background-image:linear-gradient(180deg,rgba(15,10,26,.16),rgba(15,10,26,.58)),radial-gradient(ellipse at 15% 15%,rgba(202,91,235,.35),transparent 48%),radial-gradient(ellipse at 85% 25%,rgba(115,73,191,.32),transparent 45%);background-size:cover;background-position:center;overflow:visible;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 15px 40px rgba(0,0,0,.28),inset 0 -2px 0 rgba(208,119,255,.3)}
+    #publicProfileBanner{min-height:310px;margin:0 0 92px;padding:24px 18px 0;border-radius:26px;border:1px solid rgba(201,123,242,.48);background-color:#1b1230;background-image:linear-gradient(180deg,rgba(15,10,26,.16),rgba(15,10,26,.58)),radial-gradient(ellipse at 15% 15%,rgba(202,91,235,.35),transparent 48%),radial-gradient(ellipse at 85% 25%,rgba(115,73,191,.32),transparent 45%);background-size:cover;background-position:center;overflow:visible;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 15px 40px rgba(0,0,0,.28),inset 0 -2px 0 rgba(208,119,255,.3)}
     #publicProfileBanner.has-background{background-size:cover;background-position:center}
     #publicProfileBanner:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:44%;border-radius:50% 50% 0 0/24% 24% 0 0;background:linear-gradient(180deg,rgba(22,14,36,.02),rgba(16,12,28,.94));pointer-events:none}
     #publicProfileBanner .profile-top{transform:translateY(66px);gap:9px}
     #publicProfileBanner .avatar{width:142px;height:142px;margin:0 auto 2px;border:5px solid #d77cff;box-shadow:0 0 0 7px rgba(214,117,255,.15),0 0 34px rgba(194,80,255,.45);background:linear-gradient(135deg,#53376b,#241b37)}
     #publicProfileBanner .profile-top h1{font-size:clamp(2rem,5vw,3rem);font-weight:850;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.55)}
-    #publicBio{width:100%;max-width:100%;margin:0 auto 18px;padding:17px 20px 17px 54px;border:1px solid rgba(203,130,241,.32);border-radius:20px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));color:#eadcf5!important;text-align:left;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);position:relative} 
+    #publicBio{width:100%;max-width:100%;margin:0 auto 22px;padding:18px 20px 18px 54px;border:1px solid rgba(203,130,241,.32);border-radius:22px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));color:#eadcf5!important;text-align:left;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05);position:relative;min-height:92px} 
     #publicBio:before{content:"♡";position:absolute;left:18px;top:16px;color:#e7a0ff;font-size:1.35rem;font-weight:900}
     #publicBio:after{content:"About Me";position:absolute;left:48px;top:17px;color:#fff;font-size:1.08rem;font-weight:850}
     #publicBio{padding-top:49px}
+    #publicInfoSection{display:block;margin:0 0 22px;padding:20px;border:1px solid rgba(190,119,224,.35);border-radius:24px;background:linear-gradient(145deg,rgba(32,25,48,.78),rgba(20,18,34,.88));box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045)}
+    #publicInfoSection>h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:#fff;font-size:1.2rem}
+    #publicInfoSection>h2:before{content:"";width:5px;height:20px;border-radius:8px;background:linear-gradient(#e6a4ff,#9677db)}
     #publicPersonalTab{display:block;min-height:0}
-    #publicPersonalTab .identity-accordion{margin:18px 0;padding:18px;border:1px solid rgba(190,119,224,.35);border-radius:22px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045)}
+    #publicPersonalTab .identity-accordion{margin:12px 0;padding:16px;border:1px solid rgba(190,119,224,.35);border-radius:20px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));box-shadow:0 8px 22px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.045)}
     #publicPersonalTab .identity-accordion-toggle{min-height:54px;padding:5px 2px;border:0;background:transparent;color:#fff;font-size:1.22rem;font-weight:800;letter-spacing:-.02em}
     #publicPersonalTab .identity-toggle-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:rgba(197,111,237,.18);font-size:1.45rem}
     #publicPersonalTab .identity-chevron{color:#e9a4ff}
@@ -575,7 +579,7 @@
     #publicPersonalTab .brand-card-text{align-items:center;gap:3px}
     #publicPersonalTab .brand-card-label,#publicPersonalTab .social-brand-card a{font-size:.86rem;text-align:center;font-weight:800}
     #publicPersonalTab .brand-card-hint{font-size:.68rem;text-align:center}
-    #publicGallerySection,#publicQrSection{display:block;min-height:0;margin:18px 0;padding:20px;border:1px solid rgba(190,119,224,.35);border-radius:22px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));box-shadow:0 12px 30px rgba(0,0,0,.22)}
+    #publicGallerySection,#publicQrSection{display:block;min-height:0;margin:0 0 22px;padding:20px;border:1px solid rgba(190,119,224,.35);border-radius:24px;background:linear-gradient(145deg,rgba(32,25,48,.88),rgba(20,18,34,.94));box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04)}
     #publicGallerySection.hidden,#publicQrSection.hidden{display:none!important}
     #publicGallerySection h2,#publicQrSection>h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;color:#fff;font-size:1.2rem}
     #publicGalleryGrid .gallery-set-accordion,#publicQrSection .gallery-set-accordion{border:1px solid rgba(197,136,235,.24);border-radius:16px;background:rgba(16,13,29,.45);overflow:hidden}
@@ -587,12 +591,14 @@
     #publicMessage{text-align:center}
     #publicPanel .profile-edit-btn{border-radius:999px;background:rgba(20,14,31,.72);border-color:rgba(235,184,255,.4);color:#fff;backdrop-filter:blur(10px)}
     @media(max-width:620px){
-      #publicPanel{padding:12px;border-radius:23px}
-      #publicProfileBanner{min-height:245px;margin-bottom:70px;padding:16px 12px 0;border-radius:19px}
+      #publicPanel{padding:0;border-radius:0}
+      #publicProfileBanner{min-height:245px;margin-bottom:82px;padding:16px 12px 0;border-radius:20px}
       #publicProfileBanner .profile-top{transform:translateY(59px)}
       #publicProfileBanner .avatar{width:116px;height:116px}
       #publicBio{font-size:.9rem;padding:43px 13px 14px 43px;margin-bottom:14px;border-radius:16px} #publicBio:before{left:13px;top:12px} #publicBio:after{left:42px;top:13px;font-size:1rem}
-      #publicPersonalTab .identity-accordion{padding:13px;border-radius:18px;margin:14px 0}
+      #publicInfoSection{padding:14px;border-radius:20px;margin-bottom:14px}
+      #publicInfoSection>h2{font-size:1.08rem}
+      #publicPersonalTab .identity-accordion{padding:13px;border-radius:17px;margin:11px 0}
       #publicPersonalTab .identity-accordion-toggle{font-size:1.05rem}
       #publicLinks.links,#publicChips{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
       #publicPersonalTab .brand-card{min-height:104px!important;padding:10px 6px!important;border-radius:16px!important}
@@ -600,7 +606,7 @@
       #publicPersonalTab .brand-card-label,#publicPersonalTab .social-brand-card a{font-size:.72rem}
       #publicPersonalTab .brand-card-hint{font-size:.6rem}
       #publicPersonalTab .brand-card-text,#publicPersonalTab .social-brand-card a{display:none!important}
-      #publicGallerySection,#publicQrSection{padding:14px;border-radius:18px;margin:14px 0}
+      #publicGallerySection,#publicQrSection{padding:14px;border-radius:20px;margin:0 0 14px}
     }
     @media(max-width:380px){#publicLinks.links,#publicChips{grid-template-columns:repeat(2,minmax(0,1fr))}}
     /* Calm, short fades instead of sliding screens to reduce motion sickness. */
@@ -810,6 +816,68 @@
   }
 }
 </style>
+
+
+  <style id="yoyi-public-module-pages">
+    #publicPanel{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+    #publicHomePage{display:block}
+    .public-brand-row{display:flex;align-items:center;justify-content:space-between;margin:0 4px 14px;padding:0 8px}
+    .public-brand-mark{font-size:2rem;font-weight:950;letter-spacing:-.06em;color:#d99aff;text-shadow:0 0 20px rgba(186,79,255,.7)}
+    .public-brand-mark span{color:#f29be9;margin-left:3px}
+    .public-home-link,.public-page-back{border:1px solid rgba(200,115,255,.48)!important;border-radius:999px!important;background:rgba(32,16,56,.72)!important;color:#f8eaff!important;padding:10px 17px!important;font-weight:800}
+    #publicProfileBanner{min-height:270px;margin:0 0 18px;padding:18px;border-radius:26px;border:1px solid rgba(196,105,255,.58);background-color:#170d2c;background-image:radial-gradient(ellipse at 78% 18%,rgba(162,78,255,.38),transparent 42%),linear-gradient(130deg,rgba(14,8,29,.16),rgba(17,9,35,.78));box-shadow:0 12px 38px rgba(0,0,0,.3),0 0 24px rgba(153,57,255,.13);display:flex;align-items:center;overflow:hidden}
+    #publicProfileBanner:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 28%,rgba(206,153,255,.18),transparent 25%),linear-gradient(90deg,rgba(10,6,22,.06),rgba(10,6,22,.45));pointer-events:none}
+    #publicProfileBanner .profile-top{position:relative;z-index:1;display:flex;align-items:center;gap:24px;transform:none}
+    #publicProfileBanner .avatar{width:150px;height:150px;border:5px solid #d77cff;box-shadow:0 0 0 7px rgba(214,117,255,.15),0 0 34px rgba(194,80,255,.45)}
+    #publicProfileBanner .profile-top h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.55)}
+    #publicProfileBanner .profile-edit-btn{z-index:2;position:absolute;right:18px;bottom:18px;border-radius:999px;background:rgba(25,12,43,.85);border-color:rgba(226,158,255,.55);color:#fff}
+    #publicBio{width:100%;max-width:none;margin:0 0 26px;padding:20px 22px 20px 60px;border:1px solid rgba(203,130,241,.48);border-radius:22px;background:linear-gradient(145deg,rgba(49,28,76,.88),rgba(22,14,40,.96));color:#f4e7ff!important;text-align:left;font-weight:650;box-shadow:0 12px 30px rgba(0,0,0,.2),0 0 18px rgba(159,70,255,.12);position:relative;min-height:88px}
+    #publicBio:before{content:"♡";position:absolute;left:22px;top:18px;color:#e7a0ff;font-size:1.5rem;font-weight:900}
+    #publicBio:after{content:"About Me";position:absolute;left:58px;top:18px;color:#fff;font-size:1.08rem;font-weight:900}
+    #publicBio{padding-top:48px}
+    .public-module-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0 0 22px}
+    .public-module-card{min-width:0;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px 16px;border:1px solid rgba(195,105,255,.62);border-radius:24px;background:linear-gradient(145deg,rgba(48,25,79,.94),rgba(19,13,39,.97));color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.07),0 0 16px rgba(157,66,255,.12);text-align:center;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    .public-module-card:hover{transform:translateY(-3px);border-color:#e0a1ff;box-shadow:0 15px 32px rgba(100,35,170,.28),0 0 22px rgba(188,87,255,.2)}
+    .public-module-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,rgba(181,101,255,.25),rgba(92,47,151,.35));border:1px solid rgba(218,151,255,.28);color:#e6b2ff;font-size:2.35rem}
+    .public-module-card strong{font-size:1.12rem;font-weight:900}
+    .public-module-card small{font-size:.86rem;color:#d8c4ef;line-height:1.4}
+    .public-module-open{width:min(100%,190px);margin-top:5px;padding:10px 14px;border:1px solid rgba(226,166,255,.5);border-radius:999px;background:linear-gradient(110deg,#7827cb,#48148c);font-weight:850;color:#fff}
+    .public-module-open b{font-size:1.25rem;margin-left:8px}
+    .public-home-actions{justify-content:center;margin:6px 0 0}
+    .public-subpage{min-height:260px;margin:0 0 20px;padding:20px;border:1px solid rgba(190,119,224,.46);border-radius:24px;background:linear-gradient(145deg,rgba(32,19,53,.94),rgba(17,13,32,.98));box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.05)}
+    .public-subpage.hidden{display:none!important}
+    .public-page-back{margin:0 0 18px}
+    .public-subpage-heading{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+    .public-subpage-heading>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(184,105,255,.2);color:#e5b1ff;font-size:1.8rem}
+    .public-subpage-heading h2{margin:0;color:#fff;font-size:1.45rem}
+    .public-subpage-heading p{margin:4px 0 0;color:#cdb8e5;font-size:.9rem}
+    #publicInfoSection{display:block;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+    #publicInfoSection>h2{display:none}
+    #publicPersonalTab .identity-accordion{margin:12px 0;padding:16px;border:1px solid rgba(190,119,224,.38);border-radius:20px;background:linear-gradient(145deg,rgba(49,34,69,.82),rgba(25,20,40,.92));box-shadow:0 8px 22px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.045)}
+    #publicGallerySection,#publicQrSection{display:block;min-height:0}
+    #publicGalleryGrid .gallery-set-accordion,#publicQrSection .gallery-set-accordion{border:1px solid rgba(197,136,235,.3);border-radius:16px;background:rgba(16,13,29,.45);overflow:hidden}
+    .navigation-fade{opacity:0;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+    .navigation-fade.navigation-visible{opacity:1;transform:translateY(0);pointer-events:auto}
+    @media(max-width:700px){
+      .public-brand-mark{font-size:1.7rem}
+      #publicProfileBanner{min-height:230px;padding:14px;border-radius:20px}
+      #publicProfileBanner .profile-top{gap:14px}
+      #publicProfileBanner .avatar{width:112px;height:112px}
+      #publicProfileBanner .profile-top h1{font-size:1.9rem}
+      #publicProfileBanner .profile-edit-btn{right:12px;bottom:12px;padding:8px 12px!important;font-size:.78rem}
+      #publicBio{font-size:.9rem;padding:43px 14px 14px 44px;margin-bottom:18px;border-radius:17px}
+      #publicBio:before{left:14px;top:12px}#publicBio:after{left:42px;top:13px;font-size:1rem}
+      .public-module-cards{grid-template-columns:1fr;gap:12px}
+      .public-module-card{min-height:130px;display:grid;grid-template-columns:58px 1fr auto;grid-template-rows:auto auto;align-items:center;justify-items:start;text-align:left;padding:14px 16px;gap:4px 12px;border-radius:19px}
+      .public-module-icon{grid-row:1/3;width:54px;height:54px;font-size:1.9rem;border-radius:15px}
+      .public-module-card strong{align-self:end;font-size:1rem}
+      .public-module-card small{align-self:start}
+      .public-module-open{grid-column:3;grid-row:1/3;width:auto;min-width:74px;text-align:center;padding:8px 10px;font-size:.83rem}
+      .public-subpage{padding:14px;border-radius:19px}
+      .public-home-link{padding:8px 12px!important;font-size:.82rem}
+    }
+    @media(prefers-reduced-motion:reduce){.navigation-fade{transition:none;transform:none}.public-module-card{transition:none}}
+  </style>
 
 </head>
 <body>
@@ -1188,53 +1256,90 @@
       </section>
 
       <section id="publicPanel" class="panel hidden">
-        <div id="publicProfileBanner" class="profile-banner">
-          <button id="publicEditBtn" class="secondary profile-edit-btn hidden" type="button">Edit</button>
-          <div class="profile-top">
-            <div id="avatar" class="avatar">♡</div>
-            <h1 id="publicName">YOYI Member</h1>
+        <div id="publicHomePage" class="public-page navigation-visible">
+          <div class="public-brand-row">
+            <div class="public-brand-mark">YOYI<span>♡</span></div>
+            <button type="button" class="public-home-link" id="publicBackHomeBtn">⌂ <span>Back to Home</span></button>
           </div>
-        </div>
-        <p id="publicBio" class="profile-bio muted">Hi! Welcome to my little corner of the internet ❤️</p>
-        <div class="tabbar" role="tablist" aria-label="Public profile sections">
-          <button id="publicPersonalTabBtn" class="tab-button active" type="button" role="tab" aria-selected="true">Personal info</button>
-          <button id="publicGalleryTabBtn" class="tab-button secondary hidden" type="button" role="tab" aria-selected="false">Gallery</button>
-          <button id="publicQrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
-        </div>
-        <div id="publicPersonalTab" class="tab-content">
-          <section id="publicWebsiteGroup" class="section identity-accordion">
-            <button id="digitalPresenceToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="digitalPresenceContent">
-              <span class="identity-toggle-icon" aria-hidden="true">🌐</span><span>Digital Presence</span><span class="identity-chevron" aria-hidden="true">⌄</span>
-            </button>
-            <div id="digitalPresenceContent" class="identity-accordion-content hidden">
-              <div id="publicLinks" class="links"></div>
-              <div id="publicDiscord" class="chips"></div>
+          <div id="publicProfileBanner" class="profile-banner">
+            <button id="publicEditBtn" class="secondary profile-edit-btn hidden" type="button">Edit Profile</button>
+            <div class="profile-top">
+              <div id="avatar" class="avatar">♡</div>
+              <h1 id="publicName">YOYI Member</h1>
             </div>
-          </section>
-          <section id="publicDeviceGroup" class="section identity-accordion">
-            <button id="gamingIdentityToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="gamingIdentityContent">
-              <span class="identity-toggle-icon" aria-hidden="true">🎮</span><span>Gaming Identity</span><span class="identity-chevron" aria-hidden="true">⌄</span>
+          </div>
+          <p id="publicBio" class="profile-bio muted">Hi! Welcome to my little corner of the internet ❤️</p>
+          <div class="public-module-cards" aria-label="Public profile modules">
+            <button type="button" class="public-module-card" data-public-open="personal">
+              <span class="public-module-icon" aria-hidden="true">♙</span>
+              <strong>Personal Info</strong>
+              <small>View my profile details.</small>
+              <span class="public-module-open">Open <b>›</b></span>
             </button>
-            <div id="gamingIdentityContent" class="identity-accordion-content hidden">
-              <div id="publicChips" class="chips"></div>
-            </div>
-          </section>
+            <button type="button" class="public-module-card" data-public-open="gallery">
+              <span class="public-module-icon" aria-hidden="true">▧</span>
+              <strong>Gallery</strong>
+              <small>Check out my photos.</small>
+              <span class="public-module-open">Open <b>›</b></span>
+            </button>
+            <button type="button" class="public-module-card" data-public-open="qr">
+              <span class="public-module-icon" aria-hidden="true">▦</span>
+              <strong>QR Code</strong>
+              <small>Scan or view my public QR codes.</small>
+              <span class="public-module-open">Open <b>›</b></span>
+            </button>
+          </div>
+          <div class="actions public-home-actions" id="publicActions"></div>
         </div>
-        <section id="publicGallerySection" class="tab-content hidden">
-          <h2>Gallery ♡</h2>
+
+        <section id="publicInfoSection" class="public-subpage hidden" aria-label="Personal Info">
+          <button type="button" class="public-page-back" data-public-back>← Back to Profile</button>
+          <div class="public-subpage-heading"><span>♙</span><div><h2>Personal Info</h2><p>Profile details, social links, and gaming identities.</p></div></div>
+          <div id="publicPersonalTab" class="tab-content">
+            <section id="publicWebsiteGroup" class="section identity-accordion">
+              <button id="digitalPresenceToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="digitalPresenceContent">
+                <span class="identity-toggle-icon" aria-hidden="true">🌐</span><span>Digital Presence</span><span class="identity-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div id="digitalPresenceContent" class="identity-accordion-content hidden">
+                <div id="publicLinks" class="links"></div>
+                <div id="publicDiscord" class="chips"></div>
+              </div>
+            </section>
+            <section id="publicDeviceGroup" class="section identity-accordion">
+              <button id="gamingIdentityToggle" class="identity-accordion-toggle" type="button" aria-expanded="false" aria-controls="gamingIdentityContent">
+                <span class="identity-toggle-icon" aria-hidden="true">🎮</span><span>Gaming Identity</span><span class="identity-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div id="gamingIdentityContent" class="identity-accordion-content hidden">
+                <div id="publicChips" class="chips"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="publicGallerySection" class="public-subpage hidden" aria-label="Gallery">
+          <button type="button" class="public-page-back" data-public-back>← Back to Profile</button>
+          <div class="public-subpage-heading"><span>▧</span><div><h2>Gallery</h2><p>My photos and favorite memories.</p></div></div>
           <div id="publicGalleryGrid"></div>
           <p id="publicGalleryEmpty" class="muted small hidden">No photos to show yet.</p>
         </section>
-        <section id="publicQrSection" class="tab-content hidden">
-          <details id="publicQrAccordion" class="gallery-set-accordion">
-            <summary>Payment QR codes ♡</summary>
+
+        <section id="publicQrSection" class="public-subpage hidden" aria-label="QR Code">
+          <button type="button" class="public-page-back" data-public-back>← Back to Profile</button>
+          <div class="public-subpage-heading"><span>▦</span><div><h2>QR Codes</h2><p>Public payment QR codes.</p></div></div>
+          <details id="publicQrAccordion" class="gallery-set-accordion" open>
+            <summary>Payment QR codes</summary>
             <div class="gallery-set-content">
               <div id="publicQrList" class="grid"></div>
               <p id="publicQrEmpty" class="muted small hidden">No public QR codes available.</p>
             </div>
           </details>
         </section>
-        <div class="actions" id="publicActions"></div>
+
+        <div class="tabbar public-legacy-tabs hidden" role="tablist" aria-hidden="true">
+          <button id="publicPersonalTabBtn" type="button" role="tab" tabindex="-1">Personal info</button>
+          <button id="publicGalleryTabBtn" type="button" role="tab" tabindex="-1">Gallery</button>
+          <button id="publicQrTabBtn" type="button" role="tab" tabindex="-1">QR code</button>
+        </div>
         <div id="publicMessage" class="message" role="status"></div>
       </section>
     </main>
@@ -2353,18 +2458,31 @@
     $("bioText")?.addEventListener("input", refreshYoyiDashboardSummary);
     refreshYoyiDashboardSummary();
 
-    function setPublicTab(tab) {
-      // The public profile is now one continuous page: About, Games, Socials, Gallery and QR.
+    function setPublicTab(tab = "home") {
+      const pages = {
+        home: "publicHomePage",
+        personal: "publicInfoSection",
+        gallery: "publicGallerySection",
+        qr: "publicQrSection"
+      };
+      const targetId = pages[tab] ? pages[tab] : pages.home;
       transitionNavigation($("publicPanel"), () => {
-      $("publicPersonalTab").classList.remove("hidden");
-      $("publicGallerySection").classList.remove("hidden");
-      // QR section is shown only when at least one public QR exists.
-      for (const [id, active] of [["publicPersonalTabBtn", tab === "personal"], ["publicGalleryTabBtn", tab === "gallery"], ["publicQrTabBtn", tab === "qr"]]) {
-        const button = $(id);
-        if (button) { button.classList.toggle("active", active); button.classList.toggle("secondary", !active); button.setAttribute("aria-selected", String(active)); }
-      }
+        for (const id of Object.values(pages)) $(id).classList.toggle("hidden", id !== targetId);
+        // Keep the legacy tab buttons in the DOM for compatibility with existing loading logic.
+        for (const [id, active] of [["publicPersonalTabBtn", tab === "personal"], ["publicGalleryTabBtn", tab === "gallery"], ["publicQrTabBtn", tab === "qr"]]) {
+          const button = $(id);
+          if (button) button.setAttribute("aria-selected", String(active));
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
       });
     }
+    document.querySelectorAll("[data-public-open]").forEach(button => {
+      button.addEventListener("click", () => setPublicTab(button.dataset.publicOpen));
+    });
+    document.querySelectorAll("[data-public-back]").forEach(button => {
+      button.addEventListener("click", () => setPublicTab("home"));
+    });
+    $("publicBackHomeBtn").addEventListener("click", () => setPublicTab("home"));
     $("personalTabBtn").addEventListener("click", () => enterDashboardSection("personal"));
     $("qrTabBtn").addEventListener("click", () => enterDashboardSection("qr"));
     $("galleryTabBtn").addEventListener("click", () => enterDashboardSection("gallery"));
@@ -3245,15 +3363,18 @@
           where("visibility", "==", "public")
         );
         const snap = await getDocs(publicQuery);
+        const qrCard = document.querySelector('[data-public-open="qr"]');
         if (snap.empty) {
-          section.classList.add("hidden");
+          if (qrCard) qrCard.classList.add("hidden");
           $("publicQrEmpty").classList.remove("hidden");
           return;
         }
-        section.classList.remove("hidden");
+        if (qrCard) qrCard.classList.remove("hidden");
         $("publicQrEmpty").classList.add("hidden");
         snap.forEach(item => list.append(makeQrCard(item.data(), item.id, false)));
       } catch (e) {
+        const qrCard = document.querySelector('[data-public-open="qr"]');
+        if (qrCard) qrCard.classList.remove("hidden");
         $("publicQrEmpty").textContent = "Unable to load public QR codes right now.";
         $("publicQrEmpty").classList.remove("hidden");
       }
@@ -3417,7 +3538,7 @@
         phoneItem.append(phoneLink); links.append(phoneItem); $("publicWebsiteGroup").classList.remove("hidden");
       }
       addBackButton();
-      setPublicTab("personal");
+      setPublicTab("home");
       show("publicPanel");
       const publicPanel = $("publicPanel");
       publicPanel.classList.add("navigation-fade");
@@ -3682,14 +3803,16 @@
     });
     let publicGalleryUnsubscribe = null;
     async function loadPublicGallery(uid,refreshOnly=false){
-      const section=$("publicGallerySection"),grid=$("publicGalleryGrid"),empty=$("publicGalleryEmpty"),tabButton=$("publicGalleryTabBtn");
+      const grid=$("publicGalleryGrid"),empty=$("publicGalleryEmpty"),tabButton=$("publicGalleryTabBtn");
       if(publicGalleryUnsubscribe){publicGalleryUnsubscribe();publicGalleryUnsubscribe=null;}
-      grid.replaceChildren();section.classList.add("hidden");tabButton.classList.add("hidden");empty.classList.add("hidden");
+      grid.replaceChildren();tabButton.classList.add("hidden");empty.classList.add("hidden");
+      const galleryCard = document.querySelector('[data-public-open="gallery"]');
+      if (galleryCard) galleryCard.classList.remove("hidden");
       try{
         const configSnap=await getDoc(doc(db,"profiles",uid,"galleryConfig","settings"));
         const config=configSnap.exists()?configSnap.data():{visibility:"public"};
         if(config.visibility!=="public"){
-          if(tabButton.classList.contains("active"))setPublicTab("personal");
+          if (galleryCard) galleryCard.classList.add("hidden");
           return;
         }
         const publicPhotosQuery=query(collection(db,"profiles",uid,"gallery"),where("visibility","==","public"));
@@ -3697,12 +3820,12 @@
           grid.replaceChildren();
           const items=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??0)-(b.order??0));
           if(!items.length){
-            tabButton.classList.add("hidden");
-            if(tabButton.classList.contains("active"))setPublicTab("personal");
+            tabButton.classList.remove("hidden");
             empty.classList.remove("hidden");
             return;
           }
           empty.classList.add("hidden");tabButton.classList.remove("hidden");
+          if (galleryCard) galleryCard.classList.remove("hidden");
           const grouped=new Map();
           items.forEach(item=>{const name=item.album||"General";if(!grouped.has(name))grouped.set(name,[]);grouped.get(name).push(item);});
           grouped.forEach((photos,album)=>{
@@ -3713,7 +3836,6 @@
             photos.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="gallery-thumb";b.addEventListener("click",()=>openGalleryLightbox(item,photos));const img=document.createElement("img");img.src=item.imageData;img.alt=item.caption||"Gallery photo";b.append(img);if(config.coverPhotoId===item.id){const tag=document.createElement("span");tag.className="gallery-cover-tag";tag.textContent="Cover";b.append(tag);}row.append(b);});
             details.append(row);grid.append(details);
           });
-          section.classList.remove("hidden");
         },(error)=>{if(!refreshOnly)console.warn("Gallery live updates could not be loaded",error);});
       }catch(e){if(!refreshOnly)console.warn("Gallery could not be loaded",e);}
     }
