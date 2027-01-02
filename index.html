@@ -1821,6 +1821,7 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
           <button id="qrTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">QR code</button>
           <button id="nfcCardsTabBtn" class="tab-button secondary" type="button" role="tab" aria-selected="false">My NFC Cards</button>
         </div>
+        <button id="editorStickyPublicPreview" class="editor-sticky-public-preview" type="button">↗ View Public Profile</button>
 
         <div id="personalTab" class="tab-content">
           <div class="module-inline-head"><div><h1>Personal information ♡</h1><p class="muted">Manage the details that appear on your YOYI profile.</p></div><button id="personalPreviewBtn" type="button" class="secondary">View My Public Profile</button></div>
@@ -5068,6 +5069,115 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
 }
 @media(max-width:330px){.public-module-copy strong{font-size:.7rem!important}.public-module-toggle{min-height:84px!important}}
 </style>
+
+
+<style id="yoyi-module-labels-grouped-public-v2">
+/* Editor module tiles: keep icon AND readable module name on every screen. */
+#editorPanel #personalModuleMenu button{
+  min-width:0!important; min-height:112px!important; aspect-ratio:auto!important;
+  display:flex!important; flex-direction:column!important; align-items:center!important;
+  justify-content:center!important; gap:10px!important; text-align:center!important;
+  padding:14px 10px!important; overflow:hidden;
+  border:1px solid rgba(220,180,255,.34)!important; border-radius:18px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+#editorPanel #personalModuleMenu button > span:not(.module-icon){
+  display:flex!important; flex-direction:column; align-items:center; gap:3px;
+  min-width:0; width:100%; color:#fff!important; font-size:.94rem!important;
+  font-weight:750!important; line-height:1.2!important; overflow-wrap:anywhere;
+}
+#editorPanel #personalModuleMenu button > span > small{
+  display:block!important; color:rgba(244,232,255,.76)!important;
+  font-size:.7rem!important; font-weight:500!important; line-height:1.25!important;
+}
+#editorPanel #personalModuleMenu .module-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;font-size:1.45rem!important}
+#editorPanel #personalModuleMenu button:active{transform:scale(.98)}
+
+/* One actual sticky View Public Profile action for the whole editor. */
+#editorPanel.editor-section-mode>#editorSectionNav:after{display:none!important;content:none!important}
+#editorStickyPublicPreview{
+  position:sticky!important; bottom:12px!important; z-index:30!important;
+  display:flex!important; width:100%!important; min-height:48px!important;
+  align-items:center!important; justify-content:center!important;
+  margin-top:auto!important; padding:12px 14px!important;
+  border:1px solid rgba(226,185,255,.52)!important; border-radius:15px!important;
+  color:#fff!important; font-weight:750!important;
+  background:linear-gradient(135deg,rgba(148,78,210,.48),rgba(58,91,177,.38))!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 8px 24px rgba(0,0,0,.2)!important;
+}
+#personalTab .module-inline-head>button,
+#galleryTab .module-inline-head>button,
+#qrTab .module-inline-head>button,
+#personalTab #previewBtn{display:none!important}
+
+/* Public profile module controls: one unified glass group, not three bulky cards. */
+#publicPanel .public-profile-modules{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:0!important;align-items:stretch!important;overflow:hidden;
+  border:1px solid rgba(221,164,255,.48)!important;border-radius:22px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.045))!important;
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#publicPanel .public-module-card{
+  min-width:0!important;min-height:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+#publicPanel .public-module-card+.public-module-card{
+  border-left:1px solid rgba(226,190,255,.25)!important;
+}
+#publicPanel .public-module-toggle{
+  min-height:104px!important;height:100%!important;display:flex!important;
+  flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  gap:7px!important;padding:12px 5px!important;text-align:center!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+#publicPanel .public-module-toggle:hover,
+#publicPanel .public-module-toggle[aria-expanded="true"]{
+  background:rgba(210,160,255,.13)!important;
+}
+#publicPanel .public-module-icon{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
+  border-radius:12px!important;background:rgba(210,157,255,.17)!important;
+  border:1px solid rgba(226,180,255,.38)!important;
+}
+#publicPanel .public-module-copy{align-items:center!important;min-width:0!important}
+#publicPanel .public-module-copy strong{font-size:clamp(.72rem,2.8vw,.94rem)!important;line-height:1.2!important}
+#publicPanel .public-module-copy small{display:none!important}
+#publicPanel .public-module-chevron{display:none!important}
+#publicPanel .public-module-content{grid-column:1/-1}
+@media(max-width:620px){
+  #editorPanel #personalModuleMenu{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:12px!important}
+  #editorPanel #personalModuleMenu button{min-height:104px!important;padding:10px 7px!important}
+  #editorPanel #personalModuleMenu button > span:not(.module-icon){font-size:.82rem!important}
+  #editorPanel #personalModuleMenu button > span > small{font-size:.64rem!important}
+  #editorStickyPublicPreview{bottom:8px!important}
+  #publicPanel .public-profile-modules{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #publicPanel .public-module-toggle{min-height:88px!important;padding:9px 3px!important}
+  #publicPanel .public-module-icon{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:1rem!important}
+}
+@media(max-width:350px){
+  #publicPanel .public-module-copy strong{font-size:.68rem!important}
+}
+</style>
+
+
+<script id="yoyi-sticky-public-preview-handler-v2">
+(function(){
+  var sticky = document.getElementById('editorStickyPublicPreview');
+  if (!sticky || sticky.dataset.bound === '1') return;
+  sticky.dataset.bound = '1';
+  sticky.addEventListener('click', function(){
+    var target = document.getElementById('personalPreviewBtn')
+      || document.getElementById('galleryPreviewBtn')
+      || document.getElementById('qrPreviewBtn');
+    if (target) target.click();
+  });
+})();
+</script>
 
 </body>
 </html>
