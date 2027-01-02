@@ -3120,11 +3120,6 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
     let currentPublicProfileUid = null;
     let publicModuleRefreshSequence = 0;
     let previousBodyOverflow = "";
-    const publicModuleOverlay = document.createElement("div");
-    publicModuleOverlay.className = "yoyi-module-overlay";
-    publicModuleOverlay.setAttribute("role", "presentation");
-    publicModuleOverlay.setAttribute("aria-hidden", "true");
-    document.body.appendChild(publicModuleOverlay);
     function resetPublicNestedModules() {
       setIdentityAccordion("digitalPresenceToggle", "digitalPresenceContent", false);
       setIdentityAccordion("gamingIdentityToggle", "gamingIdentityContent", false);
@@ -3132,107 +3127,84 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
       $("publicGalleryGrid")?.querySelectorAll("details[open]").forEach(details => { details.open = false; });
     }
 
-    function restorePublicModuleContent() {
-      if (!activePublicModuleContent) return;
-      const content = activePublicModuleContent;
-      const placeholder = content.__yoyiOriginalPosition;
-      if (placeholder?.parentNode) placeholder.parentNode.insertBefore(content, placeholder);
-      placeholder?.remove();
-      delete content.__yoyiOriginalPosition;
-      content.classList.remove("public-module-dialog");
-      content.classList.add("hidden");
-      content.removeAttribute("role");
-      content.removeAttribute("aria-modal");
-      content.removeAttribute("aria-label");
-      activePublicModuleContent = null;
-      publicModuleOverlay.classList.remove("is-open");
-      publicModuleOverlay.setAttribute("aria-hidden", "true");
-      publicModuleOverlay.setAttribute("role", "presentation");
-      publicModuleOverlay.replaceChildren();
-    }
-
-    async function refreshPublicModule(tab, sequence) {
-      const isCurrent = () => sequence === publicModuleRefreshSequence && tab && activePublicModuleContent;
+    function refreshPublicModule(tab, sequence) {
+      const isCurrent = () => sequence === publicModuleRefreshSequence &&
+        tab && activePublicModuleContent &&
+        activePublicModuleContent.id === ({
+          personal: "publicPersonalTab",
+          gallery: "publicGallerySection",
+          qr: "publicQrSection"
+        })[tab];
       if (!currentPublicProfileUid || !isCurrent()) return;
-      try {
-        if (tab === "personal") {
-          const snap = await getDoc(doc(db, "profiles", currentPublicProfileUid));
-          if (!isCurrent() || !snap.exists()) return;
-          renderProfile(snap.data(), currentPublicProfileUid, { preserveModule: true });
-          resetPublicNestedModules();
-        } else if (tab === "gallery") {
-          await loadPublicGallery(currentPublicProfileUid, true, isCurrent);
-        } else if (tab === "qr") {
-          await loadPublicQrs(currentPublicProfileUid, isCurrent);
+      (async () => {
+        try {
+          if (tab === "personal") {
+            const snap = await getDoc(doc(db, "profiles", currentPublicProfileUid));
+            if (!isCurrent() || !snap.exists()) return;
+            renderProfile(snap.data(), currentPublicProfileUid, { preserveModule: true });
+            resetPublicNestedModules();
+          } else if (tab === "gallery") {
+            await loadPublicGallery(currentPublicProfileUid, true, isCurrent);
+          } else if (tab === "qr") {
+            await loadPublicQrs(currentPublicProfileUid, isCurrent);
+          }
+        } catch (error) {
+          if (isCurrent()) console.warn("Public module refresh failed", error);
         }
-      } catch (error) {
-        if (isCurrent()) console.warn("Public module refresh failed", error);
-      }
+      })();
     }
 
     function setPublicTab(tab) {
       const modules = [
-        ["personal", "publicPersonalTabBtn", "publicPersonalTab", "publicPersonalCard", "Personal Info"],
-        ["gallery", "publicGalleryTabBtn", "publicGallerySection", "publicGalleryCard", "Gallery"],
-        ["qr", "publicQrTabBtn", "publicQrSection", "publicQrCard", "QR Code"]
+        ["personal", "publicPersonalTabBtn", "publicPersonalTab", "publicPersonalCard"],
+        ["gallery", "publicGalleryTabBtn", "publicGallerySection", "publicGalleryCard"],
+        ["qr", "publicQrTabBtn", "publicQrSection", "publicQrCard"]
       ];
-      const nextTab = modules.some(([key]) => key === tab) ? tab : null;
-      const currentlyOpen = modules.find(([key]) => key === nextTab);
-      const wasOpen = !!activePublicModuleContent;
+      const validTab = modules.some(([key]) => key === tab) ? tab : null;
+      const nextTab = validTab && activePublicModuleContent?.id ===
+        modules.find(([key]) => key === validTab)?.[2] ? null : validTab;
       const sequence = ++publicModuleRefreshSequence;
-      if (activePublicModuleContent) restorePublicModuleContent();
+
       resetPublicNestedModules();
+      activePublicModuleContent = null;
+
       modules.forEach(([key, buttonId, contentId, cardId]) => {
-        const button = $(buttonId), content = $(contentId), card = $(cardId);
+        const button = $(buttonId);
+        const content = $(contentId);
+        const card = $(cardId);
         if (!button || !content || !card) return;
         const opened = key === nextTab;
         button.setAttribute("aria-expanded", String(opened));
         button.classList.toggle("is-open", opened);
-        content.classList.add("hidden");
-        content.classList.remove("public-module-dialog");
         card.classList.toggle("is-open", opened);
+        content.classList.remove("public-module-dialog");
+        content.classList.toggle("hidden", !opened);
+        content.removeAttribute("role");
+        content.removeAttribute("aria-modal");
+        content.removeAttribute("aria-label");
+        content.style.removeProperty("position");
+        content.style.removeProperty("left");
+        content.style.removeProperty("top");
+        content.style.removeProperty("transform");
       });
-      const isOpen = !!currentlyOpen;
-      if (isOpen) {
-        const [, buttonId, contentId, , label] = currentlyOpen;
-        const trigger = $(buttonId), content = $(contentId);
-        if (trigger && content && content.parentNode) {
-          lastPublicModuleTrigger = trigger;
-          if (!wasOpen) previousBodyOverflow = document.body.style.overflow;
-          content.__yoyiOriginalPosition = document.createComment("YOYI public module position");
-          content.parentNode.insertBefore(content.__yoyiOriginalPosition, content);
-          content.classList.remove("hidden");
-          content.classList.add("public-module-dialog");
-          content.setAttribute("role", "dialog");
-          content.setAttribute("aria-modal", "true");
-          content.setAttribute("aria-label", label);
-          publicModuleOverlay.replaceChildren(content);
-          publicModuleOverlay.setAttribute("role", "presentation");
-          publicModuleOverlay.setAttribute("aria-hidden", "false");
-          publicModuleOverlay.classList.add("is-open");
-          activePublicModuleContent = content;
-        }
-      }
-      document.body.classList.toggle("yoyi-public-module-open", isOpen);
-      document.body.style.overflow = isOpen ? "hidden" : previousBodyOverflow;
-      if (!isOpen) {
-        previousBodyOverflow = "";
-        lastPublicModuleTrigger?.focus({ preventScroll: true });
-        lastPublicModuleTrigger = null;
-      } else {
-        publicModuleOverlay.querySelector(".public-module-close")?.focus({ preventScroll: true });
-        // Refresh the module being opened, without reloading the entire page.
+
+      if (nextTab) {
+        const current = modules.find(([key]) => key === nextTab);
+        activePublicModuleContent = $(current[2]);
+        lastPublicModuleTrigger = $(current[1]);
         void refreshPublicModule(nextTab, sequence);
+      } else {
+        lastPublicModuleTrigger = null;
       }
+      document.body.classList.remove("yoyi-public-module-open");
+      document.body.style.overflow = previousBodyOverflow;
+      previousBodyOverflow = "";
     }
     document.querySelectorAll("[data-close-public-module]").forEach(button => {
       button.addEventListener("click", () => setPublicTab(null));
     });
-    publicModuleOverlay.addEventListener("click", event => {
-      if (event.target === publicModuleOverlay) setPublicTab(null);
-    });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.body.classList.contains("yoyi-public-module-open")) {
+      if (event.key === "Escape" && activePublicModuleContent) {
         setPublicTab(null);
       }
     });
@@ -5599,6 +5571,162 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
   #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra button{
     min-height:44px!important;font-size:.8rem!important;padding:10px 11px!important;
   }
+}
+</style>
+
+
+<style id="yoyi-public-profile-functional-layout-fix">
+/* Public profile modules are inline disclosures, not moved modal content.
+   This keeps all three triggers clickable on desktop and mobile. */
+#publicPanel .public-profile-modules{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:clamp(7px,1.5vw,13px)!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:16px 0 12px!important;
+}
+#publicPanel .public-module-card{
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(224,181,255,.42)!important;
+  border-radius:16px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.045))!important;
+  -webkit-backdrop-filter:blur(17px) saturate(140%)!important;
+  backdrop-filter:blur(17px) saturate(140%)!important;
+}
+#publicPanel .public-module-toggle{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:104px!important;
+  height:auto!important;
+  padding:12px 6px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  cursor:pointer!important;
+  touch-action:manipulation;
+}
+#publicPanel .public-module-icon{
+  display:grid!important;
+  place-items:center!important;
+  width:39px!important;height:39px!important;
+  flex:0 0 39px!important;
+  border-radius:12px!important;
+  background:rgba(216,157,255,.19)!important;
+}
+#publicPanel .public-module-copy{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;min-width:0!important;
+  text-align:center!important;
+}
+#publicPanel .public-module-copy strong{
+  display:block!important;
+  font-size:clamp(.72rem,2.4vw,.94rem)!important;
+  line-height:1.2!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#publicPanel .public-module-copy small,
+#publicPanel .public-module-chevron{display:none!important}
+#publicPanel .public-module-card.is-open{
+  border-color:rgba(239,194,255,.82)!important;
+  box-shadow:0 0 20px rgba(184,111,255,.19)!important;
+}
+#publicPanel .public-module-content,
+#publicPanel .public-module-content.public-module-dialog{
+  display:block!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:14px!important;
+  border:0!important;
+  border-top:1px solid rgba(224,181,255,.22)!important;
+  border-radius:0!important;
+  background:rgba(13,8,35,.24)!important;
+  box-shadow:none!important;
+  animation:publicModuleReveal .18s ease both;
+}
+#publicPanel .public-module-content.hidden{display:none!important}
+#publicPanel .public-module-close{display:block!important;margin:0 0 12px auto!important}
+#publicPanel #publicGalleryGrid,
+#publicPanel #publicQrList{min-width:0!important;max-width:100%!important}
+#publicPanel #publicGalleryGrid img,
+#publicPanel #publicQrList img{max-width:100%!important;height:auto!important;object-fit:contain!important}
+
+/* About Me title sits in its own reserved line; bio text starts below it. */
+#publicPanel #publicBio{
+  position:relative!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0 0 16px!important;
+  padding:48px 17px 17px 48px!important;
+  font-size:clamp(.88rem,2.6vw,1rem)!important;
+  line-height:1.5!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.035))!important;
+  border:1px solid rgba(224,181,255,.34)!important;
+  border-radius:17px!important;
+  -webkit-backdrop-filter:blur(17px) saturate(140%)!important;
+  backdrop-filter:blur(17px) saturate(140%)!important;
+}
+#publicPanel #publicBio:before{
+  content:"♡"!important;
+  position:absolute!important;left:16px!important;top:12px!important;
+  font-size:1.35rem!important;line-height:1.25!important;
+  color:#e7a0ff!important;
+}
+#publicPanel #publicBio:after{
+  content:"About Me"!important;
+  position:absolute!important;left:48px!important;top:13px!important;
+  font-size:1rem!important;line-height:1.3!important;
+  font-weight:850!important;color:#fff!important;
+  pointer-events:none!important;
+}
+@media(max-width:640px){
+  #publicPanel .public-profile-modules{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  #publicPanel .public-module-toggle{min-height:88px!important;padding:9px 3px!important;gap:6px!important}
+  #publicPanel .public-module-icon{width:33px!important;height:33px!important;flex-basis:33px!important;font-size:1rem!important}
+  #publicPanel .public-module-copy strong{font-size:clamp(.65rem,2.6vw,.78rem)!important}
+  #publicPanel .public-module-content,
+  #publicPanel .public-module-content.public-module-dialog{padding:11px!important}
+  #publicPanel #publicBio{padding:47px 13px 15px 43px!important;margin-bottom:13px!important}
+  #publicPanel #publicBio:before{left:13px!important;top:11px!important}
+  #publicPanel #publicBio:after{left:43px!important;top:12px!important;font-size:.96rem!important}
+}
+@media(max-width:360px){
+  #publicPanel .public-profile-modules{gap:4px!important}
+  #publicPanel .public-module-toggle{min-height:80px!important;padding:8px 2px!important}
+  #publicPanel .public-module-copy strong{font-size:.64rem!important}
 }
 </style>
 
