@@ -4816,7 +4816,7 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
     document.getElementById('dashboardReturnBar')?.classList.add('hidden');
     document.getElementById('editorSectionNav')?.classList.remove('hidden','mobile-open');
     if(typeof window.setEditorTab==='function') window.setEditorTab('personal');
-    document.getElementById('editorSidebarToggle')?.addEventListener('click',()=>document.getElementById('editorSectionNav')?.classList.toggle('mobile-open'));
+    // Profile Sections click handling is centralized in yoyi-responsive-navigation-final.
     const previewLink=root.querySelector('.yoyi-save-note');previewLink?.addEventListener('click',e=>{if(e.target===previewLink)document.getElementById('previewBtn')?.click()});
   }
   // Called after Firebase profile data has populated the existing form fields.
@@ -4833,38 +4833,14 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
     if(!toggle||!nav||toggle.dataset.yoyiToggleController==='1') return;
     toggle.dataset.yoyiToggleController='1';
     const sync=()=>toggle.setAttribute('aria-expanded',nav.classList.contains('mobile-open')?'true':'false');
-    toggle.addEventListener('click',function(event){
-      event.preventDefault();
-      event.stopPropagation();
-      nav.classList.toggle('mobile-open');
-      sync();
-    });
-    nav.addEventListener('click',function(event){
-      if(event.target.closest('.tab-button')){
-        nav.classList.remove('mobile-open');
-        sync();
-      }
-    });
-    document.addEventListener('click',function(event){
-      if(nav.classList.contains('mobile-open') &&
-         !nav.contains(event.target) && !toggle.contains(event.target)){
-        nav.classList.remove('mobile-open');
-        sync();
-      }
-    });
-    document.addEventListener('keydown',function(event){
-      if(event.key==='Escape' && nav.classList.contains('mobile-open')){
-        nav.classList.remove('mobile-open');
-        sync();
-        toggle.focus();
-      }
-    });
+    toggle.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();nav.classList.toggle('mobile-open');sync();});
+    nav.addEventListener('click',function(e){if(e.target.closest('.tab-button,[data-yoyi-side-module],[data-yoyi-side-action]')){nav.classList.remove('mobile-open');sync();}});
+    document.addEventListener('click',function(e){if(nav.classList.contains('mobile-open')&&!nav.contains(e.target)&&!toggle.contains(e.target)){nav.classList.remove('mobile-open');sync();}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('mobile-open')){nav.classList.remove('mobile-open');sync();toggle.focus();}});
     sync();
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
-  const observer=new MutationObserver(init);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-  setTimeout(()=>observer.disconnect(),10000);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  const mo=new MutationObserver(init);mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),10000);
 })();
 </script>
 
@@ -5730,5 +5706,17 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
 }
 </style>
 
-</body>
+
+<style id="yoyi-profile-sections-cross-device-final-fix">
+/* One Profile Sections toggle for desktop and mobile. Closed by default. */
+#editorPanel.editor-section-mode{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important;min-width:0!important;}
+#editorPanel.editor-section-mode>#editorSidebarToggle{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:46px!important;margin:0!important;padding:10px 15px!important;border-radius:14px!important;border:1px solid rgba(198,166,255,.45)!important;background:linear-gradient(120deg,rgba(124,73,184,.58),rgba(63,91,166,.48))!important;color:#fff!important;font-weight:750!important;cursor:pointer!important;position:relative!important;z-index:80!important;}
+#editorPanel.editor-section-mode>#editorSectionNav{display:none!important;position:relative!important;inset:auto!important;transform:none!important;order:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:min(72vh,620px)!important;overflow:auto!important;margin:0!important;padding:13px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;border-radius:18px!important;background:rgba(12,9,32,.88)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;z-index:70!important;}
+#editorPanel.editor-section-mode>#editorSectionNav.mobile-open{display:grid!important;}
+#editorPanel.editor-section-mode>#editorSectionNav>.tab-button,#editorPanel.editor-section-mode>#editorSectionNav .yoyi-sidebar-extra button{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:43px!important;height:auto!important;margin:0!important;padding:9px 11px!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;border-radius:11px!important;font-size:.86rem!important;}
+#editorPanel.editor-section-mode>#editorStickyPublicPreview{order:2!important;width:100%!important;}
+#editorPanel.editor-section-mode>.tab-content{order:3!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+@media(max-width:640px){#editorPanel.editor-section-mode>#editorSectionNav{grid-template-columns:1fr!important;gap:6px!important;padding:10px!important;}#editorPanel.editor-section-mode>#editorSectionNav>.tab-button,#editorPanel.editor-section-mode>#editorSectionNav .yoyi-sidebar-extra button{font-size:.8rem!important;min-height:42px!important;}}
+</style>
+\n</body>
 </html>
