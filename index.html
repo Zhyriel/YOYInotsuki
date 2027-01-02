@@ -5179,5 +5179,99 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
 })();
 </script>
 
+
+<style id="yoyi-mobile-editor-menu-layout-fix-v3">
+/* Mobile editor: stack the sidebar above the content instead of forcing a
+   286px desktop sidebar beside a narrow phone viewport. */
+@media (max-width: 760px) {
+  html, body { max-width:100%; overflow-x:hidden!important; }
+  #editorPanel.editor-section-mode {
+    display:flex!important; flex-direction:column!important;
+    width:100%!important; max-width:100%!important; min-width:0!important;
+    min-height:0!important; padding:10px!important; gap:12px!important;
+    overflow:visible!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav {
+    position:relative!important; inset:auto!important;
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(46px,auto)!important;
+    width:100%!important; max-width:100%!important; min-width:0!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    margin:0!important; padding:14px!important; gap:9px!important;
+    overflow:visible!important; transform:none!important;
+    grid-column:auto!important; grid-row:auto!important;
+    border-radius:20px!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav:before {
+    grid-column:1/-1!important; margin:0 0 4px!important;
+    padding:2px 5px 12px!important; font-size:23px!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav:after {
+    display:none!important; content:none!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav > .tab-button {
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    width:100%!important; min-width:0!important; max-width:none!important;
+    min-height:48px!important; height:auto!important; margin:0!important;
+    padding:10px 8px!important; border-radius:13px!important;
+    white-space:normal!important; text-align:center!important;
+    font-size:clamp(.76rem,3vw,.9rem)!important; line-height:1.2!important;
+    overflow-wrap:anywhere!important;
+  }
+  #editorPanel.editor-section-mode > #editorStickyPublicPreview {
+    position:sticky!important; bottom:8px!important; z-index:40!important;
+    width:100%!important; min-height:46px!important; margin:0!important;
+    flex:0 0 auto!important;
+  }
+  #editorPanel.editor-section-mode > .tab-content,
+  #editorPanel.editor-section-mode > #personalTab,
+  #editorPanel.editor-section-mode > #galleryTab,
+  #editorPanel.editor-section-mode > #qrTab,
+  #editorPanel.editor-section-mode > #nfcCardsTab {
+    width:100%!important; max-width:100%!important; min-width:0!important;
+    grid-column:auto!important; grid-row:auto!important;
+    margin:0!important; overflow:visible!important;
+  }
+  #editorPanel.editor-section-mode .module-inline-head {
+    display:flex!important; flex-direction:column!important;
+    align-items:flex-start!important; gap:8px!important;
+  }
+  #editorPanel.editor-section-mode .module-inline-head > div { min-width:0!important; width:100%!important; }
+  #editorPanel.editor-section-mode .module-inline-head > button { display:none!important; }
+  #editorPanel.editor-section-mode #personalModuleMenu {
+    width:100%!important; max-width:100%!important; min-width:0!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important; padding:11px!important;
+  }
+  #editorPanel.editor-section-mode #personalModuleMenu button {
+    width:100%!important; min-width:0!important; min-height:94px!important;
+    aspect-ratio:auto!important; padding:10px 7px!important;
+  }
+  #editorPanel.editor-section-mode #personalModuleMenu button > span:not(.module-icon) {
+    font-size:.8rem!important; overflow-wrap:anywhere!important;
+  }
+  #editorPanel.editor-section-mode #personalModuleMenu button > span > small {
+    font-size:.65rem!important;
+  }
+  #editorPanel.editor-section-mode .grid,
+  #editorPanel.editor-section-mode .section,
+  #editorPanel.editor-section-mode .module-screen {
+    min-width:0!important; max-width:100%!important;
+  }
+  #editorPanel.editor-section-mode input,
+  #editorPanel.editor-section-mode textarea,
+  #editorPanel.editor-section-mode select {
+    max-width:100%!important; min-width:0!important;
+  }
+  #editorPanel.editor-section-mode .tabbar { overflow:visible!important; }
+}
+/* Hide the old mobile horizontal scrollbar caused by the desktop two-column grid. */
+@media (max-width:760px) {
+  #editorPanel.editor-section-mode,
+  #editorPanel.editor-section-mode > * { box-sizing:border-box!important; }
+  #editorPanel.editor-section-mode { overflow-x:clip!important; }
+}
+</style>
+
 </body>
 </html>
