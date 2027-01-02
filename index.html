@@ -3161,44 +3161,44 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
         ["qr", "publicQrTabBtn", "publicQrSection", "publicQrCard"]
       ];
       const validTab = modules.some(([key]) => key === tab) ? tab : null;
-      const nextTab = validTab && activePublicModuleContent?.id ===
-        modules.find(([key]) => key === validTab)?.[2] ? null : validTab;
+      const nextTab = validTab && activePublicModuleContent?.id === modules.find(([key]) => key === validTab)?.[2] ? null : validTab;
       const sequence = ++publicModuleRefreshSequence;
-
       resetPublicNestedModules();
       activePublicModuleContent = null;
-
       modules.forEach(([key, buttonId, contentId, cardId]) => {
-        const button = $(buttonId);
-        const content = $(contentId);
-        const card = $(cardId);
+        const button = $(buttonId), content = $(contentId), card = $(cardId);
         if (!button || !content || !card) return;
         const opened = key === nextTab;
         button.setAttribute("aria-expanded", String(opened));
         button.classList.toggle("is-open", opened);
         card.classList.toggle("is-open", opened);
-        content.classList.remove("public-module-dialog");
         content.classList.toggle("hidden", !opened);
-        content.removeAttribute("role");
-        content.removeAttribute("aria-modal");
-        content.removeAttribute("aria-label");
-        content.style.removeProperty("position");
-        content.style.removeProperty("left");
-        content.style.removeProperty("top");
-        content.style.removeProperty("transform");
+        content.classList.toggle("public-module-dialog", opened);
+        if (opened) {
+          content.setAttribute("role", "dialog");
+          content.setAttribute("aria-modal", "true");
+          content.setAttribute("aria-label", key === "personal" ? "Personal Info" : key === "gallery" ? "Gallery" : "QR Code");
+        } else {
+          content.removeAttribute("role"); content.removeAttribute("aria-modal"); content.removeAttribute("aria-label");
+          ["position", "left", "top", "transform", "z-index", "max-height", "width"].forEach(prop => content.style.removeProperty(prop));
+        }
       });
-
       if (nextTab) {
         const current = modules.find(([key]) => key === nextTab);
         activePublicModuleContent = $(current[2]);
         lastPublicModuleTrigger = $(current[1]);
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.classList.add("yoyi-public-module-open");
+        document.body.style.overflow = "hidden";
         void refreshPublicModule(nextTab, sequence);
+        requestAnimationFrame(() => activePublicModuleContent?.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")?.focus({preventScroll:true}));
       } else {
+        lastPublicModuleTrigger?.focus?.({preventScroll:true});
         lastPublicModuleTrigger = null;
+        document.body.classList.remove("yoyi-public-module-open");
+        document.body.style.overflow = previousBodyOverflow;
+        previousBodyOverflow = "";
       }
-      document.body.classList.remove("yoyi-public-module-open");
-      document.body.style.overflow = previousBodyOverflow;
-      previousBodyOverflow = "";
     }
     document.querySelectorAll("[data-close-public-module]").forEach(button => {
       button.addEventListener("click", () => setPublicTab(null));
@@ -4790,7 +4790,11 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
       const extra=document.createElement('div'); extra.className='yoyi-sidebar-extra';
       extra.innerHTML='<div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-module="bio">✎ &nbsp; Bio</button><button type="button" data-yoyi-side-module="contact">☎ &nbsp; Contact Number</button><button type="button" data-yoyi-side-module="social">♧ &nbsp; Digital Presence</button><button type="button" data-yoyi-side-module="games">🎮 &nbsp; Gaming Identity</button><button type="button" data-yoyi-side-module="documents">▤ &nbsp; My Documents</button><button type="button" data-yoyi-side-module="nfc">▣ &nbsp; NFC Card Access</button>';
       nav.append(extra);
-      extra.querySelectorAll('[data-yoyi-side-module]').forEach(b=>b.addEventListener('click',()=>document.querySelector('#personalModuleMenu [data-editor-module="'+b.dataset.yoyiSideModule+'"]')?.click()));
+      extra.querySelectorAll('[data-yoyi-side-module]').forEach(b=>b.addEventListener('click',()=>{
+        const key=b.dataset.yoyiSideModule;
+        const target=document.querySelector('#personalModuleMenu [data-editor-module="'+key+'"]');
+        if(target){ target.click(); const panel=document.getElementById(({bio:'bioModule',contact:'contactModule',social:'socialModule',games:'gamesModule',documents:'documentsModule',nfc:'nfcAccessModule'})[key]); panel?.scrollIntoView({behavior:'smooth',block:'start'}); }
+      }));
     }
     document.getElementById('personalModuleMenu')?.classList.add('yoyi-section-old');
     const profilePreview=root.querySelector('#yoyiProfilePreview'), coverPreview=root.querySelector('#yoyiCoverPreview');
@@ -5714,5 +5718,13 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
 #editorPanel.editor-section-mode>.tab-content{order:3!important;width:100%!important;max-width:100%!important;min-width:0!important;}
 @media(max-width:640px){#editorPanel.editor-section-mode>#editorSectionNav{grid-template-columns:1fr!important;gap:6px!important;padding:10px!important;}#editorPanel.editor-section-mode>#editorSectionNav>.tab-button,#editorPanel.editor-section-mode>#editorSectionNav .yoyi-sidebar-extra button{font-size:.8rem!important;min-height:42px!important;}}
 </style>
-\n</body>
+\n
+<style id="yoyi-public-module-popup-final">
+body.yoyi-public-module-open:before{content:"";position:fixed;inset:0;background:rgba(3,5,16,.70);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:99980}
+.public-module-dialog{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min( min(860px, calc(100vw - 36px)), 860px)!important;max-width:calc(100vw - 28px)!important;max-height:min(82dvh,820px)!important;overflow:auto!important;overscroll-behavior:contain!important;z-index:99990!important;display:block!important;box-sizing:border-box!important;margin:0!important;padding:clamp(16px,3vw,28px)!important;border:1px solid rgba(193,164,255,.48)!important;border-radius:24px!important;background:linear-gradient(145deg,rgba(20,23,55,.97),rgba(10,13,34,.98))!important;box-shadow:0 28px 100px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.10)!important;backdrop-filter:blur(26px) saturate(130%)!important;-webkit-backdrop-filter:blur(26px) saturate(130%)!important}
+.public-module-dialog.hidden{display:none!important}
+@media(max-width:620px){.public-module-dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;max-height:84dvh!important;border-radius:19px!important;padding:15px!important}}
+</style>
+
+</body>
 </html>
