@@ -3177,7 +3177,7 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
         button.setAttribute("aria-expanded", String(opened));
         button.classList.toggle("is-open", opened);
         card.classList.toggle("is-open", opened);
-        content.classList.remove("public-module-dialog");
+        content.classList.toggle("public-module-dialog", opened);
         content.classList.toggle("hidden", !opened);
         content.removeAttribute("role");
         content.removeAttribute("aria-modal");
@@ -3196,10 +3196,22 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
       } else {
         lastPublicModuleTrigger = null;
       }
-      document.body.classList.remove("yoyi-public-module-open");
-      document.body.style.overflow = previousBodyOverflow;
-      previousBodyOverflow = "";
+      document.body.classList.toggle("yoyi-public-module-open", !!nextTab);
+      if (nextTab) {
+        if (!previousBodyOverflow) previousBodyOverflow = document.body.style.overflow || "";
+        document.body.style.overflow = "hidden";
+      } else {
+        document.body.style.overflow = previousBodyOverflow;
+        previousBodyOverflow = "";
+      }
     }
+    // Close the compact public-profile dialog when the dimmed page area is clicked.
+    document.addEventListener("click", event => {
+      if (!activePublicModuleContent) return;
+      if (event.target.closest(".public-module-content.public-module-dialog, .public-module-toggle")) return;
+      if (event.target.closest("[data-close-public-module]")) return;
+      setPublicTab(null);
+    });
     document.querySelectorAll("[data-close-public-module]").forEach(button => {
       button.addEventListener("click", () => setPublicTab(null));
     });
@@ -5720,3 +5732,11 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
 </style>
 \n</body>
 </html>
+<style id="yoyi-public-profile-compact-modal-final">
+/* Public profile modules open in a centered, compact panel — not as a full-page takeover. */
+body.yoyi-public-module-open:before{content:"";position:fixed;inset:0;z-index:2147482000;background:rgba(4,5,13,.66);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);pointer-events:none}
+#publicPanel .public-module-content.public-module-dialog{display:block!important;position:fixed!important;z-index:2147482500!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;inset:auto!important;transform:translate(-50%,-50%)!important;width:min(760px,calc(100vw - 32px))!important;max-width:760px!important;max-height:min(78vh,680px)!important;overflow:auto!important;box-sizing:border-box!important;margin:0!important;padding:20px!important;border:1px solid color-mix(in srgb,var(--accent) 58%,transparent)!important;border-radius:22px!important;background:color-mix(in srgb,var(--bg) 88%,#171027 12%)!important;background-color:rgba(20,16,34,.96)!important;box-shadow:0 24px 80px rgba(0,0,0,.5),0 0 26px color-mix(in srgb,var(--accent) 18%,transparent)!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;animation:yoyiDialogIn .18s ease both!important}
+#publicPanel .public-module-content.public-module-dialog #publicGalleryGrid,#publicPanel .public-module-content.public-module-dialog #publicQrList{max-width:100%!important;min-width:0!important}
+@media(max-width:640px){#publicPanel .public-module-content.public-module-dialog{width:calc(100vw - 22px)!important;max-height:82vh!important;padding:14px!important;border-radius:17px!important}}
+@media(prefers-reduced-motion:reduce){#publicPanel .public-module-content.public-module-dialog{animation:none!important}}
+</style>
