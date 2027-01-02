@@ -3014,11 +3014,16 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
     function applyBannerImage(elementId, dataUrl) {
       const el = $(elementId);
       if (!el) return;
-      if (dataUrl && dataUrl.startsWith("data:image/")) {
-        el.style.backgroundImage = `linear-gradient(rgba(25,22,29,.34), rgba(25,22,29,.34)), url("${dataUrl}")`;
+      const image = typeof dataUrl === "string" ? dataUrl.trim() : "";
+      const validImage = image.startsWith("data:image/") || /^https:\/\//i.test(image);
+      if (validImage) {
+        el.style.setProperty("background-image", `linear-gradient(rgba(25,22,29,.20), rgba(25,22,29,.34)), url("${image.replace(/["\\\\]/g, "")}")`, "important");
+        el.style.setProperty("background-size", "cover", "important");
+        el.style.setProperty("background-position", "center center", "important");
+        el.style.setProperty("background-repeat", "no-repeat", "important");
         el.classList.add("has-background");
       } else {
-        el.style.backgroundImage = "";
+        el.style.removeProperty("background-image");
         el.classList.remove("has-background");
       }
     }
@@ -4894,6 +4899,101 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
 #supportPanel.hidden,
 #announcementsPanel.hidden {
   display: none !important;
+}
+</style>
+
+
+<style id="yoyi-mobile-layout-and-background-fix-v2">
+/* Restore user-selected profile cover photos on both editor and public profile. */
+#publicProfileBanner.has-background,
+#editorProfileBanner.has-background {
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+#publicProfileBanner.has-background::before,
+#publicProfileBanner.has-background::after {
+  pointer-events: none;
+}
+#publicProfileBanner.has-background::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: linear-gradient(180deg,rgba(10,8,20,.08),rgba(10,8,20,.38)) !important;
+}
+
+/* Keep the editor's preview shape identical to the selected public avatar shape. */
+body.design-circle #yoyiProfilePreview,
+body.design-circle #editorHexAvatar { border-radius: 50% !important; clip-path: none !important; }
+body.design-rounded #yoyiProfilePreview,
+body.design-rounded #editorHexAvatar { border-radius: 22px !important; clip-path: none !important; }
+body.design-box #yoyiProfilePreview,
+body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: none !important; }
+#yoyiProfilePreview img { width:100%; height:100%; object-fit:cover; display:block; }
+
+/* Compact module navigation: cards size to their contents instead of stretching vertically. */
+#editorPanel .module-menu {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  gap:10px !important;
+}
+#editorPanel .module-menu button {
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:64px !important;
+  height:auto !important;
+  max-height:92px !important;
+  padding:10px 12px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:10px !important;
+  line-height:1.25 !important;
+  text-align:left !important;
+}
+#editorPanel .module-menu button .module-icon {
+  width:36px !important;
+  height:36px !important;
+  flex:0 0 36px !important;
+}
+#editorPanel .module-menu button small { font-size:.7rem !important; line-height:1.2 !important; }
+
+/* Remove the decorative, non-clickable fake public-profile action from the sidebar. */
+#editorPanel.editor-section-mode > #editorSectionNav::after { content:none !important; }
+
+/* Dashboard cards and image previews scale to the actual viewport. */
+#editorPanel .yoyi-glass-card { min-width:0; padding:clamp(13px,2.5vw,22px) !important; }
+#editorPanel .yoyi-image-preview { width:clamp(104px,24vw,164px) !important; height:clamp(104px,24vw,164px) !important; }
+#editorPanel .yoyi-image-preview.cover { width:100% !important; height:clamp(112px,25vw,180px) !important; }
+#editorPanel .yoyi-action-button { min-height:40px !important; padding:9px 13px !important; font-size:clamp(.78rem,2.1vw,.92rem) !important; }
+#editorPanel .yoyi-lower-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+#editorPanel .yoyi-basic-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px !important; }
+#editorPanel .yoyi-glass-card h2 { font-size:clamp(1rem,2.7vw,1.2rem) !important; }
+#editorPanel .yoyi-card-sub { font-size:.82rem !important; }
+
+@media (max-width:640px) {
+  #editorPanel .module-menu { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+  #editorPanel .module-menu button { min-height:58px !important; max-height:76px !important; padding:8px !important; font-size:.82rem !important; }
+  #editorPanel .module-menu button .module-icon { width:30px !important; height:30px !important; flex-basis:30px !important; font-size:1rem !important; }
+  #editorPanel .yoyi-lower-grid,
+  #editorPanel .yoyi-basic-grid { grid-template-columns:1fr !important; }
+  #editorPanel .yoyi-image-layout { display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:12px !important; }
+  #editorPanel .yoyi-image-actions { display:flex !important; flex-wrap:wrap !important; gap:8px !important; }
+  #publicProfileBanner { min-height:clamp(220px,62vw,300px) !important; }
+  #publicProfileBanner .avatar { width:clamp(88px,25vw,116px) !important; height:clamp(88px,25vw,116px) !important; }
+  .public-profile-modules { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+  .public-module-card { min-height:0 !important; }
+  .public-module-toggle { min-height:clamp(92px,25vw,126px) !important; padding:10px 7px !important; gap:5px !important; }
+  .public-module-icon { width:38px !important; height:38px !important; font-size:1.25rem !important; }
+  .public-module-copy strong { font-size:.88rem !important; }
+  .public-module-copy small { font-size:.68rem !important; line-height:1.2 !important; }
+}
+@media (max-width:380px) {
+  #editorPanel .module-menu { grid-template-columns:1fr !important; }
+  .public-profile-modules { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 }
 </style>
 
