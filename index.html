@@ -4821,7 +4821,7 @@ body.theme-image #yoyiPersonalRedesign .yoyi-glass-card,body.theme-image #yoyiPe
     const nav=document.getElementById('editorSectionNav');
     if(nav){
       const extra=document.createElement('div'); extra.className='yoyi-sidebar-extra';
-      extra.innerHTML='<div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-module="social">♧ &nbsp; Digital Presence</button><button type="button" data-yoyi-side-module="games">🎮 &nbsp; Gaming Identity</button><div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-action="settings">⚙ &nbsp; Settings</button><button type="button" data-yoyi-side-action="theme">◐ &nbsp; Theme</button><button type="button" data-yoyi-side-action="support">♧ &nbsp; Support</button><button type="button" data-yoyi-side-action="admin">♛ &nbsp; Admin</button>';
+      extra.innerHTML='<div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-module="bio">✎ &nbsp; Bio</button><button type="button" data-yoyi-side-module="contact">☎ &nbsp; Contact Number</button><button type="button" data-yoyi-side-module="social">♧ &nbsp; Digital Presence</button><button type="button" data-yoyi-side-module="games">🎮 &nbsp; Gaming Identity</button><button type="button" data-yoyi-side-module="documents">▤ &nbsp; My Documents</button><button type="button" data-yoyi-side-module="nfc">▣ &nbsp; NFC Card Access</button><div class="yoyi-sidebar-divider"></div><button type="button" data-yoyi-side-action="settings">⚙ &nbsp; Settings</button><button type="button" data-yoyi-side-action="theme">◐ &nbsp; Theme</button><button type="button" data-yoyi-side-action="support">♧ &nbsp; Support</button><button type="button" data-yoyi-side-action="admin">♛ &nbsp; Admin</button>';
       nav.append(extra);
       extra.querySelectorAll('[data-yoyi-side-module]').forEach(b=>b.addEventListener('click',()=>document.querySelector('#personalModuleMenu [data-editor-module="'+b.dataset.yoyiSideModule+'"]')?.click()));
       extra.querySelector('[data-yoyi-side-action="settings"]')?.addEventListener('click',()=>document.getElementById('settingsToggle')?.click());
@@ -5270,6 +5270,91 @@ body.design-box #editorHexAvatar { border-radius: 4px !important; clip-path: non
   #editorPanel.editor-section-mode,
   #editorPanel.editor-section-mode > * { box-sizing:border-box!important; }
   #editorPanel.editor-section-mode { overflow-x:clip!important; }
+}
+</style>
+
+
+<style id="yoyi-all-device-button-visibility-v4">
+/* Desktop sidebar: keep the three primary tabs compact and aligned with all
+   other sidebar actions rather than oversized feature tiles. */
+@media (min-width:641px) {
+  #editorPanel.editor-section-mode > #editorSectionNav {
+    width:236px!important; gap:7px!important; padding:13px!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav > .tab-button,
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra button {
+    width:100%!important; min-height:43px!important; height:43px!important;
+    flex:0 0 43px!important; display:flex!important; align-items:center!important;
+    justify-content:flex-start!important; padding:9px 12px!important;
+    border-radius:12px!important; font-size:.88rem!important; line-height:1.15!important;
+    font-weight:650!important; white-space:normal!important;
+    border:1px solid rgba(218,185,255,.22)!important;
+    background:rgba(255,255,255,.055)!important;
+    box-shadow:none!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav > .tab-button.active {
+    background:linear-gradient(120deg,rgba(130,75,190,.48),rgba(65,91,166,.38))!important;
+    border-color:rgba(222,180,255,.48)!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra {
+    display:flex!important; flex-direction:column!important; gap:7px!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-divider {
+    margin:5px 0!important;
+  }
+  #editorPanel.editor-section-mode > #editorStickyPublicPreview {
+    min-height:42px!important; padding:9px 12px!important; font-size:.86rem!important;
+  }
+}
+
+/* Phone: show the hamburger first; reveal the complete menu only when opened.
+   This explicitly overrides the older always-visible grid rule. */
+@media (max-width:640px) {
+  #editorPanel.editor-section-mode > #editorSidebarToggle {
+    display:flex!important; width:100%!important; min-height:46px!important;
+    justify-content:center!important; margin:0!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav {
+    display:none!important; position:relative!important; inset:auto!important;
+    transform:none!important; width:100%!important; max-width:100%!important;
+    height:auto!important; max-height:min(70vh,560px)!important;
+    overflow-y:auto!important; overflow-x:hidden!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    flex-direction:unset!important; gap:7px!important; padding:12px!important;
+    margin:0!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav.mobile-open {
+    display:grid!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav > .tab-button,
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra button {
+    display:flex!important; width:100%!important; min-width:0!important;
+    min-height:44px!important; height:auto!important; flex:initial!important;
+    align-items:center!important; justify-content:flex-start!important;
+    text-align:left!important; white-space:normal!important;
+    overflow-wrap:anywhere!important; padding:10px 9px!important;
+    font-size:.8rem!important; line-height:1.2!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra {
+    display:contents!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-divider {
+    display:none!important;
+  }
+  #editorPanel.editor-section-mode > #editorStickyPublicPreview {
+    width:100%!important; min-height:44px!important; margin-top:10px!important;
+  }
+}
+/* Keep all controls reachable on narrow phones; no feature button is hidden
+   solely because of viewport width. */
+@media (max-width:380px) {
+  #editorPanel.editor-section-mode > #editorSectionNav {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #editorPanel.editor-section-mode > #editorSectionNav > .tab-button,
+  #editorPanel.editor-section-mode > #editorSectionNav .yoyi-sidebar-extra button {
+    font-size:.74rem!important; padding:9px 7px!important;
+  }
 }
 </style>
 
